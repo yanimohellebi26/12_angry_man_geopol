@@ -1,0 +1,78 @@
+"""Prompt assembly for a debate turn (spec §4.2, §7).
+
+The agent persona lives in `SystemConfig.system_prompt` (sent as the system
+message by the router). This module builds the USER message: the question, the
+running transcript, and the strict JSON output contract.
+"""
+
+from __future__ import annotations
+
+from src.models.debate import DebateState, SystemConfig
+
+# Explicit, model-agnostic JSON contract (spec §7.2). The "ONLY JSON / no <think>"
+# instruction matters for small + reasoning models.
+_JSON_CONTRACT = """Reponds UNIQUEMENT avec un objet JSON valide. Aucun texte avant ou apres,
+aucune balise <think>, aucun bloc markdown. Schema exact:
+{
+  "agent_id": <int>,
+  "round": <int>,
+  "position": "<ta position en 1-2 phrases>",
+  "conviction_score": <entier de 1 a 10>,
+  "target_agents": [<ids des agents auxquels tu reagis>],
+  "arguments": ["<argument 1>", "<argument 2>"],
+  "rag_citations": [],
+  "vote": "probable" | "improbable" | "abstention",
+  "position_changed": true ou false,
+  "change_reason": "<raison si tu as change d'avis, sinon null>"
+}"""
+
+
+def build_transcript(state: DebateState) -> str:
+    """Compact text of prior rounds for context injection."""
+    if not state.rounds:
+        return ""
+    lines: list[str] = []
+    for rs in state.rounds:
+        lines.append(f"--- Tour {rs.round_num} ---")
+        for r in sorted(rs.responses, key=lambda x: x.agent_id):
+            arg = r.arguments[0] if r.arguments else ""
+            lines.append(
+                f'Agent {r.agent_id}: "{r.position}" '
+                f"(conviction {r.conviction_score}/10, vote {r.vote.value}) {arg}".rstrip()
+            )
+    return "\n".join(lines)
+
+
+def build_user_prompt(
+    agent: SystemConfig,
+    question: str,
+    state: DebateState,
+    round_num: int,
+) -> str:
+    """Assemble the user-turn prompt for one agent at a given round."""
+    parts: list[str] = [
+        f"QUESTION DU DEBAT: {question}",
+        "",
+        f"Tu es l'agent {agent.agent_id} ({agent.archetype}). Nous sommes au tour {round_num}.",
+    ]
+    if round_num == 0:
+        parts.append(
+            "Donne ta position initiale sur la question, ta conviction (1-10) et ton vote."
+        )
+    else:
+        parts += [
+            "Voici le debat jusqu'ici. Cite et reagis a 1-2 autres agents "
+            "(mets leurs ids dans target_agents), maintiens ou ajuste ta position, "
+            "donne ta conviction et ton vote.",
+            "",
+            "TRANSCRIPT:",
+            build_transcript(state),
+        ]
+    parts += [
+        "",
+        f"Utilise agent_id={agent.agent_id} et round={round_num}.",
+        _JSON_CONTRACT,
+    ]
+    if agent.prompt_suffix:
+        parts.append(agent.prompt_suffix)
+    return "\n".join(parts)
