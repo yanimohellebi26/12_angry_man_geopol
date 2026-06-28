@@ -102,6 +102,12 @@ class DebateService:
             )
 
     # --- queries -----------------------------------------------------------
+    def list_agents(self) -> list[dict]:
+        return [
+            {"agent_id": a.agent_id, "archetype": a.archetype, "model": a.model}
+            for a in sorted(self._agents.values(), key=lambda x: x.agent_id)
+        ]
+
     def get(self, debate_id: str) -> DebateRecord | None:
         return self._records.get(debate_id)
 

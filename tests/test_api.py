@@ -112,3 +112,15 @@ def test_rest_bad_agent_returns_400():
     )
     resp = client.post("/debates", json={"topic_id": "S1", "agent_ids": [99]})
     assert resp.status_code == 400
+
+
+def test_rest_meta_endpoints():
+    client = TestClient(
+        create_app(DebateService(FakeRouter(_vote_content("probable")), _agents(2)))
+    )
+    assert "S1" in client.get("/topics").json()
+    agents = client.get("/agents").json()
+    assert {a["agent_id"] for a in agents} == {1, 2}
+    root = client.get("/")
+    assert root.status_code == 200
+    assert "12 Angry Agents" in root.text

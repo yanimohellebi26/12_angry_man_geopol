@@ -5,10 +5,16 @@ Run it:  uv run uvicorn src.api.app:app --reload
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi.responses import FileResponse
 
 from src.api.schemas import DebateStatus, StartDebateRequest, StartDebateResponse
 from src.api.service import DebateService
+from src.config_loader import load_topics
+
+_FRONTEND = Path(__file__).resolve().parents[2] / "frontend" / "index.html"
 
 
 def create_app(service: DebateService) -> FastAPI:
@@ -18,6 +24,20 @@ def create_app(service: DebateService) -> FastAPI:
     @app.get("/health")
     async def health() -> dict[str, str]:
         return {"status": "ok"}
+
+    @app.get("/topics")
+    async def topics() -> dict[str, str]:
+        return load_topics()
+
+    @app.get("/agents")
+    async def agents() -> list[dict]:
+        return service.list_agents()
+
+    @app.get("/", include_in_schema=False)
+    async def dashboard():
+        if not _FRONTEND.exists():
+            raise HTTPException(status_code=404, detail="dashboard not built")
+        return FileResponse(_FRONTEND)
 
     @app.post("/debates", response_model=StartDebateResponse)
     async def start_debate(req: StartDebateRequest) -> StartDebateResponse:

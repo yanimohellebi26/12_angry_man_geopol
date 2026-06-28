@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>12 Angry Agents — Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <style>
+    :root { --bg:#0f1115; --panel:#1a1d24; --line:#2a2e38; --txt:#e6e9ef; --muted:#8b93a7;
+            --prob:#2ecc71; --improb:#e74c3c; --abs:#95a5a6; --accent:#f1c40f; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--txt);
+           font-family:"Segoe UI",system-ui,sans-serif; }
+    header { padding:14px 20px; border-bottom:1px solid var(--line);
+             display:flex; align-items:baseline; gap:14px; }
+    header h1 { font-size:18px; margin:0; }
+    header .sub { color:var(--muted); font-size:13px; }
+    .controls { display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap;
+                padding:14px 20px; border-bottom:1px solid var(--line); }
+    .controls label { display:block; font-size:11px; color:var(--muted); margin-bottom:4px; }
+    select, input, button { background:var(--panel); color:var(--txt);
+            border:1px solid var(--line); border-radius:6px; padding:7px 10px; font-size:13px; }
+    button { background:var(--accent); color:#1a1d24; font-weight:600; cursor:pointer; border:none; }
+    button:disabled { opacity:.5; cursor:default; }
+    #status { padding:10px 20px; font-size:13px; color:var(--muted);
+              border-bottom:1px solid var(--line); }
+    #status b { color:var(--txt); }
+    main { display:grid; grid-template-columns:minmax(420px,1fr) 380px; gap:16px; padding:16px 20px; }
+    .panel { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px; }
+    .panel h2 { font-size:13px; text-transform:uppercase; letter-spacing:.5px;
+                color:var(--muted); margin:0 0 10px; }
+    .legend { font-size:12px; color:var(--muted); display:flex; gap:14px; margin-top:8px; }
+    .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:5px; }
+    .metric-row { display:flex; justify-content:space-between; font-size:13px; padding:3px 0; }
+    .metric-row span:last-child { font-variant-numeric:tabular-nums; }
+    #transcript { max-height:340px; overflow-y:auto; }
+    .turn { border-left:2px solid var(--line); padding:4px 0 4px 10px; margin-bottom:6px; }
+    .turn .who { font-weight:600; font-size:13px; }
+    .turn .pos { font-size:12px; color:var(--muted); }
+    .vote-tag { font-size:10px; padding:1px 6px; border-radius:8px; margin-left:6px; }
+    text { fill:var(--txt); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>12 Angry Agents</h1>
+    <span class="sub">Simulation multi-agents de débat géopolitique — dashboard live</span>
+  </header>
+
+  <div class="controls">
+    <div><label>Sujet</label><select id="topic"></select></div>
+    <div><label>Tours max</label><input id="rounds" type="number" value="3" min="1" max="20" style="width:70px"></div>
+    <div><label>Agents</label><select id="agents" multiple size="1" style="min-width:220px;height:36px"></select></div>
+    <button id="start">▶ Lancer le débat</button>
+  </div>
+
+  <div id="status">Prêt. Choisis un sujet et lance un débat.</div>
+
+  <main>
+    <div class="panel">
+      <h2>Table ronde</h2>
+      <svg id="table" width="100%" height="440" viewBox="0 0 560 440"></svg>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--prob)"></span>probable</span>
+        <span><span class="dot" style="background:var(--improb)"></span>improbable</span>
+        <span><span class="dot" style="background:var(--abs)"></span>abstention</span>
+        <span><span class="dot" style="background:var(--accent)"></span>plus influent</span>
+        <span>taille = conviction · flèches = citations</span>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel" style="margin-bottom:16px">
+        <h2>Métriques (live)</h2>
+        <svg id="chart" width="100%" height="150" viewBox="0 0 350 150"></svg>
+        <div id="scalars"></div>
+      </div>
+      <div class="panel">
+        <h2>Transcript</h2>
+        <div id="transcript"></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const VOTE_COLOR = { probable: "#2ecc71", improbable: "#e74c3c", abstention: "#95a5a6" };
+    let AGENTS = {};            // agent_id -> {archetype, model}
+    let series = [];            // per-round metric points
+    let ws = null;
+
+    async function init() {
+      const topics = await (await fetch("/topics")).json();
+      const tsel = document.getElementById("topic");
+      for (const [id, q] of Object.entries(topics)) {
+        const o = document.createElement("option");
+        o.value = id; o.textContent = `${id} — ${q}`; tsel.appendChild(o);
+      }
+      const agents = await (await fetch("/agents")).json();
+      const asel = document.getElementById("agents");
+      agents.forEach(a => {
+        AGENTS[a.agent_id] = a;
+        const o = document.createElement("option");
+        o.value = a.agent_id; o.textContent = `${a.agent_id}. ${a.archetype}`;
+        o.selected = true; asel.appendChild(o);
+      });
+    }
+
+    document.getElementById("start").onclick = async () => {
+      const topic_id = document.getElementById("topic").value;
+      const max_rounds = +document.getElementById("rounds").value;
+      const agent_ids = [...document.getElementById("agents").selectedOptions].map(o => +o.value);
+      series = [];
+      setStatus("Démarrage…");
+      const resp = await fetch("/debates", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ topic_id, max_rounds, agent_ids })
+      });
+      if (!resp.ok) { setStatus("Erreur: " + (await resp.text())); return; }
+      const { debate_id } = await resp.json();
+      connect(debate_id);
+    };
+
+    function connect(debate_id) {
+      if (ws) ws.close();
+      const proto = location.protocol === "https:" ? "wss" : "ws";
+      ws = new WebSocket(`${proto}://${location.host}/ws/debates/${debate_id}`);
+      document.getElementById("start").disabled = true;
+      ws.onmessage = (ev) => handle(JSON.parse(ev.data));
+      ws.onclose = () => { document.getElementById("start").disabled = false; };
+    }
+
+    function handle(msg) {
+      if (msg.type === "round") {
+        const m = msg.metrics.rounds.at(-1);
+        series.push(m);
+        setStatus(`Débat <b>${msg.debate_id}</b> · tour <b>${msg.round_num}</b> · ` +
+          `convergé: <b>${msg.converged}</b> · influent: <b>#${msg.metrics.most_influential_agent}</b>`);
+        renderTable(msg.round.responses, msg.metrics.most_influential_agent);
+        renderScalars(m, msg.metrics);
+        renderChart();
+        renderTranscript(msg.round_num, msg.round.responses);
+      } else if (msg.type === "complete") {
+        setStatus(s => document.getElementById("status").innerHTML + " · <b>terminé ✓</b>");
+      } else if (msg.type === "error") {
+        setStatus("Erreur: " + msg.error);
+      }
+    }
+
+    function setStatus(html) { document.getElementById("status").innerHTML = html; }
+
+    function renderTable(responses, influential) {
+      const svg = d3.select("#table"); svg.selectAll("*").remove();
+      const W = 560, H = 440, cx = W/2, cy = H/2, R = 165;
+      const byId = {}; responses.forEach(r => byId[r.agent_id] = r);
+      const ids = responses.map(r => r.agent_id);
+      const pos = {};
+      ids.forEach((id, i) => {
+        const ang = (i / ids.length) * 2 * Math.PI - Math.PI/2;
+        pos[id] = { x: cx + R*Math.cos(ang), y: cy + R*Math.sin(ang) };
+      });
+      // citation arrows
+      const defs = svg.append("defs");
+      defs.append("marker").attr("id","arrow").attr("viewBox","0 -5 10 10")
+        .attr("refX",18).attr("refY",0).attr("markerWidth",6).attr("markerHeight",6)
+        .attr("orient","auto").append("path").attr("d","M0,-4L8,0L0,4").attr("fill","#4a5168");
+      responses.forEach(r => (r.target_agents||[]).forEach(t => {
+        if (!pos[t] || t === r.agent_id) return;
+        svg.append("line").attr("x1",pos[r.agent_id].x).attr("y1",pos[r.agent_id].y)
+          .attr("x2",pos[t].x).attr("y2",pos[t].y).attr("stroke","#3a4154")
+          .attr("stroke-width",1.2).attr("marker-end","url(#arrow)");
+      }));
+      // nodes
+      ids.forEach(id => {
+        const r = byId[id], p = pos[id];
+        const g = svg.append("g");
+        g.append("circle").attr("cx",p.x).attr("cy",p.y)
+          .attr("r", 9 + (r.conviction_score||5))
+          .attr("fill", VOTE_COLOR[r.vote] || "#95a5a6")
+          .attr("stroke", id === influential ? "var(--accent)" : "#0f1115")
+          .attr("stroke-width", id === influential ? 3 : 2);
+        g.append("text").attr("x",p.x).attr("y",p.y+4).attr("text-anchor","middle")
+          .attr("font-size","11px").attr("font-weight","700").attr("fill","#0f1115").text(id);
+        const arc = (AGENTS[id]?.archetype || "").replace(/^(Le |La |L')/,"");
+        g.append("text").attr("x",p.x).attr("y",p.y - 14 - (r.conviction_score||5))
+          .attr("text-anchor","middle").attr("font-size","10px").attr("fill","var(--muted)")
+          .text(arc.length>18 ? arc.slice(0,17)+"…" : arc);
+      });
+      svg.append("text").attr("x",cx).attr("y",cy-4).attr("text-anchor","middle")
+        .attr("font-size","12px").attr("fill","var(--muted)").text("TABLE");
+    }
+
+    function renderScalars(m, metrics) {
+      const rows = [
+        ["Indice de convergence", m.convergence_index.toFixed(2)],
+        ["Polarisation (bimodalité)", m.polarization.toFixed(2)],
+        ["Entropie de Shannon", m.shannon_entropy.toFixed(2)],
+        ["Conviction moyenne", m.mean_conviction.toFixed(1)],
+        ["Votes", `P${m.votes.probable} / I${m.votes.improbable} / A${m.votes.abstention}`],
+        ["Communautés", (metrics.communities||[]).map(c=>"{"+c.join(",")+"}").join(" ")],
+      ];
+      document.getElementById("scalars").innerHTML = rows
+        .map(([k,v]) => `<div class="metric-row"><span>${k}</span><span>${v}</span></div>`).join("");
+    }
+
+    function renderChart() {
+      const svg = d3.select("#chart"); svg.selectAll("*").remove();
+      const W=350,H=150,pad=24;
+      if (series.length < 1) return;
+      const x = d3.scaleLinear().domain([0, Math.max(1, series.length-1)]).range([pad, W-8]);
+      const y = d3.scaleLinear().domain([0,1]).range([H-pad, 8]);
+      const lines = {
+        "IC": { c:"#3498db", f:d=>d.convergence_index },
+        "Polar.": { c:"#e67e22", f:d=>d.polarization },
+        "Entropie/3.6": { c:"#9b59b6", f:d=>d.shannon_entropy/3.6 },
+      };
+      svg.append("line").attr("x1",pad).attr("y1",H-pad).attr("x2",W-8).attr("y2",H-pad).attr("stroke","#2a2e38");
+      Object.entries(lines).forEach(([name,cfg],i) => {
+        const line = d3.line().x((_,j)=>x(j)).y(d=>y(Math.max(0,Math.min(1,cfg.f(d)))));
+        svg.append("path").datum(series).attr("fill","none").attr("stroke",cfg.c)
+          .attr("stroke-width",2).attr("d",line);
+        svg.append("text").attr("x",pad+i*100).attr("y",12).attr("font-size","10px")
+          .attr("fill",cfg.c).text(name);
+      });
+    }
+
+    function renderTranscript(round_num, responses) {
+      const box = document.getElementById("transcript");
+      const head = document.createElement("div");
+      head.innerHTML = `<div style="color:var(--muted);font-size:11px;margin:8px 0 4px">— TOUR ${round_num} —</div>`;
+      box.appendChild(head);
+      responses.slice().sort((a,b)=>a.agent_id-b.agent_id).forEach(r => {
+        const el = document.createElement("div"); el.className = "turn";
+        el.innerHTML = `<div class="who">#${r.agent_id} ${AGENTS[r.agent_id]?.archetype||""}` +
+          `<span class="vote-tag" style="background:${VOTE_COLOR[r.vote]};color:#0f1115">${r.vote} ${r.conviction_score}/10</span></div>` +
+          `<div class="pos">${r.position}</div>`;
+        box.appendChild(el);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    init();
+  </script>
+</body>
+</html>
