@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import uuid
-from collections.abc import Sequence
+from collections.abc import Awaitable, Callable, Sequence
 
 import structlog
 from pydantic import ValidationError
@@ -37,14 +37,22 @@ class DebateOrchestrator:
         router: LLMRouter,
         agents: Sequence[SystemConfig],
         config: DebateConfig,
+        debate_id: str | None = None,
     ) -> None:
         self._router = router
         self._agents = tuple(sorted(agents, key=lambda a: a.agent_id))
         self._config = config
+        self._debate_id = debate_id or uuid.uuid4().hex[:12]
 
-    async def run(self) -> DebateState:
-        """Run rounds until convergence (10/12) or max_rounds."""
-        state = DebateState(debate_id=uuid.uuid4().hex[:12], config=self._config)
+    async def run(
+        self, on_round: Callable[[DebateState], Awaitable[None]] | None = None
+    ) -> DebateState:
+        """Run rounds until convergence (10/12) or max_rounds.
+
+        `on_round` (optional) is awaited after each round with the cumulative
+        state — used by the API to stream rounds + metrics live.
+        """
+        state = DebateState(debate_id=self._debate_id, config=self._config)
         for round_num in range(self._config.max_rounds):
             round_state = await self._run_round(state, round_num)
             converged = self._is_converged(round_state)
@@ -56,6 +64,8 @@ class DebateOrchestrator:
                 converged=converged,
                 tally={v.value: c for v, c in round_state.vote_tally().items()},
             )
+            if on_round is not None:
+                await on_round(state)
             if converged:
                 break
         return state
