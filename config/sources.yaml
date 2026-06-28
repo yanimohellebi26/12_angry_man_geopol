@@ -1,0 +1,67 @@
+# Media sources for the scraping engine (spec §5.1).
+# `method`: rss (preferred), static (Scrapy), or js (Playwright).
+# MVP note: start with rss/static sources; js + auth-gated sources (X, Reddit,
+# TikTok, paywalled WSJ/Bloomberg/JSTOR) are stretch — see PLAN feasibility notes.
+
+sources:
+  # Agent 1 — Pro-US
+  - name: "RAND"
+    agent_id: 1
+    method: rss
+    url: "https://www.rand.org/topics/national-security.xml"
+    lang: en
+  - name: "Foreign Affairs"
+    agent_id: 1
+    method: rss
+    url: "https://www.foreignaffairs.com/rss.xml"
+    lang: en
+
+  # Agent 4 — Pacifiste
+  - name: "UN News"
+    agent_id: 4
+    method: rss
+    url: "https://news.un.org/feed/subscribe/en/news/all/rss.xml"
+    lang: en
+  - name: "ReliefWeb"
+    agent_id: 4
+    method: rss
+    url: "https://reliefweb.int/updates/rss.xml"
+    lang: en
+
+  # Agent 5 — Non-Aligne
+  - name: "Al Jazeera"
+    agent_id: 5
+    method: js
+    url: "https://www.aljazeera.com/news/"
+    lang: en
+
+  # Agent 6 — Nucleaire
+  - name: "SIPRI"
+    agent_id: 6
+    method: rss
+    url: "https://www.sipri.org/rss.xml"
+    lang: en
+  - name: "Bulletin of the Atomic Scientists"
+    agent_id: 6
+    method: rss
+    url: "https://thebulletin.org/feed/"
+    lang: en
+
+  # Agent 9 — Sceptique (cross-media comparison)
+  - name: "BBC World"
+    agent_id: 9
+    method: rss
+    url: "https://feeds.bbci.co.uk/news/world/rss.xml"
+    lang: en
+  - name: "France24"
+    agent_id: 9
+    method: rss
+    url: "https://www.france24.com/en/rss"
+    lang: en
+
+  # Agent 11 — Chinois
+  - name: "Global Times"
+    agent_id: 11
+    method: rss
+    url: "https://www.globaltimes.cn/rss/outbrain.xml"
+    lang: en

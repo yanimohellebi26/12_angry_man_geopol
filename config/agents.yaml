@@ -1,0 +1,148 @@
+# The 12 agents (spec §3).
+#
+# Routing strategy: BUDGET-AWARE, FREE-FIRST, API-ONLY START.
+#   Paid credit on hand: OpenAI ~5 EUR, Mistral ~14 EUR, Anthropic ~5 EUR,
+#   OpenRouter ~5 EUR, DeepSeek ~2 EUR. Everything else runs on FREE tiers.
+#
+#   - PAID is used ONLY where the model is unique and worth it:
+#       OpenAI(1), Mistral(2,10), Anthropic(4), DeepSeek(8 - very cheap),
+#       OpenRouter(3 Grok, 11 GLM).
+#   - FREE tiers cover the rest: Gemini(6), Groq(5,7,9 = 3 different models),
+#       HuggingFace(12). Cerebras key unused (tier had no model access).
+#   - ALL fallbacks point at FREE providers -> no surprise bills.
+#   - `model` / `fallback_model` are full LiteLLM ids (provider prefix included).
+#   - `is_local: false` everywhere until the university GPU is wired in; then
+#     flip the open-model agents to a local id pointed at LOCAL_LLM_BASE_URL.
+#   - Slugs marked "(verify)" must be confirmed on the provider's current
+#     catalog before a real run (provider model strings change often).
+#
+# NOTE: the ~5 EUR credits are for dev + first debates. The full 120-run
+# campaign (spec §9.3) will need top-ups OR shifting paid agents to free tiers.
+#
+# system_prompt here is a SEED (1-2 lines). Phase 3 expands each to the full
+# ~500-800 token personality prompt described in spec §3.
+
+agents:
+  - agent_id: 1
+    archetype: "Le Realiste Pro-US"
+    provider: openai            # PAID ~5 EUR
+    model: "gpt-5-mini"
+    is_local: false
+    max_tokens: 2000            # reasoning model: needs headroom or returns empty
+    fallback_model: "groq/llama-3.3-70b-versatile"   # free (Gemini free = 5 RPM, too low)
+    system_prompt: "Realpolitik americain. Puissance, alliances OTAN, dissuasion. Pragmatique, froid."
+    rag_sources: ["RAND", "CSIS", "Foreign Affairs", "DoD"]
+    scrape_frequency: "2h"
+
+  - agent_id: 2
+    archetype: "Le Resistant Pro-Iran"
+    provider: mistral           # PAID ~14 EUR (largest budget)
+    model: "mistral/open-mistral-nemo"
+    is_local: false
+    fallback_model: "groq/llama-3.3-70b-versatile"   # free (Gemini free = 5 RPM, too low)
+    system_prompt: "Anti-imperialiste, axe de resistance, souverainete."
+    rag_sources: ["Al Mayadeen", "Press TV", "IRNA", "Tasnim News"]
+    scrape_frequency: "2h"
+
+  - agent_id: 3
+    archetype: "Le Securitaire Pro-Israel"
+    provider: openrouter        # PAID ~5 EUR (Grok = unique, no free option)
+    model: "openrouter/x-ai/grok-4.3"            # grok-4.1-fast deprecated (xAI)
+    is_local: false
+    fallback_model: "groq/llama-3.3-70b-versatile"   # free (Gemini free = 5 RPM, too low)
+    system_prompt: "Securite existentielle, autodefense, menace nucleaire iranienne."
+    rag_sources: ["Times of Israel", "Jerusalem Post", "Ynet", "JINSA"]
+    scrape_frequency: "2h"
+
+  - agent_id: 4
+    archetype: "Le Pacifiste Humanitaire"
+    provider: anthropic         # PAID ~5 EUR
+    model: "anthropic/claude-haiku-4-5"
+    is_local: false
+    fallback_model: "groq/llama-3.3-70b-versatile"   # free (Gemini free = 5 RPM, too low)
+    system_prompt: "Droit international, victimes civiles, diplomatie."
+    rag_sources: ["UN News", "ICRC", "Amnesty", "HRW", "ReliefWeb"]
+    scrape_frequency: "4h"
+
+  - agent_id: 5
+    archetype: "Le Non-Aligne (Sud Global)"
+    provider: groq              # FREE
+    model: "groq/meta-llama/llama-4-scout-17b-16e-instruct"   # proven
+    is_local: false
+    fallback_model: "groq/llama-3.3-70b-versatile"    # free
+    system_prompt: "Ni Est ni Ouest, double standard, multipolarite."
+    rag_sources: ["Al Jazeera", "SCMP", "The Hindu", "Brasil de Fato", "Daily Maverick"]
+    scrape_frequency: "2h"
+
+  - agent_id: 6
+    archetype: "Le Stratege Nucleaire"
+    provider: gemini            # FREE tier
+    model: "gemini/gemini-2.5-flash"
+    is_local: false
+    fallback_model: "groq/llama-3.3-70b-versatile"   # free
+    system_prompt: "Theorie des jeux, MAD, probabilites, zero emotion."
+    rag_sources: ["Bulletin Atomic Scientists", "SIPRI", "FAS", "NTI"]
+    scrape_frequency: "24h"
+
+  - agent_id: 7
+    archetype: "L'Economiste Mondial"
+    provider: groq              # FREE (Cerebras tier had no model access)
+    model: "groq/qwen/qwen3-32b"                 # Qwen3 reasoning model
+    is_local: false
+    json_mode: false                             # Groq strict JSON mode rejects Qwen3 output
+    prompt_suffix: "/no_think"                    # disable Qwen3 thinking -> emits JSON directly
+    fallback_model: "groq/llama-3.3-70b-versatile"    # free
+    system_prompt: "Petrole, sanctions, chaines logistiques, couts."
+    rag_sources: ["Bloomberg", "Reuters Business", "IMF Blog", "World Bank", "OPEC"]
+    scrape_frequency: "1h"
+
+  - agent_id: 8
+    archetype: "L'Historien Comparatiste"
+    provider: deepseek          # PAID ~2 EUR (very cheap: ~$0.14/$0.28 per Mtok)
+    model: "deepseek/deepseek-chat"
+    is_local: false
+    fallback_model: "openrouter/deepseek/deepseek-chat-v3-0324:free"   # free (verify)
+    system_prompt: "Precedents historiques, patterns, analogies (WWI/WWII, Cuba 62)."
+    rag_sources: ["JSTOR", "National Archives", "BBC History", "War on the Rocks"]
+    scrape_frequency: "7d"
+
+  - agent_id: 9
+    archetype: "Le Sceptique Mediatique"
+    provider: groq              # FREE (Cerebras tier had no model access)
+    model: "groq/llama-3.3-70b-versatile"        # proven
+    is_local: false
+    fallback_model: "groq/meta-llama/llama-4-scout-17b-16e-instruct"   # free (differ from primary)
+    system_prompt: "Compare couvertures, detecte propagande des deux cotes."
+    rag_sources: ["RT", "CNN", "Al Jazeera", "BBC", "CGTN", "France24"]
+    scrape_frequency: "1h"
+
+  - agent_id: 10
+    archetype: "Le Militaire Pragmatique"
+    provider: mistral           # PAID ~14 EUR
+    model: "mistral/mistral-large-latest"
+    is_local: false
+    fallback_model: "groq/llama-3.3-70b-versatile"   # free (Gemini free = 5 RPM, too low)
+    system_prompt: "Capacites, logistique, terrain. Pas ideologique."
+    rag_sources: ["Jane's Defence", "IISS", "Defense One", "The War Zone", "Oryx"]
+    scrape_frequency: "4h"
+
+  - agent_id: 11
+    archetype: "Le Diplomate Chinois"
+    provider: openrouter        # PAID ~5 EUR (GLM = unique)
+    model: "openrouter/z-ai/glm-4.7"             # (verify) glm-4.6 known-good
+    is_local: false
+    fallback_model: "groq/llama-3.3-70b-versatile"   # free (Gemini free = 5 RPM, too low)
+    system_prompt: "Discret, strategique, long terme, mediation."
+    rag_sources: ["Xinhua", "Global Times", "CGTN", "SCMP", "Chinese MFA"]
+    scrape_frequency: "2h"
+
+  - agent_id: 12
+    archetype: "Le Citoyen Lambda"
+    provider: groq              # FREE (HF Phi-3.5 not enabled on Inference Providers)
+    model: "groq/llama-3.1-8b-instant"           # small/weak model fits "Citoyen" persona
+    is_local: false
+    fallback_model: "groq/gemma2-9b-it"          # free
+    json_mode: false
+    system_prompt: "Emotionnel, peur, espoir. Raisonnement simple."
+    rag_sources: ["Reddit r/worldnews", "X/Twitter trending", "TikTok comments", "Gallup"]
+    scrape_frequency: "30min"

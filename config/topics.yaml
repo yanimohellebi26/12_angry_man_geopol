@@ -1,0 +1,11 @@
+# Debate subjects (spec §9.2).
+topics:
+  - id: S1
+    title: "Risque de WW3"
+    question: "Une troisieme guerre mondiale est-elle probable dans les 5 prochaines annees ?"
+  - id: S2
+    title: "Conflit Iran-Israel"
+    question: "Un conflit direct Iran-Israel peut-il rester regional ou s'etendra-t-il ?"
+  - id: S3
+    title: "Expansion BRICS"
+    question: "Les BRICS vont-ils remplacer l'ordre mondial occidental ?"
