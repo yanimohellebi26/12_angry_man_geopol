@@ -113,6 +113,50 @@ class TestPipeline:
         assert pipe.retrieve("   ") == []
 
 
+class _ReverseReranker:
+    """Test double: reorders candidates deterministically (reverse) and records
+    how many candidates it was handed, to prove the wider fetch happened."""
+
+    def __init__(self):
+        self.last_candidate_count = 0
+
+    def rerank(self, query, hits, *, top_k):
+        self.last_candidate_count = len(hits)
+        return list(reversed(hits))[:top_k]
+
+
+class TestReranker:
+    def _indexed_pipeline(self, reranker):
+        pipe = RagPipeline.build(reranker=reranker)
+        docs = [_doc(f"d{i}", f"sujet geopolitique numero {i} " * 5) for i in range(6)]
+        pipe.index_corpus(docs)
+        return pipe
+
+    def test_reranker_reorders_results(self):
+        reranker = _ReverseReranker()
+        pipe = self._indexed_pipeline(reranker)
+        no_rr = RagPipeline.build()
+        no_rr.index_corpus([_doc(f"d{i}", f"sujet geopolitique numero {i} " * 5) for i in range(6)])
+
+        with_rr = pipe.retrieve("sujet geopolitique", top_k=2)
+        plain = no_rr.retrieve("sujet geopolitique", top_k=2)
+        assert len(with_rr) == 2
+        # Reverse reranker should not yield the same order as plain vector search.
+        assert [c.excerpt for c in with_rr] != [c.excerpt for c in plain]
+
+    def test_reranker_gets_wider_candidate_set(self):
+        reranker = _ReverseReranker()
+        pipe = self._indexed_pipeline(reranker)
+        pipe.retrieve("sujet geopolitique", top_k=2)
+        # candidate_multiplier defaults to 4 -> ~8 candidates fetched (capped by corpus).
+        assert reranker.last_candidate_count > 2
+
+    def test_protocol_satisfied(self):
+        from src.rag import Reranker
+
+        assert isinstance(_ReverseReranker(), Reranker)
+
+
 class TestPromptInjection:
     def _agent(self):
         return SystemConfig(

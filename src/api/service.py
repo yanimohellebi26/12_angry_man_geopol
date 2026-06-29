@@ -20,6 +20,7 @@ from src.orchestrator import DebateOrchestrator
 from src.persistence import DebateRepository, DebateSummary, StoredDebate
 from src.rag import RagPipeline
 from src.router import LLMRouter
+from src.settings import get_settings
 
 logger = structlog.get_logger(__name__)
 
@@ -50,9 +51,20 @@ class DebateService:
         self._rag = rag
 
     def _ensure_rag(self) -> RagPipeline:
-        """Lazily build + index the frozen corpus once, then reuse it."""
+        """Lazily build + index the frozen corpus once, then reuse it.
+
+        Reranking (3rd RAG layer) is enabled only when ``rag_rerank`` is set and a
+        Cohere key is present, so Config C stays free by default.
+        """
         if self._rag is None:
-            pipeline = RagPipeline.build()  # offline HashEmbedder + in-memory Qdrant
+            settings = get_settings()
+            reranker = None
+            if settings.rag_rerank and settings.cohere_api_key:
+                from src.rag import CohereReranker
+
+                reranker = CohereReranker(settings.cohere_api_key)
+                logger.info("rag_rerank_enabled")
+            pipeline = RagPipeline.build(reranker=reranker)
             pipeline.index_corpus()
             self._rag = pipeline
         return self._rag

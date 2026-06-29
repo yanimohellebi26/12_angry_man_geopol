@@ -57,10 +57,12 @@ stats = [
     "statsmodels>=0.14",
     "ruptures>=1.1",
 ]
-# Semantic RAG embeddings (Config C/D) — ONNX, no torch. The default RAG path
-# uses a dependency-free lexical embedder; install this for BGE-class vectors.
+# Semantic RAG (Config C/D): ONNX embeddings (no torch) + Cohere reranking.
+# The default RAG path uses a dependency-free lexical embedder and no reranker;
+# install this extra for BGE-class vectors and the 3rd-layer rerank.
 rag = [
     "fastembed>=0.3",
+    "cohere>=5.0",
 ]
 
 [dependency-groups]
