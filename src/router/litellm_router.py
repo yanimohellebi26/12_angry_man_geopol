@@ -94,6 +94,19 @@ class LiteLLMRouter:
         self._timeout = timeout
         self._provider_concurrency = provider_concurrency
         self._semaphores: dict[str, asyncio.Semaphore] = {}
+        # Running spend accounting across all calls on this router instance.
+        self._total_cost_usd = 0.0
+        self._total_tokens = 0
+        self._call_count = 0
+
+    @property
+    def stats(self) -> dict[str, float | int]:
+        """Cumulative spend/usage since construction."""
+        return {
+            "calls": self._call_count,
+            "tokens": self._total_tokens,
+            "cost_usd": round(self._total_cost_usd, 6),
+        }
 
     def _semaphore(self, provider: str) -> asyncio.Semaphore:
         sem = self._semaphores.get(provider)
@@ -206,6 +219,9 @@ class LiteLLMRouter:
             cost = float(litellm.completion_cost(completion_response=response) or 0.0)
         except Exception:
             cost = 0.0
+        self._call_count += 1
+        self._total_tokens += input_tokens + output_tokens
+        self._total_cost_usd += cost
         return CompletionResult(
             agent_id=agent.agent_id,
             model=model,

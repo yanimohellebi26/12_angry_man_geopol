@@ -31,7 +31,7 @@ from src.analytics.export import (
     summary_row,
 )
 from src.config_loader import build_debate_config, load_agents, load_topics
-from src.models.debate import Configuration, DebateStatus
+from src.models.debate import Configuration, DebateStatus, SystemConfig
 from src.orchestrator import DebateOrchestrator
 from src.persistence import (
     DebateRepository,
@@ -45,6 +45,27 @@ from src.router import LiteLLMRouter
 
 DEFAULT_FREE_AGENTS = [5, 7, 9]
 DEFAULT_OUT = Path("results")
+# Config A = same model, different prompts (spec §9.1). GPT-5 mini per the spec.
+HOMOGENEOUS_MODEL = "openai/gpt-5-mini"
+HOMOGENEOUS_PROVIDER = "openai"
+HOMOGENEOUS_FALLBACK = "groq/llama-3.3-70b-versatile"
+
+
+def _homogenize(agents: list[SystemConfig], *, model: str, provider: str, fallback: str) -> list[SystemConfig]:
+    """Config A: keep each agent's persona/prompt but route all to one model."""
+    return [
+        a.model_copy(
+            update={
+                "provider": provider,
+                "model": model,
+                "fallback_model": fallback,
+                "is_local": False,
+                "json_mode": True,
+                "max_tokens": 2000,  # reasoning headroom for gpt-5-mini
+            }
+        )
+        for a in agents
+    ]
 
 
 def _parse_args() -> argparse.Namespace:
@@ -65,6 +86,8 @@ def _parse_args() -> argparse.Namespace:
     p.add_argument("--out", type=Path, default=DEFAULT_OUT, help="Output root dir.")
     p.add_argument("--no-persist", action="store_true",
                    help="Skip writing runs to PostgreSQL (files only).")
+    p.add_argument("--homogeneous-model", default=HOMOGENEOUS_MODEL,
+                   help=f"Model for Config A (all agents). Default: {HOMOGENEOUS_MODEL}.")
     return p.parse_args()
 
 
@@ -116,6 +139,17 @@ async def main() -> None:
         raise SystemExit(f"unknown agent ids: {missing}")
     agents = [all_agents[i] for i in args.agents]
     threshold = args.threshold or len(agents)
+
+    # Config A uses a homogeneous model across all seated agents.
+    homogeneous_agents = _homogenize(
+        agents,
+        model=args.homogeneous_model,
+        provider=args.homogeneous_model.split("/", 1)[0],
+        fallback=HOMOGENEOUS_FALLBACK,
+    )
+
+    def _agents_for(cfg: Configuration) -> list[SystemConfig]:
+        return homogeneous_agents if cfg is Configuration.A_HOMOGENEOUS else agents
 
     topics = load_topics()
     topic_ids = args.topics or list(topics)
@@ -169,7 +203,7 @@ async def main() -> None:
     async def _guarded(cfg: Configuration, topic_id: str, rep: int) -> dict:
         async with semaphore:
             return await _run_one(
-                router, agents,
+                router, _agents_for(cfg),
                 topic_id=topic_id, configuration=cfg, rep=rep,
                 max_rounds=args.rounds, threshold=threshold, out_dir=out_dir,
                 rag=rag, repository=repository,
@@ -186,6 +220,11 @@ async def main() -> None:
     converged = sum(1 for r in rows if r["converged"])
     persisted = " + PostgreSQL" if repository is not None else ""
     print(f"\nDone. {len(rows)} runs, {converged} converged. Summary -> {summary_path}{persisted}")
+    stats = router.stats
+    print(
+        f"Spend: {stats['calls']} LLM calls, {stats['tokens']} tokens, "
+        f"~${stats['cost_usd']:.4f}"
+    )
 
 
 if __name__ == "__main__":
