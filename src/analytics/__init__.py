@@ -1,5 +1,10 @@
 """Analytics engine — opinion-dynamics metrics (spec §8)."""
 
+from src.analytics.experiment import (
+    ConfigAggregate,
+    aggregate_runs,
+    aggregates_to_markdown,
+)
 from src.analytics.export import (
     debate_to_csv,
     debate_to_dict,
@@ -22,8 +27,11 @@ from src.analytics.metrics import (
 from src.analytics.summary import DebateMetrics, RoundMetrics, compute_metrics, flip_rate_by_agent
 
 __all__ = [
+    "ConfigAggregate",
     "DebateMetrics",
     "RoundMetrics",
+    "aggregate_runs",
+    "aggregates_to_markdown",
     "bimodality_coefficient",
     "build_influence_graph",
     "compute_metrics",

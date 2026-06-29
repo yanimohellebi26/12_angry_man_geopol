@@ -1,0 +1,4 @@
+configuration,label,n_runs,convergence_rate,mean_rounds,mean_convergence_index,std_convergence_index,mean_polarization,std_polarization,mean_entropy,mean_communities
+A,Homogeneous (same model),2,1.0,1.5,0.20339,0.20339,0.42570450000000004,0.16305050000000001,1.262104,2.0
+B,Heterogeneous,2,0.5,2.5,0.0770925,0.0770925,0.6476930000000001,0.11064000000000002,1.808746,3.5
+C,Heterogeneous + RAG,2,0.5,2.5,-0.2801285,0.2391025,0.6843455,0.12417249999999996,1.923533,5.0

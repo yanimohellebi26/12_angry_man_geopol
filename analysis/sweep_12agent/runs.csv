@@ -1,0 +1,7 @@
+debate_id,topic_id,configuration,n_rounds,converged,final_convergence_index,final_polarization,final_entropy,most_influential_agent,n_communities
+A_S1_r0,S1,A,1,True,0.0,0.588755,1.483356,1,1
+A_S2_r0,S2,A,2,True,0.40678,0.262654,1.040852,2,3
+B_S1_r0,S1,B,3,False,0.154185,0.758333,1.792481,3,3
+B_S2_r0,S2,B,2,True,0.0,0.537053,1.825011,2,4
+C_S1_r0,S1,C,2,True,-0.041026,0.560173,2.117492,1,4
+C_S2_r0,S2,C,3,False,-0.519231,0.808518,1.729574,3,6

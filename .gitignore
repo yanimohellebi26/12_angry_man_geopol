@@ -43,3 +43,6 @@ frontend/out/
 Thumbs.db
 .idea/
 .vscode/
+
+# Generated analysis (ad-hoc runs); committed sweeps force-added
+analysis/
