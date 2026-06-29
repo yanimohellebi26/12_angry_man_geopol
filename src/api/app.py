@@ -5,8 +5,10 @@ Run it:  uv run uvicorn src.api.app:app --reload
 
 from __future__ import annotations
 
+import contextlib
 from pathlib import Path
 
+import structlog
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, PlainTextResponse, Response
 
@@ -15,21 +17,57 @@ from src.api.schemas import DebateStatus, StartDebateRequest, StartDebateRespons
 from src.api.service import DebateService
 from src.config_loader import load_topics
 from src.models.debate import DebateState
+from src.persistence import (
+    DebateRepository,
+    create_engine,
+    ensure_event_loop_policy,
+    init_models,
+    make_session_factory,
+    ping,
+)
+
+logger = structlog.get_logger(__name__)
 
 _FRONTEND = Path(__file__).resolve().parents[2] / "frontend" / "index.html"
 
 
-def _require_state(service: DebateService, debate_id: str) -> DebateState:
-    """Fetch a debate's state or raise 404 — shared by the export endpoints."""
+async def _resolve_state(service: DebateService, debate_id: str) -> DebateState:
+    """Return a debate's state from memory, falling back to the DB, else 404."""
     record = service.get(debate_id)
-    if record is None or record.state is None:
-        raise HTTPException(status_code=404, detail="debate not found")
-    return record.state
+    if record is not None and record.state is not None:
+        return record.state
+    stored = await service.load(debate_id)
+    if stored is not None:
+        return stored.state
+    raise HTTPException(status_code=404, detail="debate not found")
+
+
+@contextlib.asynccontextmanager
+async def _lifespan(app: FastAPI):
+    """Connect the database if reachable and wire a repository onto the service.
+    The app still boots (in-memory only) when Postgres is down."""
+    service: DebateService = app.state.service
+    engine = create_engine()
+    if await ping(engine):
+        await init_models(engine)
+        service.attach_repository(DebateRepository(make_session_factory(engine)))
+        logger.info("persistence_enabled")
+    else:
+        await engine.dispose()
+        engine = None
+        logger.warning("persistence_disabled_db_unreachable")
+    app.state.db_engine = engine
+    try:
+        yield
+    finally:
+        if app.state.db_engine is not None:
+            await app.state.db_engine.dispose()
 
 
 def create_app(service: DebateService) -> FastAPI:
-    app = FastAPI(title="12 Angry Agents", version="0.1.0")
+    app = FastAPI(title="12 Angry Agents", version="0.1.0", lifespan=_lifespan)
     app.state.service = service
+    app.state.db_engine = None
 
     @app.get("/health")
     async def health() -> dict[str, str]:
@@ -63,37 +101,51 @@ def create_app(service: DebateService) -> FastAPI:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
         return StartDebateResponse(debate_id=debate_id, status=DebateStatus.RUNNING)
 
+    @app.get("/debates")
+    async def list_debates(limit: int = 50, offset: int = 0) -> list[dict]:
+        summaries = await service.history(limit=limit, offset=offset)
+        return [s.model_dump(mode="json") for s in summaries]
+
     @app.get("/debates/{debate_id}")
     async def get_debate(debate_id: str) -> dict:
         record = service.get(debate_id)
-        if record is None:
+        if record is not None:
+            return {
+                "debate_id": debate_id,
+                "status": record.status,
+                "error": record.error,
+                "state": record.state.model_dump(mode="json") if record.state else None,
+            }
+        stored = await service.load(debate_id)
+        if stored is None:
             raise HTTPException(status_code=404, detail="debate not found")
         return {
             "debate_id": debate_id,
-            "status": record.status,
-            "error": record.error,
-            "state": record.state.model_dump(mode="json") if record.state else None,
+            "status": stored.summary.status,
+            "error": stored.error,
+            "state": stored.state.model_dump(mode="json"),
         }
 
     @app.get("/debates/{debate_id}/rounds/{round_num}")
     async def get_round(debate_id: str, round_num: int) -> dict:
-        record = service.get(debate_id)
-        if record is None or record.state is None:
-            raise HTTPException(status_code=404, detail="debate not found")
-        if not (0 <= round_num < record.state.current_round):
+        state = await _resolve_state(service, debate_id)
+        if not (0 <= round_num < state.current_round):
             raise HTTPException(status_code=404, detail="round not found")
-        return record.state.rounds[round_num].model_dump(mode="json")
+        return state.rounds[round_num].model_dump(mode="json")
 
     @app.get("/debates/{debate_id}/metrics")
     async def get_metrics(debate_id: str) -> dict:
         metrics = service.metrics(debate_id)
+        if metrics is None:
+            stored = await service.load(debate_id)
+            metrics = stored.metrics if stored else None
         if metrics is None:
             raise HTTPException(status_code=404, detail="no metrics yet")
         return metrics.model_dump(mode="json")
 
     @app.get("/debates/{debate_id}/export.json", include_in_schema=True)
     async def export_json(debate_id: str) -> Response:
-        state = _require_state(service, debate_id)
+        state = await _resolve_state(service, debate_id)
         return Response(
             content=debate_to_json(state),
             media_type="application/json",
@@ -102,7 +154,7 @@ def create_app(service: DebateService) -> FastAPI:
 
     @app.get("/debates/{debate_id}/export.csv", response_class=PlainTextResponse)
     async def export_csv(debate_id: str, kind: str = "rounds") -> Response:
-        state = _require_state(service, debate_id)
+        state = await _resolve_state(service, debate_id)
         try:
             body = debate_to_csv(state, kind=kind)
         except ValueError as exc:
@@ -150,6 +202,10 @@ def _default_service() -> DebateService:
 
     return DebateService(LiteLLMRouter(), list(load_agents()))
 
+
+# psycopg3 async needs a SelectorEventLoop on Windows — set the policy before
+# uvicorn creates its loop.
+ensure_event_loop_policy()
 
 # Module-level app for `uvicorn src.api.app:app`.
 app = create_app(_default_service())

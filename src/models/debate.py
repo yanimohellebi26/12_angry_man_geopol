@@ -23,6 +23,14 @@ class Configuration(StrEnum):
     D_HETERO_RAG_FT = "D"  # C + fine-tuned agents 9 & 12
 
 
+class DebateStatus(StrEnum):
+    """Lifecycle state of a debate run (domain-level; re-exported by the API)."""
+
+    RUNNING = "running"
+    COMPLETED = "completed"
+    FAILED = "failed"
+
+
 class VoteMode(StrEnum):
     """Whether individual votes are revealed (spec §7.3)."""
 

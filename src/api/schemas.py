@@ -2,17 +2,14 @@
 
 from __future__ import annotations
 
-from enum import StrEnum
-
 from pydantic import BaseModel, Field
 
-from src.models.debate import Configuration
+# DebateStatus lives in the domain layer so the persistence layer can use it
+# without importing the API package (avoids a circular import). Re-exported here
+# for backwards compatibility with existing API imports.
+from src.models.debate import Configuration, DebateStatus
 
-
-class DebateStatus(StrEnum):
-    RUNNING = "running"
-    COMPLETED = "completed"
-    FAILED = "failed"
+__all__ = ["DebateStatus", "StartDebateRequest", "StartDebateResponse"]
 
 
 class StartDebateRequest(BaseModel):

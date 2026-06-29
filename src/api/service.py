@@ -17,6 +17,7 @@ from src.api.schemas import DebateStatus
 from src.config_loader import build_debate_config
 from src.models.debate import Configuration, DebateState, SystemConfig
 from src.orchestrator import DebateOrchestrator
+from src.persistence import DebateRepository, DebateSummary, StoredDebate
 from src.router import LLMRouter
 
 logger = structlog.get_logger(__name__)
@@ -32,11 +33,42 @@ class DebateRecord:
 
 
 class DebateService:
-    def __init__(self, router: LLMRouter, agents: list[SystemConfig]) -> None:
+    def __init__(
+        self,
+        router: LLMRouter,
+        agents: list[SystemConfig],
+        *,
+        repository: DebateRepository | None = None,
+    ) -> None:
         self._router = router
         self._agents = {a.agent_id: a for a in agents}
         self._records: dict[str, DebateRecord] = {}
         self._subscribers: dict[str, set[asyncio.Queue]] = {}
+        self._repository = repository
+
+    @property
+    def repository(self) -> DebateRepository | None:
+        return self._repository
+
+    def attach_repository(self, repository: DebateRepository | None) -> None:
+        """Wire a repository after construction (used by the app lifespan)."""
+        self._repository = repository
+
+    async def _persist(
+        self,
+        state: DebateState,
+        status: DebateStatus,
+        *,
+        metrics=None,
+        error: str | None = None,
+    ) -> None:
+        """Best-effort persistence — a DB hiccup must never crash a live debate."""
+        if self._repository is None:
+            return
+        try:
+            await self._repository.save(state, status=status, metrics=metrics, error=error)
+        except Exception:
+            logger.warning("persist_failed", debate_id=state.debate_id, exc_info=True)
 
     # --- lifecycle ---------------------------------------------------------
     async def start_debate(
@@ -75,6 +107,8 @@ class DebateService:
         async def on_round(state: DebateState) -> None:
             record.state = state
             last = state.rounds[-1]
+            metrics = compute_metrics(state)
+            await self._persist(state, DebateStatus.RUNNING, metrics=metrics)
             await self._broadcast(
                 debate_id,
                 {
@@ -82,7 +116,7 @@ class DebateService:
                     "debate_id": debate_id,
                     "round_num": last.round_num,
                     "round": last.model_dump(mode="json"),
-                    "metrics": compute_metrics(state).model_dump(mode="json"),
+                    "metrics": metrics.model_dump(mode="json"),
                     "converged": state.converged,
                 },
             )
@@ -90,6 +124,9 @@ class DebateService:
         try:
             record.state = await orchestrator.run(on_round=on_round)
             record.status = DebateStatus.COMPLETED
+            await self._persist(
+                record.state, DebateStatus.COMPLETED, metrics=compute_metrics(record.state)
+            )
             await self._broadcast(
                 debate_id, {"type": "complete", "debate_id": debate_id, "status": "completed"}
             )
@@ -97,6 +134,8 @@ class DebateService:
             record.status = DebateStatus.FAILED
             record.error = str(exc)
             logger.exception("debate_failed", debate_id=debate_id)
+            if record.state is not None:
+                await self._persist(record.state, DebateStatus.FAILED, error=str(exc))
             await self._broadcast(
                 debate_id, {"type": "error", "debate_id": debate_id, "error": str(exc)}
             )
@@ -116,6 +155,18 @@ class DebateService:
         if record is None or record.state is None:
             return None
         return compute_metrics(record.state)
+
+    async def history(self, *, limit: int = 50, offset: int = 0) -> list[DebateSummary]:
+        """Persisted debate summaries, newest first. Empty without a repository."""
+        if self._repository is None:
+            return []
+        return await self._repository.list_debates(limit=limit, offset=offset)
+
+    async def load(self, debate_id: str) -> StoredDebate | None:
+        """Reconstruct a persisted debate from the database (None if absent/no DB)."""
+        if self._repository is None:
+            return None
+        return await self._repository.get(debate_id)
 
     # --- pub/sub for WebSocket --------------------------------------------
     def subscribe(self, debate_id: str) -> asyncio.Queue:
