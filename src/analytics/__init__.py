@@ -1,5 +1,13 @@
 """Analytics engine — opinion-dynamics metrics (spec §8)."""
 
+from src.analytics.export import (
+    debate_to_csv,
+    debate_to_dict,
+    debate_to_json,
+    metrics_round_rows,
+    response_rows,
+    summary_row,
+)
 from src.analytics.influence import (
     build_influence_graph,
     detect_communities,
@@ -20,9 +28,15 @@ __all__ = [
     "build_influence_graph",
     "compute_metrics",
     "convergence_index",
+    "debate_to_csv",
+    "debate_to_dict",
+    "debate_to_json",
     "detect_communities",
     "flip_rate_by_agent",
     "influence_centrality",
+    "metrics_round_rows",
     "most_influential",
+    "response_rows",
     "shannon_entropy",
+    "summary_row",
 ]

@@ -8,13 +8,23 @@ from __future__ import annotations
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, PlainTextResponse, Response
 
+from src.analytics.export import debate_to_csv, debate_to_json
 from src.api.schemas import DebateStatus, StartDebateRequest, StartDebateResponse
 from src.api.service import DebateService
 from src.config_loader import load_topics
+from src.models.debate import DebateState
 
 _FRONTEND = Path(__file__).resolve().parents[2] / "frontend" / "index.html"
+
+
+def _require_state(service: DebateService, debate_id: str) -> DebateState:
+    """Fetch a debate's state or raise 404 — shared by the export endpoints."""
+    record = service.get(debate_id)
+    if record is None or record.state is None:
+        raise HTTPException(status_code=404, detail="debate not found")
+    return record.state
 
 
 def create_app(service: DebateService) -> FastAPI:
@@ -80,6 +90,30 @@ def create_app(service: DebateService) -> FastAPI:
         if metrics is None:
             raise HTTPException(status_code=404, detail="no metrics yet")
         return metrics.model_dump(mode="json")
+
+    @app.get("/debates/{debate_id}/export.json", include_in_schema=True)
+    async def export_json(debate_id: str) -> Response:
+        state = _require_state(service, debate_id)
+        return Response(
+            content=debate_to_json(state),
+            media_type="application/json",
+            headers={"Content-Disposition": f'attachment; filename="debate_{debate_id}.json"'},
+        )
+
+    @app.get("/debates/{debate_id}/export.csv", response_class=PlainTextResponse)
+    async def export_csv(debate_id: str, kind: str = "rounds") -> Response:
+        state = _require_state(service, debate_id)
+        try:
+            body = debate_to_csv(state, kind=kind)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        return Response(
+            content=body,
+            media_type="text/csv",
+            headers={
+                "Content-Disposition": f'attachment; filename="debate_{debate_id}_{kind}.csv"'
+            },
+        )
 
     @app.websocket("/ws/debates/{debate_id}")
     async def live(websocket: WebSocket, debate_id: str) -> None:

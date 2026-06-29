@@ -1,0 +1,146 @@
+"""Batch experiment runner — the §9.1 protocol (configs x topics x repetitions).
+
+Runs many real debates back-to-back, writing one JSON per run plus an aggregate
+``summary.csv`` (one row per run) ready for statistical analysis. This is
+network-bound and spends real LLM credit, so it defaults to the FREE Groq agents
+(5, 7, 9). Widen ``--agents`` only when you mean to spend.
+
+    # 3 free agents, all topics, config B, 1 run each -> results/<stamp>/
+    uv run python scripts/run_experiment.py
+
+    # The real protocol: configs A & B, topics S1 S2, 10 reps each
+    uv run python scripts/run_experiment.py --configs A B --topics S1 S2 --repeats 10 --agents 1 5 7 9
+
+Runs are sequential by default (``--concurrency 1``) to stay under provider rate
+limits; bump it only for providers you trust to take parallel load.
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import time
+from datetime import UTC, datetime
+from pathlib import Path
+
+from src.analytics.export import (
+    SUMMARY_FIELDS,
+    debate_to_json,
+    rows_to_csv,
+    summary_row,
+)
+from src.config_loader import build_debate_config, load_agents, load_topics
+from src.models.debate import Configuration
+from src.orchestrator import DebateOrchestrator
+from src.router import LiteLLMRouter
+
+DEFAULT_FREE_AGENTS = [5, 7, 9]
+DEFAULT_OUT = Path("results")
+
+
+def _parse_args() -> argparse.Namespace:
+    p = argparse.ArgumentParser(description="Batch debate experiment runner (spec §9.1).")
+    p.add_argument("--agents", type=int, nargs="+", default=DEFAULT_FREE_AGENTS,
+                   help="Agent ids to seat (default: free Groq 5 7 9).")
+    p.add_argument("--configs", nargs="+", default=["B"],
+                   choices=[c.value for c in Configuration],
+                   help="Configurations to sweep (default: B).")
+    p.add_argument("--topics", nargs="+", default=None,
+                   help="Topic ids (default: every topic in config/topics.yaml).")
+    p.add_argument("--repeats", type=int, default=1, help="Repetitions per cell (default: 1).")
+    p.add_argument("--rounds", type=int, default=3, help="Max rounds per debate (default: 3).")
+    p.add_argument("--threshold", type=int, default=None,
+                   help="Agreeing agents to converge (default: all seated agents).")
+    p.add_argument("--concurrency", type=int, default=1,
+                   help="Debates to run in parallel (default: 1 — gentle on rate limits).")
+    p.add_argument("--out", type=Path, default=DEFAULT_OUT, help="Output root dir.")
+    return p.parse_args()
+
+
+async def _run_one(
+    router: LiteLLMRouter,
+    agents: list,
+    *,
+    topic_id: str,
+    configuration: Configuration,
+    rep: int,
+    max_rounds: int,
+    threshold: int,
+    out_dir: Path,
+) -> dict:
+    config = build_debate_config(
+        topic_id,
+        configuration=configuration,
+        max_rounds=max_rounds,
+        convergence_threshold=threshold,
+        use_rag=configuration in (Configuration.C_HETERO_RAG, Configuration.D_HETERO_RAG_FT),
+    )
+    debate_id = f"{configuration.value}_{topic_id}_r{rep}"
+    started = time.perf_counter()
+    state = await DebateOrchestrator(router, agents, config, debate_id=debate_id).run()
+    elapsed = time.perf_counter() - started
+
+    (out_dir / f"{debate_id}.json").write_text(debate_to_json(state), encoding="utf-8")
+    row = summary_row(state)
+    print(
+        f"  [{debate_id}] rounds={row['n_rounds']} converged={row['converged']} "
+        f"IC={row['final_convergence_index']:+.2f} polar={row['final_polarization']:.2f} "
+        f"({elapsed:.1f}s)"
+    )
+    return row
+
+
+async def main() -> None:
+    args = _parse_args()
+    all_agents = {a.agent_id: a for a in load_agents()}
+    missing = [i for i in args.agents if i not in all_agents]
+    if missing:
+        raise SystemExit(f"unknown agent ids: {missing}")
+    agents = [all_agents[i] for i in args.agents]
+    threshold = args.threshold or len(agents)
+
+    topics = load_topics()
+    topic_ids = args.topics or list(topics)
+    unknown = [t for t in topic_ids if t not in topics]
+    if unknown:
+        raise SystemExit(f"unknown topic ids: {unknown} (have {list(topics)})")
+    configs = [Configuration(c) for c in args.configs]
+
+    stamp = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
+    out_dir = args.out / stamp
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    cells = [
+        (cfg, topic_id, rep)
+        for cfg in configs
+        for topic_id in topic_ids
+        for rep in range(args.repeats)
+    ]
+    print(
+        f"Experiment {stamp}: {len(cells)} runs "
+        f"({len(configs)} configs x {len(topic_ids)} topics x {args.repeats} reps), "
+        f"agents={args.agents}, max_rounds={args.rounds}, concurrency={args.concurrency}"
+    )
+    print(f"Output -> {out_dir}\n")
+
+    router = LiteLLMRouter()
+    semaphore = asyncio.Semaphore(max(1, args.concurrency))
+
+    async def _guarded(cfg: Configuration, topic_id: str, rep: int) -> dict:
+        async with semaphore:
+            return await _run_one(
+                router, agents,
+                topic_id=topic_id, configuration=cfg, rep=rep,
+                max_rounds=args.rounds, threshold=threshold, out_dir=out_dir,
+            )
+
+    rows = await asyncio.gather(*(_guarded(c, t, r) for c, t, r in cells))
+
+    summary_path = out_dir / "summary.csv"
+    summary_path.write_text(rows_to_csv(list(rows), SUMMARY_FIELDS), encoding="utf-8")
+    converged = sum(1 for r in rows if r["converged"])
+    print(f"\nDone. {len(rows)} runs, {converged} converged. Summary -> {summary_path}")
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

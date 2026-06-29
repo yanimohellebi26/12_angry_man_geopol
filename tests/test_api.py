@@ -114,6 +114,61 @@ def test_rest_bad_agent_returns_400():
     assert resp.status_code == 400
 
 
+def _completed_client_and_id():
+    client = TestClient(
+        create_app(DebateService(FakeRouter(_vote_content("probable")), _agents(2)))
+    )
+    debate_id = client.post(
+        "/debates", json={"topic_id": "S1", "agent_ids": [1, 2], "max_rounds": 1}
+    ).json()["debate_id"]
+    # The debate runs as a background task; each TestClient request drives the loop.
+    # Poll the status until it completes so the state is available for export.
+    for _ in range(50):
+        if client.get(f"/debates/{debate_id}").json()["status"] == "completed":
+            break
+    return client, debate_id
+
+
+def test_export_json_endpoint():
+    client, debate_id = _completed_client_and_id()
+    resp = client.get(f"/debates/{debate_id}/export.json")
+    assert resp.status_code == 200
+    assert resp.headers["content-type"].startswith("application/json")
+    assert "attachment" in resp.headers["content-disposition"]
+    payload = resp.json()
+    assert payload["state"]["debate_id"] == debate_id
+    assert payload["metrics"]["n_rounds"] == 1
+
+
+def test_export_csv_endpoint():
+    client, debate_id = _completed_client_and_id()
+    resp = client.get(f"/debates/{debate_id}/export.csv")
+    assert resp.status_code == 200
+    assert resp.headers["content-type"].startswith("text/csv")
+    lines = resp.text.strip().splitlines()
+    assert lines[0].startswith("debate_id,round_num")
+    assert len(lines) == 2  # header + one round
+
+
+def test_export_csv_responses_kind():
+    client, debate_id = _completed_client_and_id()
+    resp = client.get(f"/debates/{debate_id}/export.csv", params={"kind": "responses"})
+    assert resp.status_code == 200
+    assert len(resp.text.strip().splitlines()) == 3  # header + 2 agents
+
+
+def test_export_bad_kind_returns_400():
+    client, debate_id = _completed_client_and_id()
+    assert client.get(f"/debates/{debate_id}/export.csv", params={"kind": "x"}).status_code == 400
+
+
+def test_export_unknown_debate_404():
+    client = TestClient(
+        create_app(DebateService(FakeRouter(_vote_content("probable")), _agents(2)))
+    )
+    assert client.get("/debates/nope/export.json").status_code == 404
+
+
 def test_rest_meta_endpoints():
     client = TestClient(
         create_app(DebateService(FakeRouter(_vote_content("probable")), _agents(2)))
