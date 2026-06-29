@@ -13,6 +13,8 @@ venv/
 
 # Data / models / artifacts
 data/
+!data/corpus/          # frozen RAG corpus (Config C) is committed
+!data/corpus/**
 models/weights/
 *.duckdb
 *.sqlite

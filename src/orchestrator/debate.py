@@ -16,9 +16,10 @@ import structlog
 from pydantic import ValidationError
 
 from src.agents.prompt_builder import build_user_prompt
-from src.models.agent_response import AgentResponse, Vote
+from src.models.agent_response import AgentResponse, RagCitation, Vote
 from src.models.debate import DebateConfig, DebateState, RoundState, SystemConfig
 from src.orchestrator.json_extract import parse_agent_response
+from src.rag import RagPipeline
 from src.router import LLMRouter, RouterError
 
 logger = structlog.get_logger(__name__)
@@ -38,11 +39,14 @@ class DebateOrchestrator:
         agents: Sequence[SystemConfig],
         config: DebateConfig,
         debate_id: str | None = None,
+        rag: RagPipeline | None = None,
     ) -> None:
         self._router = router
         self._agents = tuple(sorted(agents, key=lambda a: a.agent_id))
         self._config = config
         self._debate_id = debate_id or uuid.uuid4().hex[:12]
+        self._rag = rag
+        self._citations: tuple[RagCitation, ...] = ()
 
     async def run(
         self, on_round: Callable[[DebateState], Awaitable[None]] | None = None
@@ -53,6 +57,13 @@ class DebateOrchestrator:
         state — used by the API to stream rounds + metrics live.
         """
         state = DebateState(debate_id=self._debate_id, config=self._config)
+        if self._rag is not None and self._config.use_rag:
+            self._citations = tuple(
+                self._rag.retrieve(self._config.question, top_k=self._config.rag_top_k)
+            )
+            logger.info(
+                "rag_context_loaded", debate_id=self._debate_id, citations=len(self._citations)
+            )
         for round_num in range(self._config.max_rounds):
             round_state = await self._run_round(state, round_num)
             converged = self._is_converged(round_state)
@@ -79,7 +90,9 @@ class DebateOrchestrator:
     async def _agent_turn(
         self, agent: SystemConfig, state: DebateState, round_num: int
     ) -> AgentResponse:
-        base_prompt = build_user_prompt(agent, self._config.question, state, round_num)
+        base_prompt = build_user_prompt(
+            agent, self._config.question, state, round_num, self._citations
+        )
         for attempt in range(2):  # first try + one JSON-correction retry
             prompt = base_prompt if attempt == 0 else base_prompt + _CORRECTION
             try:

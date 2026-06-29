@@ -7,6 +7,9 @@ running transcript, and the strict JSON output contract.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
+from src.models.agent_response import RagCitation
 from src.models.debate import DebateState, SystemConfig
 
 # Explicit, model-agnostic JSON contract (spec §7.2). The "ONLY JSON / no <think>"
@@ -43,13 +46,28 @@ def build_transcript(state: DebateState) -> str:
     return "\n".join(lines)
 
 
+def build_sources_block(citations: Sequence[RagCitation]) -> str:
+    """Format retrieved RAG citations as a numbered SOURCES block (Config C)."""
+    if not citations:
+        return ""
+    lines = ["SOURCES (extraits de medias a citer si pertinents):"]
+    for i, c in enumerate(citations, start=1):
+        lines.append(f"[{i}] {c.source}: \"{c.excerpt}\"")
+    return "\n".join(lines)
+
+
 def build_user_prompt(
     agent: SystemConfig,
     question: str,
     state: DebateState,
     round_num: int,
+    citations: Sequence[RagCitation] = (),
 ) -> str:
-    """Assemble the user-turn prompt for one agent at a given round."""
+    """Assemble the user-turn prompt for one agent at a given round.
+
+    When `citations` are supplied (Config C / RAG), a SOURCES block is injected
+    and the agent is asked to ground its arguments and populate `rag_citations`.
+    """
     parts: list[str] = [
         f"QUESTION DU DEBAT: {question}",
         "",
@@ -67,6 +85,13 @@ def build_user_prompt(
             "",
             "TRANSCRIPT:",
             build_transcript(state),
+        ]
+    if citations:
+        parts += [
+            "",
+            build_sources_block(citations),
+            "Appuie tes arguments sur ces sources et reporte celles que tu utilises "
+            "dans rag_citations (avec source et excerpt).",
         ]
     parts += [
         "",

@@ -18,6 +18,7 @@ from src.config_loader import build_debate_config
 from src.models.debate import Configuration, DebateState, SystemConfig
 from src.orchestrator import DebateOrchestrator
 from src.persistence import DebateRepository, DebateSummary, StoredDebate
+from src.rag import RagPipeline
 from src.router import LLMRouter
 
 logger = structlog.get_logger(__name__)
@@ -39,12 +40,22 @@ class DebateService:
         agents: list[SystemConfig],
         *,
         repository: DebateRepository | None = None,
+        rag: RagPipeline | None = None,
     ) -> None:
         self._router = router
         self._agents = {a.agent_id: a for a in agents}
         self._records: dict[str, DebateRecord] = {}
         self._subscribers: dict[str, set[asyncio.Queue]] = {}
         self._repository = repository
+        self._rag = rag
+
+    def _ensure_rag(self) -> RagPipeline:
+        """Lazily build + index the frozen corpus once, then reuse it."""
+        if self._rag is None:
+            pipeline = RagPipeline.build()  # offline HashEmbedder + in-memory Qdrant
+            pipeline.index_corpus()
+            self._rag = pipeline
+        return self._rag
 
     @property
     def repository(self) -> DebateRepository | None:
@@ -101,7 +112,10 @@ class DebateService:
         return debate_id
 
     async def _run(self, debate_id: str, agents, config) -> None:
-        orchestrator = DebateOrchestrator(self._router, agents, config, debate_id=debate_id)
+        rag = self._ensure_rag() if config.use_rag else None
+        orchestrator = DebateOrchestrator(
+            self._router, agents, config, debate_id=debate_id, rag=rag
+        )
         record = self._records[debate_id]
 
         async def on_round(state: DebateState) -> None:
