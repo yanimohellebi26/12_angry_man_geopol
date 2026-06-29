@@ -23,6 +23,7 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 
+from src.analytics import compute_metrics
 from src.analytics.export import (
     SUMMARY_FIELDS,
     debate_to_json,
@@ -30,8 +31,16 @@ from src.analytics.export import (
     summary_row,
 )
 from src.config_loader import build_debate_config, load_agents, load_topics
-from src.models.debate import Configuration
+from src.models.debate import Configuration, DebateStatus
 from src.orchestrator import DebateOrchestrator
+from src.persistence import (
+    DebateRepository,
+    create_engine,
+    ensure_event_loop_policy,
+    init_models,
+    make_session_factory,
+    ping,
+)
 from src.router import LiteLLMRouter
 
 DEFAULT_FREE_AGENTS = [5, 7, 9]
@@ -54,6 +63,8 @@ def _parse_args() -> argparse.Namespace:
     p.add_argument("--concurrency", type=int, default=1,
                    help="Debates to run in parallel (default: 1 — gentle on rate limits).")
     p.add_argument("--out", type=Path, default=DEFAULT_OUT, help="Output root dir.")
+    p.add_argument("--no-persist", action="store_true",
+                   help="Skip writing runs to PostgreSQL (files only).")
     return p.parse_args()
 
 
@@ -67,6 +78,8 @@ async def _run_one(
     max_rounds: int,
     threshold: int,
     out_dir: Path,
+    rag,
+    repository: DebateRepository | None,
 ) -> dict:
     config = build_debate_config(
         topic_id,
@@ -77,11 +90,16 @@ async def _run_one(
     )
     debate_id = f"{configuration.value}_{topic_id}_r{rep}"
     started = time.perf_counter()
-    state = await DebateOrchestrator(router, agents, config, debate_id=debate_id).run()
+    state = await DebateOrchestrator(
+        router, agents, config, debate_id=debate_id, rag=rag if config.use_rag else None
+    ).run()
     elapsed = time.perf_counter() - started
 
-    (out_dir / f"{debate_id}.json").write_text(debate_to_json(state), encoding="utf-8")
-    row = summary_row(state)
+    metrics = compute_metrics(state)
+    (out_dir / f"{debate_id}.json").write_text(debate_to_json(state, metrics), encoding="utf-8")
+    if repository is not None:
+        await repository.save(state, status=DebateStatus.COMPLETED, metrics=metrics)
+    row = summary_row(state, metrics)
     print(
         f"  [{debate_id}] rounds={row['n_rounds']} converged={row['converged']} "
         f"IC={row['final_convergence_index']:+.2f} polar={row['final_polarization']:.2f} "
@@ -123,6 +141,28 @@ async def main() -> None:
     )
     print(f"Output -> {out_dir}\n")
 
+    # Shared RAG pipeline, built+indexed once, only if a config needs it.
+    rag = None
+    if any(c in (Configuration.C_HETERO_RAG, Configuration.D_HETERO_RAG_FT) for c in configs):
+        from src.rag import RagPipeline
+
+        rag = RagPipeline.build()
+        rag.index_corpus()
+
+    # Optional persistence to PostgreSQL (graceful if the DB is down).
+    engine = None
+    repository: DebateRepository | None = None
+    if not args.no_persist:
+        engine = create_engine()
+        if await ping(engine):
+            await init_models(engine)
+            repository = DebateRepository(make_session_factory(engine))
+            print("Persisting runs to PostgreSQL.\n")
+        else:
+            await engine.dispose()
+            engine = None
+            print("PostgreSQL unreachable — writing files only.\n")
+
     router = LiteLLMRouter()
     semaphore = asyncio.Semaphore(max(1, args.concurrency))
 
@@ -132,15 +172,22 @@ async def main() -> None:
                 router, agents,
                 topic_id=topic_id, configuration=cfg, rep=rep,
                 max_rounds=args.rounds, threshold=threshold, out_dir=out_dir,
+                rag=rag, repository=repository,
             )
 
-    rows = await asyncio.gather(*(_guarded(c, t, r) for c, t, r in cells))
+    try:
+        rows = await asyncio.gather(*(_guarded(c, t, r) for c, t, r in cells))
+    finally:
+        if engine is not None:
+            await engine.dispose()
 
     summary_path = out_dir / "summary.csv"
     summary_path.write_text(rows_to_csv(list(rows), SUMMARY_FIELDS), encoding="utf-8")
     converged = sum(1 for r in rows if r["converged"])
-    print(f"\nDone. {len(rows)} runs, {converged} converged. Summary -> {summary_path}")
+    persisted = " + PostgreSQL" if repository is not None else ""
+    print(f"\nDone. {len(rows)} runs, {converged} converged. Summary -> {summary_path}{persisted}")
 
 
 if __name__ == "__main__":
+    ensure_event_loop_policy()
     asyncio.run(main())
