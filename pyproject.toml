@@ -1,7 +1,7 @@
 [project]
 name = "angry-agents"
 version = "0.1.0"
-description = "12 Angry Agents — Multi-agent geopolitical debate simulation with heterogeneous LLMs and real-time RAG"
+description = "12 Angry Agents — Multi-agent geopolitical debate simulation with heterogeneous LLMs, RAG grounding and opinion-dynamics analytics"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 license = { text = "MIT" }
