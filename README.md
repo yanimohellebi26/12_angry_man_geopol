@@ -166,6 +166,23 @@ agents sit around a D3 "table" (colour = vote, size = conviction, arrows = who a
 whom, gold ring = most influential), with live curves for convergence, polarization
 and entropy, and the full transcript. Live debates need provider keys in `.env`.
 
+### Replay mode (static demo, no API key)
+
+When no backend answers (static hosting) or the URL has `?replay`, the dashboard
+switches to replay mode: it lists the recorded debates found in `frontend/replays/`
+and plays them round by round through the same rendering code, without any LLM call.
+
+```bash
+# build frontend/replays/ from recorded debates
+uv run python scripts/export_replays.py results/<stamp>/*.json   # files from run_experiment.py
+uv run python scripts/export_replays.py --from-db                 # or every debate in PostgreSQL
+
+python -m http.server -d frontend 8080                           # preview: http://127.0.0.1:8080
+```
+
+`frontend/` is then a self-contained static site (e.g. Vercel with *Root Directory*
+`frontend` and no build step).
+
 ## Quick start
 
 ```bash
@@ -201,11 +218,11 @@ uv run pytest                      # full suite + coverage report
 uv run pytest --no-cov -q          # quick run
 ```
 
-105 tests, all offline: LLM calls go through a fake router, the RAG tests use
+109 tests, all offline: LLM calls go through a fake router, the RAG tests use
 an in-memory Qdrant and a dependency-free embedder. The 8 persistence tests
 (`tests/test_persistence.py`) need PostgreSQL (`docker compose up -d postgres`)
 and are **skipped** when it is not reachable, so the suite is green with or
-without Docker (97 passed + 8 skipped vs. 105 passed). CI runs them against a
+without Docker (101 passed + 8 skipped vs. 109 passed). CI runs them against a
 PostgreSQL service.
 
 ## Project layout

@@ -4,6 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>12 Angry Agents — Dashboard</title>
+  <link rel="icon" href="data:," />
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
   <style>
     :root { --bg:#0f1115; --panel:#1a1d24; --line:#2a2e38; --txt:#e6e9ef; --muted:#8b93a7;
@@ -22,6 +23,8 @@
             border:1px solid var(--line); border-radius:6px; padding:7px 10px; font-size:13px; }
     button { background:var(--accent); color:#1a1d24; font-weight:600; cursor:pointer; border:none; }
     button:disabled { opacity:.5; cursor:default; }
+    .hide { display:none !important; }
+    .group { display:contents; }
     #status { padding:10px 20px; font-size:13px; color:var(--muted);
               border-bottom:1px solid var(--line); }
     #status b { color:var(--txt); }
@@ -48,13 +51,26 @@
   </header>
 
   <div class="controls">
-    <div><label>Sujet</label><select id="topic"></select></div>
-    <div><label>Tours max</label><input id="rounds" type="number" value="3" min="1" max="20" style="width:70px"></div>
-    <div><label>Agents</label><select id="agents" multiple size="1" style="min-width:220px;height:36px"></select></div>
-    <button id="start">▶ Lancer le débat</button>
+    <div id="live-controls" class="group">
+      <div><label>Sujet</label><select id="topic"></select></div>
+      <div><label>Tours max</label><input id="rounds" type="number" value="3" min="1" max="20" style="width:70px"></div>
+      <div><label>Agents</label><select id="agents" multiple size="1" style="min-width:220px;height:36px"></select></div>
+      <button id="start">▶ Lancer le débat</button>
+    </div>
+    <div id="replay-controls" class="group hide">
+      <div><label>Débat enregistré</label><select id="recording" style="max-width:640px"></select></div>
+      <div><label>Vitesse</label>
+        <select id="speed">
+          <option value="2600">lente</option>
+          <option value="1400" selected>normale</option>
+          <option value="500">rapide</option>
+        </select>
+      </div>
+      <button id="replay">▶ Rejouer</button>
+    </div>
   </div>
 
-  <div id="status">Prêt. Choisis un sujet et lance un débat.</div>
+  <div id="status">Connexion…</div>
 
   <main>
     <div class="panel">
@@ -71,7 +87,7 @@
 
     <div>
       <div class="panel" style="margin-bottom:16px">
-        <h2>Métriques (live)</h2>
+        <h2>Métriques par tour</h2>
         <svg id="chart" width="100%" height="150" viewBox="0 0 350 150"></svg>
         <div id="scalars"></div>
       </div>
@@ -87,15 +103,38 @@
     let AGENTS = {};            // agent_id -> {archetype, model}
     let series = [];            // per-round metric points
     let ws = null;
+    let replayTimer = null;
 
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g,
+      c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    // Live mode when the FastAPI backend answers; otherwise (static hosting, or
+    // ?replay in the URL) replay the recorded debates from replays/.
     async function init() {
-      const topics = await (await fetch("/topics")).json();
+      const forceReplay = new URLSearchParams(location.search).has("replay");
+      if (!forceReplay && await initLive()) return;
+      await initReplay();
+    }
+
+    async function getJSON(url) {
+      const r = await fetch(url);
+      if (!r.ok || !(r.headers.get("content-type") || "").includes("json")) {
+        throw new Error(`${url}: ${r.status}`);
+      }
+      return r.json();
+    }
+
+    async function initLive() {
+      let topics, agents;
+      try {
+        topics = await getJSON("/topics");
+        agents = await getJSON("/agents");
+      } catch { return false; }
       const tsel = document.getElementById("topic");
       for (const [id, q] of Object.entries(topics)) {
         const o = document.createElement("option");
         o.value = id; o.textContent = `${id} — ${q}`; tsel.appendChild(o);
       }
-      const agents = await (await fetch("/agents")).json();
       const asel = document.getElementById("agents");
       agents.forEach(a => {
         AGENTS[a.agent_id] = a;
@@ -103,13 +142,74 @@
         o.value = a.agent_id; o.textContent = `${a.agent_id}. ${a.archetype}`;
         o.selected = true; asel.appendChild(o);
       });
+      setStatus("Prêt. Choisis un sujet et lance un débat.");
+      return true;
+    }
+
+    async function initReplay() {
+      document.getElementById("live-controls").classList.add("hide");
+      document.getElementById("replay-controls").classList.remove("hide");
+      document.querySelector("header .sub").textContent =
+        "Simulation multi-agents de débat géopolitique — relecture de débats enregistrés";
+      let index;
+      try {
+        index = await getJSON("replays/index.json");
+      } catch {
+        document.getElementById("replay").disabled = true;
+        setStatus("Mode relecture : aucun débat enregistré. Générer <code>frontend/replays/</code> " +
+          "avec <code>scripts/export_replays.py</code>.");
+        return;
+      }
+      Object.values(index.agents || {}).forEach(a => { AGENTS[a.agent_id] = a; });
+      const sel = document.getElementById("recording");
+      index.debates.forEach(d => {
+        const o = document.createElement("option");
+        o.value = d.file;
+        o.textContent = `Config ${d.configuration} · ${d.topic_id} — ${d.question} ` +
+          `(${d.n_agents} agents, ${d.n_rounds} tour${d.n_rounds > 1 ? "s" : ""})`;
+        sel.appendChild(o);
+      });
+      setStatus(`Mode relecture — <b>${index.debates.length}</b> débat(s) enregistré(s), ` +
+        "rejoués tour par tour sans appel à un LLM.");
+      if (index.debates.length) document.getElementById("replay").click();  // autoplay the first
+    }
+
+    // Feed a recorded debate to the same handler the WebSocket uses, one round at a time.
+    document.getElementById("replay").onclick = async () => {
+      clearTimeout(replayTimer);
+      const file = document.getElementById("recording").value;
+      const delay = +document.getElementById("speed").value;
+      let rec;
+      try { rec = await getJSON("replays/" + encodeURIComponent(file)); }
+      catch (e) { setStatus("Erreur: " + esc(e.message)); return; }
+      const { state, metrics } = rec;
+      resetView();
+      const last = state.rounds.length - 1;
+      const step = (k) => {
+        handle({
+          type: "round", debate_id: state.debate_id, round_num: k, round: state.rounds[k],
+          metrics: { ...metrics, rounds: metrics.rounds.slice(0, k + 1) },
+          converged: k === last && state.converged,
+        });
+        if (k < last) replayTimer = setTimeout(() => step(k + 1), delay);
+        else handle({ type: "complete" });
+      };
+      step(0);
+    };
+
+    function resetView() {
+      series = [];
+      document.getElementById("transcript").innerHTML = "";
+      document.getElementById("scalars").innerHTML = "";
+      d3.select("#table").selectAll("*").remove();
+      d3.select("#chart").selectAll("*").remove();
     }
 
     document.getElementById("start").onclick = async () => {
       const topic_id = document.getElementById("topic").value;
       const max_rounds = +document.getElementById("rounds").value;
       const agent_ids = [...document.getElementById("agents").selectedOptions].map(o => +o.value);
-      series = [];
+      resetView();
       setStatus("Démarrage…");
       const resp = await fetch("/debates", {
         method: "POST", headers: { "Content-Type": "application/json" },
@@ -133,16 +233,16 @@
       if (msg.type === "round") {
         const m = msg.metrics.rounds.at(-1);
         series.push(m);
-        setStatus(`Débat <b>${msg.debate_id}</b> · tour <b>${msg.round_num}</b> · ` +
+        setStatus(`Débat <b>${esc(msg.debate_id)}</b> · tour <b>${msg.round_num}</b> · ` +
           `convergé: <b>${msg.converged}</b> · influent: <b>#${msg.metrics.most_influential_agent}</b>`);
         renderTable(msg.round.responses, msg.metrics.most_influential_agent);
         renderScalars(m, msg.metrics);
         renderChart();
         renderTranscript(msg.round_num, msg.round.responses);
       } else if (msg.type === "complete") {
-        setStatus(s => document.getElementById("status").innerHTML + " · <b>terminé ✓</b>");
+        setStatus(document.getElementById("status").innerHTML + " · <b>terminé ✓</b>");
       } else if (msg.type === "error") {
-        setStatus("Erreur: " + msg.error);
+        setStatus("Erreur: " + esc(msg.error));
       }
     }
 
@@ -230,9 +330,9 @@
       box.appendChild(head);
       responses.slice().sort((a,b)=>a.agent_id-b.agent_id).forEach(r => {
         const el = document.createElement("div"); el.className = "turn";
-        el.innerHTML = `<div class="who">#${r.agent_id} ${AGENTS[r.agent_id]?.archetype||""}` +
-          `<span class="vote-tag" style="background:${VOTE_COLOR[r.vote]};color:#0f1115">${r.vote} ${r.conviction_score}/10</span></div>` +
-          `<div class="pos">${r.position}</div>`;
+        el.innerHTML = `<div class="who">#${r.agent_id} ${esc(AGENTS[r.agent_id]?.archetype)}` +
+          `<span class="vote-tag" style="background:${VOTE_COLOR[r.vote]};color:#0f1115">${esc(r.vote)} ${r.conviction_score}/10</span></div>` +
+          `<div class="pos">${esc(r.position)}</div>`;
         box.appendChild(el);
       });
       box.scrollTop = box.scrollHeight;
