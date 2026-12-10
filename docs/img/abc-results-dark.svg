@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="760" viewBox="0 0 960 760" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" role="img" aria-label="Comparison of configurations A, B and C on four opinion metrics">
+<rect width="960" height="760" fill="#191919"/>
+<text x="40" y="46" font-size="22" font-weight="600" fill="#efefef">First sweep: with mixed models, then RAG, the 12 agents agree less</text>
+<text x="40" y="72" font-size="14" fill="#9c9c9c">Final round of each debate · column = mean of 2 debates (topics S1, S2) · dot = one debate · indicative only (n = 2)</text>
+<rect x="40" y="94" width="12" height="12" rx="3" fill="#338ced"/>
+<text x="58" y="105" font-size="13" fill="#efefef">A · Same model</text>
+<rect x="198" y="94" width="12" height="12" rx="3" fill="#e76624"/>
+<text x="216" y="105" font-size="13" fill="#efefef">B · Mixed models</text>
+<rect x="372" y="94" width="12" height="12" rx="3" fill="#00a888"/>
+<text x="390" y="105" font-size="13" fill="#efefef">C · Mixed + RAG</text>
+<circle cx="544" cy="100" r="5" fill="#efefef" stroke="#191919" stroke-width="2"/>
+<text x="556" y="105" font-size="13" fill="#efefef">one debate</text>
+<text x="40" y="140" font-size="15" font-weight="600" fill="#efefef">Convergence index</text>
+<text x="40" y="159" font-size="12" fill="#9c9c9c">1 = consensus · below 0 = views spread out</text>
+<line x1="80" x2="460" y1="343.2" y2="343.2" stroke="#303030" stroke-width="1"/>
+<text x="72" y="347.2" font-size="12" text-anchor="end" fill="#9c9c9c" font-variant-numeric="tabular-nums">-0.5</text>
+<line x1="80" x2="460" y1="269.0" y2="269.0" stroke="#5a5a5a" stroke-width="1"/>
+<text x="72" y="273.0" font-size="12" text-anchor="end" fill="#9c9c9c" font-variant-numeric="tabular-nums">0</text>
+<line x1="80" x2="460" y1="194.8" y2="194.8" stroke="#303030" stroke-width="1"/>
+<text x="72" y="198.8" font-size="12" text-anchor="end" fill="#9c9c9c" font-variant-numeric="tabular-nums">0.5</text>
+<path d="M131.33333333333334,269.0 V242.83048333333335 Q131.33333333333334,238.83048333333335 135.33333333333334,238.83048333333335 H151.33333333333334 Q155.33333333333334,238.83048333333335 155.33333333333334,242.83048333333335 V269.0 Z" fill="#338ced"/>
+<circle cx="137.3" cy="269.0" r="5" fill="#efefef" stroke="#191919" stroke-width="2"/>
+<circle cx="149.3" cy="208.7" r="5" fill="#efefef" stroke="#191919" stroke-width="2"/>
+<text x="143.3" y="380" font-size="13" text-anchor="middle" fill="#efefef">A · +0.20</text>
+<text x="143.3" y="397" font-size="11" text-anchor="middle" fill="#9c9c9c">Same model</text>
+<path d="M258.0,269.0 V261.5646125 Q258.0,257.5646125 262.0,257.5646125 H278.0 Q282.0,257.5646125 282.0,261.5646125 V269.0 Z" fill="#e76624"/>
+<circle cx="264.0" cy="269.0" r="5" fill="#efefef" stroke="#191919" stroke-width="2"/>
+<circle cx="276.0" cy="246.1" r="5" fill="#efefef" stroke="#191919" stroke-width="2"/>
+<text x="270.0" y="380" font-size="13" text-anchor="middle" fill="#efefef">B · +0.08</text>
+<text x="270.0" y="397" font-size="11" text-anchor="middle" fill="#9c9c9c">Mixed models</text>
+<path d="M384.6666666666667,269.0 V306.55239416666666 Q384.6666666666667,310.55239416666666 388.6666666666667,310.55239416666666 H404.6666666666667 Q408.6666666666667,310.55239416666666 408.6666666666667,306.55239416666666 V269.0 Z" fill="#00a888"/>
+<circle cx="390.7" cy="346.0" r="5" fill="#efefef" stroke="#191919" stroke-width="2"/>
+<circle cx="402.7" cy="275.1" r="5" fill="#efefef" stroke="#191919" stroke-width="2"/>
+<text x="396.7" y="380" font-size="13" text-anchor="middle" fill="#efefef">C · -0.28</text>
+<text x="396.7" y="397" font-size="11" text-anchor="middle" fill="#9c9c9c">Mixed + RAG</text>
+<text x="500" y="140" font-size="15" font-weight="600" fill="#efefef">Polarization</text>
+<text x="500" y="159" font-size="12" fill="#9c9c9c">bimodality coefficient · above 0.555 = two camps</text>
+<line x1="540" x2="920" y1="358.0" y2="358.0" stroke="#5a5a5a" stroke-width="1"/>
+<text x="532" y="362.0" font-size="12" text-anchor="end" fill="#9c9c9c" font-variant-numeric="tabular-nums">0</text>
+<line x1="540" x2="920" y1="269.0" y2="269.0" stroke="#303030" stroke-width="1"/>
+<text x="532" y="273.0" font-size="12" text-anchor="end" fill="#9c9c9c" font-variant-numeric="tabular-nums">0.5</text>
+<line x1="540" x2="920" y1="180.0" y2="180.0" stroke="#303030" stroke-width="1"/>
+<text x="532" y="184.0" font-size="12" text-anchor="end" fill="#9c9c9c" font-variant-numeric="tabular-nums">1</text>
+<path d="M591.3333333333334,358.0 V286.224599 Q591.3333333333334,282.224599 595.3333333333334,282.224599 H611.3333333333334 Q615.3333333333334,282.224599 615.3333333333334,286.224599 V358.0 Z" fill="#338ced"/>
+<circle cx="597.3" cy="311.2" r="5" fill="#efefef" stroke="#191919" stroke-width="2"/>
+<circle cx="609.3" cy="253.2" r="5" fill="#efefef" stroke="#191919" stroke-width="2"/>
+<text x="603.3" y="380" font-size="13" text-anchor="middle" fill="#efefef">A · 0.43</text>
+<text x="603.3" y="397" font-size="11" text-anchor="middle" fill="#9c9c9c">Same model</text>
+<path d="M718.0,358.0 V246.710646 Q718.0,242.710646 722.0,242.710646 H738.0 Q742.0,242.710646 742.0,246.710646 V358.0 Z" fill="#e76624"/>
+<circle cx="724.0" cy="262.4" r="5" fill="#efefef" stroke="#191919" stroke-width="2"/>
+<circle cx="736.0" cy="223.0" r="5" fill="#efefef" stroke="#191919" stroke-width="2"/>
+<text x="730.0" y="380" font-size="13" text-anchor="middle" fill="#efefef">B · 0.65</text>
+<text x="730.0" y="397" font-size="11" text-anchor="middle" fill="#9c9c9c">Mixed models</text>
+<path d="M844.6666666666667,358.0 V240.186501 Q844.6666666666667,236.186501 848.6666666666667,236.186501 H864.6666666666667 Q868.6666666666667,236.186501 868.6666666666667,240.186501 V358.0 Z" fill="#00a888"/>
+<circle cx="850.7" cy="258.3" r="5" fill="#efefef" stroke="#191919" stroke-width="2"/>
+<circle cx="862.7" cy="214.1" r="5" fill="#efefef" stroke="#191919" stroke-width="2"/>
+<text x="856.7" y="380" font-size="13" text-anchor="middle" fill="#efefef">C · 0.68</text>
+<text x="856.7" y="397" font-size="11" text-anchor="middle" fill="#9c9c9c">Mixed + RAG</text>
+<text x="40" y="450" font-size="15" font-weight="600" fill="#efefef">Entropy of convictions</text>
+<text x="40" y="469" font-size="12" fill="#9c9c9c">Shannon, bits · higher = more spread</text>
+<line x1="80" x2="460" y1="668.0" y2="668.0" stroke="#5a5a5a" stroke-width="1"/>
+<text x="72" y="672.0" font-size="12" text-anchor="end" fill="#9c9c9c" font-variant-numeric="tabular-nums">0</text>
+<line x1="80" x2="460" y1="596.8" y2="596.8" stroke="#303030" stroke-width="1"/>
+<text x="72" y="600.8" font-size="12" text-anchor="end" fill="#9c9c9c" font-variant-numeric="tabular-nums">1</text>
+<line x1="80" x2="460" y1="525.6" y2="525.6" stroke="#303030" stroke-width="1"/>
+<text x="72" y="529.6" font-size="12" text-anchor="end" fill="#9c9c9c" font-variant-numeric="tabular-nums">2</text>
+<path d="M131.33333333333334,668.0 V582.1381952 Q131.33333333333334,578.1381952 135.33333333333334,578.1381952 H151.33333333333334 Q155.33333333333334,578.1381952 155.33333333333334,582.1381952 V668.0 Z" fill="#338ced"/>
+<circle cx="137.3" cy="593.9" r="5" fill="#efefef" stroke="#191919" stroke-width="2"/>
+<circle cx="149.3" cy="562.4" r="5" fill="#efefef" stroke="#191919" stroke-width="2"/>
+<text x="143.3" y="690" font-size="13" text-anchor="middle" fill="#efefef">A · 1.26</text>
+<text x="143.3" y="707" font-size="11" text-anchor="middle" fill="#9c9c9c">Same model</text>
+<path d="M258.0,668.0 V543.2172848 Q258.0,539.2172848 262.0,539.2172848 H278.0 Q282.0,539.2172848 282.0,543.2172848 V668.0 Z" fill="#e76624"/>
+<circle cx="264.0" cy="540.4" r="5" fill="#efefef" stroke="#191919" stroke-width="2"/>
+<circle cx="276.0" cy="538.1" r="5" fill="#efefef" stroke="#191919" stroke-width="2"/>
+<text x="270.0" y="690" font-size="13" text-anchor="middle" fill="#efefef">B · 1.81</text>
+<text x="270.0" y="707" font-size="11" text-anchor="middle" fill="#9c9c9c">Mixed models</text>
+<path d="M384.6666666666667,668.0 V535.0444504 Q384.6666666666667,531.0444504 388.6666666666667,531.0444504 H404.6666666666667 Q408.6666666666667,531.0444504 408.6666666666667,535.0444504 V668.0 Z" fill="#00a888"/>
+<circle cx="390.7" cy="544.9" r="5" fill="#efefef" stroke="#191919" stroke-width="2"/>
+<circle cx="402.7" cy="517.2" r="5" fill="#efefef" stroke="#191919" stroke-width="2"/>
+<text x="396.7" y="690" font-size="13" text-anchor="middle" fill="#efefef">C · 1.92</text>
+<text x="396.7" y="707" font-size="11" text-anchor="middle" fill="#9c9c9c">Mixed + RAG</text>
+<text x="500" y="450" font-size="15" font-weight="600" fill="#efefef">Opinion communities</text>
+<text x="500" y="469" font-size="12" fill="#9c9c9c">Louvain on the influence graph</text>
+<line x1="540" x2="920" y1="668.0" y2="668.0" stroke="#5a5a5a" stroke-width="1"/>
+<text x="532" y="672.0" font-size="12" text-anchor="end" fill="#9c9c9c" font-variant-numeric="tabular-nums">0</text>
+<line x1="540" x2="920" y1="608.7" y2="608.7" stroke="#303030" stroke-width="1"/>
+<text x="532" y="612.7" font-size="12" text-anchor="end" fill="#9c9c9c" font-variant-numeric="tabular-nums">2</text>
+<line x1="540" x2="920" y1="549.3" y2="549.3" stroke="#303030" stroke-width="1"/>
+<text x="532" y="553.3" font-size="12" text-anchor="end" fill="#9c9c9c" font-variant-numeric="tabular-nums">4</text>
+<line x1="540" x2="920" y1="490.0" y2="490.0" stroke="#303030" stroke-width="1"/>
+<text x="532" y="494.0" font-size="12" text-anchor="end" fill="#9c9c9c" font-variant-numeric="tabular-nums">6</text>
+<path d="M591.3333333333334,668.0 V612.6666666666666 Q591.3333333333334,608.6666666666666 595.3333333333334,608.6666666666666 H611.3333333333334 Q615.3333333333334,608.6666666666666 615.3333333333334,612.6666666666666 V668.0 Z" fill="#338ced"/>
+<circle cx="597.3" cy="638.3" r="5" fill="#efefef" stroke="#191919" stroke-width="2"/>
+<circle cx="609.3" cy="579.0" r="5" fill="#efefef" stroke="#191919" stroke-width="2"/>
+<text x="603.3" y="690" font-size="13" text-anchor="middle" fill="#efefef">A · 2.0</text>
+<text x="603.3" y="707" font-size="11" text-anchor="middle" fill="#9c9c9c">Same model</text>
+<path d="M718.0,668.0 V568.1666666666666 Q718.0,564.1666666666666 722.0,564.1666666666666 H738.0 Q742.0,564.1666666666666 742.0,568.1666666666666 V668.0 Z" fill="#e76624"/>
+<circle cx="724.0" cy="579.0" r="5" fill="#efefef" stroke="#191919" stroke-width="2"/>
+<circle cx="736.0" cy="549.3" r="5" fill="#efefef" stroke="#191919" stroke-width="2"/>
+<text x="730.0" y="690" font-size="13" text-anchor="middle" fill="#efefef">B · 3.5</text>
+<text x="730.0" y="707" font-size="11" text-anchor="middle" fill="#9c9c9c">Mixed models</text>
+<path d="M844.6666666666667,668.0 V523.6666666666666 Q844.6666666666667,519.6666666666666 848.6666666666667,519.6666666666666 H864.6666666666667 Q868.6666666666667,519.6666666666666 868.6666666666667,523.6666666666666 V668.0 Z" fill="#00a888"/>
+<circle cx="850.7" cy="549.3" r="5" fill="#efefef" stroke="#191919" stroke-width="2"/>
+<circle cx="862.7" cy="490.0" r="5" fill="#efefef" stroke="#191919" stroke-width="2"/>
+<text x="856.7" y="690" font-size="13" text-anchor="middle" fill="#efefef">C · 5.0</text>
+<text x="856.7" y="707" font-size="11" text-anchor="middle" fill="#9c9c9c">Mixed + RAG</text>
+<text x="40" y="742" font-size="11" fill="#9c9c9c">Source: analysis/sweep_12agent/runs.csv · 12 agents, max 3 rounds, temperature 0.7 · one run per topic and configuration</text>
+</svg>

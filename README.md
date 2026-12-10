@@ -126,6 +126,11 @@ max 3 rounds, temperature 0.7, **one run per topic × configuration**:
 | B | Heterogeneous | 2 | 50% | 2.5 | +0.08±0.08 | 0.65±0.11 | 1.81 | 3.5 |
 | C | Heterogeneous + RAG | 2 | 50% | 2.5 | -0.28±0.24 | 0.68±0.12 | 1.92 | 5.0 |
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/abc-results-dark.svg">
+  <img src="docs/img/abc-results-light.svg" alt="Four small charts comparing configurations A, B and C: convergence index +0.20, +0.08, -0.28; polarization 0.43, 0.65, 0.68; entropy 1.26, 1.81, 1.92; communities 2.0, 3.5, 5.0. Each column is the mean of two debates, shown as dots.">
+</picture>
+
 What it suggests: from A to B to C, the group converges less often, its convictions
 spread out (higher entropy, lower convergence index), polarization rises and more
 distinct camps appear. Same-model agents agree quickly despite different personas;
@@ -140,6 +145,7 @@ row per debate). The table is regenerated from it with:
 ```bash
 mkdir -p /tmp/sweep && cp analysis/sweep_12agent/runs.csv /tmp/sweep/summary.csv
 uv run python scripts/analyze_experiment.py --results-dir /tmp/sweep --out /tmp/sweep/out
+uv run python scripts/plot_results.py      # the figure above (docs/img/, no plotting deps)
 ```
 
 ### Metrics
