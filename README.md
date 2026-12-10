@@ -1,5 +1,7 @@
 # 12 Angry Agents
 
+[![CI](https://github.com/yanimohellebi26/12_angry_man_geopol/actions/workflows/ci.yml/badge.svg)](https://github.com/yanimohellebi26/12_angry_man_geopol/actions/workflows/ci.yml)
+
 Multi-agent geopolitical debate simulation: 12 LLM agents (7 providers), each grounded
 by its own media corpus via RAG, debate geopolitical questions in structured rounds.
 Opinion dynamics are analysed with a DeGroot/Shannon/influence-graph framework.
