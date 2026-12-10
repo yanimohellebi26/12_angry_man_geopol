@@ -33,6 +33,19 @@ uv run ruff check .
 uv run pytest
 ```
 
+### Tests
+
+```bash
+uv run pytest                      # full suite + coverage report
+uv run pytest --no-cov -q          # quick run
+```
+
+105 tests, all offline: LLM calls go through a fake router, the RAG tests use
+an in-memory Qdrant and a dependency-free embedder. The 8 persistence tests
+(`tests/test_persistence.py`) need PostgreSQL (`docker compose up -d postgres`)
+and are **skipped** when it is not reachable, so the suite is green with or
+without Docker (97 passed + 8 skipped vs. 105 passed).
+
 ## Architecture (spec §4)
 
 | Subsystem        | Package            | Phase |
