@@ -232,3 +232,7 @@ The reproducibility requirement (spec §2.2) conflicts with *live* scraping: the
 repetitions per configuration are only comparable against a **frozen corpus
 snapshot**, which is why the corpus is frozen. Live scraping, fine-tuning
 (Config D) and the full 120-run campaign remain open.
+
+## License
+
+[MIT](LICENSE) © 2026 Yani Mohellebi
