@@ -27,6 +27,10 @@ class Settings(BaseSettings):
     huggingface_api_key: str | None = None
     openrouter_api_key: str | None = None
     cohere_api_key: str | None = None
+    # Gemini through Vertex AI (API key, "express" mode): models named "vertex/<name>".
+    vertex_api_key: str | None = None
+    vertex_project: str | None = None
+    vertex_location: str = "global"
 
     # --- Local model endpoint (blank while API-only) ---
     local_llm_base_url: str | None = None

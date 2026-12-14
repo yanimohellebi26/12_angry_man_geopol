@@ -115,3 +115,78 @@ async def test_json_mode_passes_response_format(monkeypatch, router):
 
     await router.complete(_agent(), "q", temperature=0.7, max_tokens=100, json_mode=True)
     assert seen["response_format"] == {"type": "json_object"}
+
+
+def _vertex_agent() -> SystemConfig:
+    return _agent().model_copy(
+        update={"provider": "vertex", "model": "vertex/gemini-3.5-flash", "fallback_model": None}
+    )
+
+
+def _vertex_settings(**extra):
+    from src.settings import Settings
+
+    return Settings(_env_file=None, vertex_api_key="k", vertex_project="proj", **extra)
+
+
+async def test_vertex_model_targets_the_vertex_endpoint(monkeypatch):
+    router = LiteLLMRouter(settings=_vertex_settings(), base_delay=0.0)
+    seen = {}
+
+    async def fake_acompletion(**kwargs):
+        seen.update(kwargs)
+        return _fake_response("{}")
+
+    monkeypatch.setattr(litellm, "acompletion", fake_acompletion)
+
+    result = await router.complete(_vertex_agent(), "q", temperature=0.7, max_tokens=100)
+
+    assert seen["model"] == "gemini/gemini-3.5-flash"
+    assert seen["api_key"] == "k"
+    assert seen["api_base"] == (
+        "https://aiplatform.googleapis.com/v1/projects/proj/locations/global/publishers/google"
+    )
+    assert result.model == "vertex/gemini-3.5-flash"
+
+
+def test_vertex_regional_location_uses_regional_host():
+    router = LiteLLMRouter(settings=_vertex_settings(vertex_location="europe-west1"))
+    target = router._vertex_target("vertex/gemini-3.5-flash")
+    assert target["api_base"].startswith("https://europe-west1-aiplatform.googleapis.com/")
+    assert "/locations/europe-west1/" in target["api_base"]
+
+
+async def test_vertex_without_key_fails_without_calling(monkeypatch):
+    from src.settings import Settings
+
+    # Explicit None so a key exported in the shell cannot leak into the test.
+    settings = Settings(_env_file=None, vertex_api_key=None, vertex_project=None)
+    router = LiteLLMRouter(settings=settings, base_delay=0.0)
+    calls = {"n": 0}
+
+    async def fake_acompletion(**kwargs):
+        calls["n"] += 1
+        return _fake_response("{}")
+
+    monkeypatch.setattr(litellm, "acompletion", fake_acompletion)
+
+    with pytest.raises(RouterError, match="VERTEX_API_KEY"):
+        await router.complete(_vertex_agent(), "q", temperature=0.7, max_tokens=100)
+    assert calls["n"] == 0
+
+
+async def test_vertex_gets_a_longer_retry_ladder(monkeypatch):
+    router = LiteLLMRouter(settings=_vertex_settings(), max_retries=3, base_delay=0.0)
+    calls = {"n": 0}
+
+    async def fake_acompletion(**kwargs):
+        calls["n"] += 1
+        if calls["n"] < 5:  # 4 transient 429s: more than the default 3 attempts
+            raise RuntimeError("429 Resource exhausted")
+        return _fake_response("ok")
+
+    monkeypatch.setattr(litellm, "acompletion", fake_acompletion)
+
+    result = await router.complete(_vertex_agent(), "q", temperature=0.7, max_tokens=100)
+    assert result.content == "ok"
+    assert result.retries == 4

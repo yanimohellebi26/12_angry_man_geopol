@@ -96,3 +96,11 @@ def test_rejects_invalid_inputs():
     dup = debate_to_dict(_state("b1"))
     with pytest.raises(ValueError, match="duplicate"):
         build_replay_bundle([dup, dup], AGENTS)
+
+
+def test_models_map_is_kept_and_listed_in_the_index():
+    models = {"1": "vertex/gemini-3.5-flash", "2": "vertex/gemini-3.5-flash"}
+    export = debate_to_dict(_state("a1", config=Configuration.A_HOMOGENEOUS)) | {"models": models}
+    bundle = build_replay_bundle([export], AGENTS)
+    assert bundle[INDEX_FILE]["debates"][0]["models"] == ["vertex/gemini-3.5-flash"]
+    assert bundle["a1.json"]["models"] == models

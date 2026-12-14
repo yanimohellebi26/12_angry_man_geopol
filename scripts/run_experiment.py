@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import json
 import time
 from datetime import UTC, datetime
 from pathlib import Path
@@ -26,7 +27,7 @@ from pathlib import Path
 from src.analytics import compute_metrics
 from src.analytics.export import (
     SUMMARY_FIELDS,
-    debate_to_json,
+    debate_to_dict,
     rows_to_csv,
     summary_row,
 )
@@ -51,7 +52,9 @@ HOMOGENEOUS_PROVIDER = "openai"
 HOMOGENEOUS_FALLBACK = "groq/llama-3.3-70b-versatile"
 
 
-def _homogenize(agents: list[SystemConfig], *, model: str, provider: str, fallback: str) -> list[SystemConfig]:
+def _homogenize(
+    agents: list[SystemConfig], *, model: str, provider: str, fallback: str | None
+) -> list[SystemConfig]:
     """Config A: keep each agent's persona/prompt but route all to one model."""
     return [
         a.model_copy(
@@ -88,6 +91,8 @@ def _parse_args() -> argparse.Namespace:
                    help="Skip writing runs to PostgreSQL (files only).")
     p.add_argument("--homogeneous-model", default=HOMOGENEOUS_MODEL,
                    help=f"Model for Config A (all agents). Default: {HOMOGENEOUS_MODEL}.")
+    p.add_argument("--homogeneous-fallback", default=HOMOGENEOUS_FALLBACK,
+                   help=f"Fallback for Config A, or 'none'. Default: {HOMOGENEOUS_FALLBACK}.")
     return p.parse_args()
 
 
@@ -119,7 +124,13 @@ async def _run_one(
     elapsed = time.perf_counter() - started
 
     metrics = compute_metrics(state)
-    (out_dir / f"{debate_id}.json").write_text(debate_to_json(state, metrics), encoding="utf-8")
+    # Which model sat in each seat (the state only records the replies).
+    export = debate_to_dict(state, metrics) | {
+        "models": {str(a.agent_id): a.model for a in agents}
+    }
+    (out_dir / f"{debate_id}.json").write_text(
+        json.dumps(export, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
     if repository is not None:
         await repository.save(state, status=DebateStatus.COMPLETED, metrics=metrics)
     row = summary_row(state, metrics)
@@ -145,7 +156,7 @@ async def main() -> None:
         agents,
         model=args.homogeneous_model,
         provider=args.homogeneous_model.split("/", 1)[0],
-        fallback=HOMOGENEOUS_FALLBACK,
+        fallback=None if args.homogeneous_fallback.lower() == "none" else args.homogeneous_fallback,
     )
 
     def _agents_for(cfg: Configuration) -> list[SystemConfig]:

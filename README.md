@@ -207,6 +207,8 @@ uv run python scripts/init_db.py
 # 4. Try it
 uv run python scripts/smoke_rag.py --qdrant          # index the corpus, retrieve (no key needed)
 uv run python scripts/smoke_debate.py                # 3 agents, 2 rounds (free Groq key)
+uv run python scripts/smoke_debate.py 1 2 3 --topic S3 --model vertex/gemini-3.5-flash --rag
+                                                     # same, one model for all + RAG on Qdrant
 uv run python scripts/serve.py                       # API + dashboard on :8000
 uv run python scripts/run_experiment.py --help       # A/B/C batches
 
@@ -214,7 +216,9 @@ docker compose down          # when done
 ```
 
 The default agents of `smoke_debate.py` and `run_experiment.py` (5, 7, 9) all run on
-Groq's free tier, so a first debate only needs `GROQ_API_KEY`.
+Groq's free tier, so a first debate only needs `GROQ_API_KEY`. Models named
+`vertex/<name>` go to Gemini on Vertex AI instead (`VERTEX_API_KEY` and `VERTEX_PROJECT`
+in `.env`); `--model` seats every agent on one model, as in Config A.
 
 ### Tests
 
@@ -224,11 +228,11 @@ uv run pytest                      # full suite + coverage report
 uv run pytest --no-cov -q          # quick run
 ```
 
-109 tests, all offline: LLM calls go through a fake router, the RAG tests use
+114 tests, all offline: LLM calls go through a fake router, the RAG tests use
 an in-memory Qdrant and a dependency-free embedder. The 8 persistence tests
 (`tests/test_persistence.py`) need PostgreSQL (`docker compose up -d postgres`)
 and are **skipped** when it is not reachable, so the suite is green with or
-without Docker (101 passed + 8 skipped vs. 109 passed). CI runs them against a
+without Docker (106 passed + 8 skipped vs. 114 passed). CI runs them against a
 PostgreSQL service.
 
 ## Project layout
