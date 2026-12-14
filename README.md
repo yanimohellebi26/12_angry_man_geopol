@@ -2,6 +2,9 @@
 
 [![CI](https://github.com/yanimohellebi26/12_angry_man_geopol/actions/workflows/ci.yml/badge.svg)](https://github.com/yanimohellebi26/12_angry_man_geopol/actions/workflows/ci.yml)
 
+**Live demo: <https://12-angry-agents.vercel.app>.** It replays three recorded 12-agent
+debates round by round, with no API key and no LLM call (see [Replay mode](#replay-mode-static-demo-no-api-key)).
+
 Twelve LLM agents with distinct geopolitical personas debate a question in structured
 rounds, vote, react to each other, and optionally ground their arguments in a retrieved
 media corpus. The system then measures **how their opinions move**: convergence,
