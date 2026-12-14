@@ -8,6 +8,8 @@ Responsibilities:
     agents fire in parallel)
   - cost + token accounting per call
   - optional JSON-mode enforcement (unsupported params are dropped per provider)
+  - Vertex AI models ("vertex/<name>"): Gemini billed to a Google Cloud project,
+    called through LiteLLM's Gemini client pointed at the Vertex endpoint
 """
 
 from __future__ import annotations
@@ -35,9 +37,20 @@ logger = structlog.get_logger(__name__)
 DEFAULT_PROVIDER_CONCURRENCY = 4
 DEFAULT_TIMEOUT_S = 60.0
 
+# Vertex AI serves Gemini from shared capacity: bursts get 429 "Resource
+# exhausted" that clear within seconds, so these models get a longer retry ladder.
+VERTEX_PREFIX = "vertex/"
+VERTEX_MIN_ATTEMPTS = 6
+MAX_BACKOFF_S = 30.0
+
+
+class ConfigurationError(RuntimeError):
+    """A model is selected but the settings it needs are missing."""
+
+
 # Non-retryable: a bad key / bad request / unknown model won't fix itself on
 # retry -> skip straight to the fallback model.
-_NON_RETRYABLE = (AuthenticationError, BadRequestError, NotFoundError)
+_NON_RETRYABLE = (AuthenticationError, BadRequestError, NotFoundError, ConfigurationError)
 
 # Settings field -> env var name LiteLLM reads for that provider.
 _PROVIDER_ENV: dict[str, str] = {
@@ -116,7 +129,36 @@ class LiteLLMRouter:
         return sem
 
     def _backoff(self, attempt: int) -> float:
-        return self._base_delay * (2**attempt) + random.uniform(0, self._base_delay)
+        wait = self._base_delay * (2**attempt) + random.uniform(0, self._base_delay)
+        return min(wait, MAX_BACKOFF_S)
+
+    def _attempts(self, model: str) -> int:
+        if model.startswith(VERTEX_PREFIX):
+            return max(self._max_retries, VERTEX_MIN_ATTEMPTS)
+        return self._max_retries
+
+    def _vertex_target(self, model: str) -> dict:
+        """LiteLLM arguments for a "vertex/<name>" model.
+
+        Vertex's generateContent takes the same request body and ``x-goog-api-key``
+        header as the Gemini API; only the base URL differs. LiteLLM's Gemini client
+        appends ``/models/<name>:generateContent`` to ``api_base``, which gives the
+        Vertex publisher-model URL. The cost is then priced from Gemini's table.
+        """
+        key, project = self._settings.vertex_api_key, self._settings.vertex_project
+        if not key or not project:
+            raise ConfigurationError(f"VERTEX_API_KEY and VERTEX_PROJECT are required for {model}")
+        location = self._settings.vertex_location or "global"
+        host = (
+            "aiplatform.googleapis.com"
+            if location == "global"
+            else f"{location}-aiplatform.googleapis.com"
+        )
+        return {
+            "model": "gemini/" + model.removeprefix(VERTEX_PREFIX),
+            "api_key": key,
+            "api_base": f"https://{host}/v1/projects/{project}/locations/{location}/publishers/google",
+        }
 
     async def complete(
         self,
@@ -141,7 +183,8 @@ class LiteLLMRouter:
 
         async with self._semaphore(agent.provider):
             for model, is_fallback in candidates:
-                for attempt in range(self._max_retries):
+                attempts = self._attempts(model)
+                for attempt in range(attempts):
                     try:
                         response = await self._call(
                             model, messages, temperature, max_tokens, json_mode
@@ -170,11 +213,11 @@ class LiteLLMRouter:
                             agent_id=agent.agent_id,
                             model=model,
                             attempt=attempt + 1,
-                            max_retries=self._max_retries,
+                            max_retries=attempts,
                             error_type=type(exc).__name__,
                             error=str(exc),
                         )
-                        if attempt < self._max_retries - 1:
+                        if attempt < attempts - 1:
                             total_retries += 1
                             await asyncio.sleep(self._backoff(attempt))
 
@@ -198,6 +241,8 @@ class LiteLLMRouter:
             "max_tokens": max_tokens,
             "timeout": self._timeout,
         }
+        if model.startswith(VERTEX_PREFIX):
+            kwargs.update(self._vertex_target(model))
         if json_mode:
             kwargs["response_format"] = {"type": "json_object"}
         return await litellm.acompletion(**kwargs)

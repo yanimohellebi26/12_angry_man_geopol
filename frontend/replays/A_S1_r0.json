@@ -1,0 +1,823 @@
+{
+ "state": {
+  "debate_id": "A_S1_r0",
+  "config": {
+   "topic_id": "S1",
+   "question": "Une troisieme guerre mondiale est-elle probable dans les 5 prochaines annees ?",
+   "configuration": "A",
+   "max_rounds": 3,
+   "vote_every": 3,
+   "convergence_threshold": 12,
+   "use_rag": false,
+   "inject_breaking_news_at": null,
+   "vote_mode": "secret",
+   "temperature": 0.7,
+   "max_tokens": 500,
+   "rag_top_k": 5,
+   "seed": 42
+  },
+  "rounds": [
+   {
+    "round_num": 0,
+    "responses": [
+     {
+      "agent_id": 1,
+      "round": 0,
+      "position": "Une troisième guerre mondiale est improbable dans les cinq prochaines années : la suprématie militaire américaine, le renforcement de l'OTAN et la dissuasion nucléaire maintiennent un équilibre de la terreur efficace. Les puissances rivales privilégient des conflits hybrides ou par procuration, conscients qu'un affrontement direct détruirait l'économie globale dont ils dépendent.",
+      "conviction_score": 8,
+      "target_agents": [],
+      "arguments": [
+       "La dissuasion nucléaire reste le pilier central de la stabilité globale, rendant le coût d'une guerre totale prohibitif pour la Chine et la Russie.",
+       "Le réseau d'alliances américain, renforcé par une OTAN unie et élargie, dissuade toute agression directe contre le bloc occidental.",
+       "Les interdépendances économiques mondiales agissent comme un frein puissant, car une guerre globale provoquerait un effondrement systémique immédiat pour tous les belligérants."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 2,
+      "round": 0,
+      "position": "Une troisième guerre mondiale est probable en raison de l'agressivité désespérée de l'impérialisme occidental qui refuse d'accepter le déclin de son hégémonie face à l'émergence d'un monde multipolaire souverain.",
+      "conviction_score": 8,
+      "target_agents": [],
+      "arguments": [
+       "L'impérialisme américain et ses relais, notamment le régime sioniste, multiplient les agressions et les provocations militaires contre l'Axe de la Résistance, créant un engrenage d'escalade mondiale incontrôlable.",
+       "La transition inéluctable vers un ordre mondial multipolaire pousse l'alliance occidentale à des actions de plus en plus désespérées et belliqueuses pour maintenir sa domination économique et militaire."
+      ],
+      "rag_citations": [],
+      "vote": "probable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 3,
+      "round": 0,
+      "position": "La menace existentielle posée par les ambitions nucléaires de l'Iran et ses proxys, soutenus par un axe autoritaire global, rend un embrasement mondial hautement probable sans une dissuasion militaire ferme et immédiate.",
+      "conviction_score": 8,
+      "target_agents": [],
+      "arguments": [
+       "L'avancement incontrôlé du programme nucléaire iranien franchit des lignes rouges critiques, rendant une confrontation militaire préventive d'autodéfense presque inévitable.",
+       "L'intégration croissante de l'Iran dans un bloc stratégique avec la Russie et la Chine mondialise instantanément tout conflit régional au Moyen-Orient."
+      ],
+      "rag_citations": [],
+      "vote": "probable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 4,
+      "round": 0,
+      "position": "Une troisième guerre mondiale n'est pas une fatalité ; la diplomatie multilatérale et le respect du droit international humanitaire restent nos meilleurs remparts pour préserver les populations civiles et éviter un embrasement global.",
+      "conviction_score": 8,
+      "target_agents": [],
+      "arguments": [
+       "Le coût humain et humanitaire d'un conflit mondial moderne, exacerbé par l'arme nucléaire, agit comme un puissant moyen de dissuasion pour les dirigeants rationnels.",
+       "Les institutions internationales et les traités de non-prolifération, bien que fragilisés, offrent des canaux de désescalade systématiques pour protéger les civils."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 5,
+      "round": 0,
+      "position": "Le Sud Global refuse d'entrer dans une logique de blocs imposée par l'Est ou l'Ouest. Une guerre mondiale est improbable car la multipolarité et le non-alignement de la majorité des nations freinent l'escalade vers un conflit global.",
+      "conviction_score": 7,
+      "target_agents": [],
+      "arguments": [
+       "La montée en puissance du Sud Global et de la multipolarité empêche la formation de deux blocs rigides et hermétiques, condition historique des guerres mondiales.",
+       "Le refus des doubles standards occidentaux et de l'alignement systématique favorise la médiation et le maintien des relations économiques globales, agissant comme un garde-fou contre la guerre totale."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 6,
+      "round": 0,
+      "position": "Une troisième guerre mondiale est statistiquement improbable à un horizon de 5 ans. La doctrine de la destruction mutuelle assurée (MAD) et les équilibres de Nash maintiennent le coût d'un conflit direct à un niveau prohibitif pour tous les acteurs rationnels.",
+      "conviction_score": 8,
+      "target_agents": [],
+      "arguments": [
+       "La Destruction Mutuelle Assurée (MAD) crée un équilibre de terreur stable où l'initiative d'une frappe équivaut à un suicide stratégique.",
+       "L'analyse des gains en théorie des jeux démontre que les puissances nucléaires maximisent leur utilité via des guerres de procuration localisées plutôt que par un affrontement direct direct dévastateur."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 7,
+      "round": 0,
+      "position": "Une troisième guerre mondiale est hautement improbable car l'interdépendance économique mondiale et le coût prohibitif d'une rupture des chaînes logistiques et d'un choc pétrolier majeur agissent comme des verrous de sécurité indispensables entre les grandes puissances.",
+      "conviction_score": 8,
+      "target_agents": [],
+      "arguments": [
+       "La fragmentation des chaînes d'approvisionnement mondiales et l'imposition de sanctions économiques réciproques causeraient des ravages financiers immédiats et insupportables pour n'importe quelle superpuissance avant même l'usage des armes.",
+       "Le contrôle et la stabilité des marchés pétroliers et énergétiques mondiaux reposent sur une coopération multilatérale implicite qui dissuade les principaux acteurs de basculer dans un conflit armé direct."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 8,
+      "round": 0,
+      "position": "D'un point de vue historique, une troisième guerre mondiale directe reste improbable à court terme (5 ans) car les mécanismes de dissuasion nucléaire hérités de la guerre froide et l'interdépendance économique globale agissent comme des garde-fous puissants, malgré des similitudes inquiétantes avec les crises de 1914 et 1939.",
+      "conviction_score": 7,
+      "target_agents": [],
+      "arguments": [
+       "L'existence de l'arme nucléaire et la doctrine de la destruction mutuelle assurée (MAD), éprouvée lors de la crise des missiles de Cuba en 1962, empêchent un glissement rapide vers un conflit direct entre grandes puissances.",
+       "L'interdépendance économique mondiale contemporaine est sans précédent historique ; contrairement aux blocs fermés de 1939, une guerre totale détruirait instantanément les économies de tous les belligérants.",
+       "L'histoire montre que les périodes de transition hégémonique (comme le piège de Thucydide entre la Chine et les États-Unis) génèrent des conflits périphériques et des guerres par procuration, mais la guerre totale directe reste évitée tant que les canaux diplomatiques de crise fonctionnent."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 9,
+      "round": 0,
+      "position": "Je reste profondément sceptique face aux récits alarmistes des médias et des gouvernements des deux côtés, qui instrumentalisent la peur d'un conflit mondial pour servir des intérêts politiques et économiques.",
+      "conviction_score": 7,
+      "target_agents": [],
+      "arguments": [
+       "L'analyse croisée des médias occidentaux et orientaux montre une mise en scène théâtrale des tensions, visant à mobiliser les opinions publiques plutôt qu'à préparer une guerre réelle.",
+       "Les interdépendances économiques globales et la dissuasion nucléaire rendent un conflit direct suicidaire, ce que les élites des deux blocs savent parfaitement malgré leur rhétorique belliqueuse."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 10,
+      "round": 0,
+      "position": "Une troisième guerre mondiale est improbable à court terme (5 ans) car les grandes puissances font face à des limites logistiques majeures et à une saturation de leurs capacités de production industrielle de défense, rendant un conflit global symétrique intenable.",
+      "conviction_score": 7,
+      "target_agents": [],
+      "arguments": [
+       "Les stocks de munitions et les capacités industrielles de défense actuels (OTAN, Russie, Chine) sont insuffisants pour soutenir un conflit de haute intensité prolongé à l'échelle mondiale.",
+       "La projection de force à grande échelle, notamment un assaut amphibie sur Taïwan ou une invasion terrestre de l'Europe centrale, nécessite des préparatifs logistiques massifs et visibles qui ne sont pas finalisés.",
+       "La dissuasion nucléaire continue de structurer les doctrines militaires, forçant les puissances à privilégier des guerres par procuration ou des stratégies hybrides plutôt qu'un affrontement direct."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 11,
+      "round": 0,
+      "position": "Une troisième guerre mondiale est hautement improbable dans les cinq prochaines années, car l'interdépendance économique globale et la dissuasion stratégique rendent un conflit total irrationnel. La stabilité et la médiation diplomatique multilatérale restent les seules voies viables pour préserver le développement à long terme.",
+      "conviction_score": 8,
+      "target_agents": [],
+      "arguments": [
+       "L'interdépendance économique et financière internationale crée un coût mutuellement destructeur et prohibitif pour toute confrontation militaire directe entre grandes puissances.",
+       "La préférence stratégique pour la stabilité à long terme et l'utilisation de canaux de médiation permettent de gérer et de contenir les tensions régionales sans basculer dans un conflit mondial."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 12,
+      "round": 0,
+      "position": "J'ai une peur bleue en regardant les actualités, mais je m'accroche désespérément à l'espoir que l'humanité saura éviter le pire.",
+      "conviction_score": 5,
+      "target_agents": [],
+      "arguments": [
+       "La peur d'une destruction mutuelle par l'arme nucléaire devrait empêcher les grandes puissances de franchir la ligne rouge.",
+       "Je refuse de croire que nos dirigeants soient assez fous pour sacrifier l'avenir de nos enfants dans un conflit total."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     }
+    ],
+    "breaking_news": null
+   },
+   {
+    "round_num": 1,
+    "responses": [
+     {
+      "agent_id": 1,
+      "round": 1,
+      "position": "La paix et la stabilité mondiales reposent sur la supériorité militaire incontestée des États-Unis et la solidité de l'OTAN. Les gesticulations de nos adversaires et les crises régionales ne se transformeront pas en guerre mondiale tant que notre dissuasion restera crédible, froide et inflexible.",
+      "conviction_score": 9,
+      "target_agents": [
+       2,
+       3
+      ],
+      "arguments": [
+       "L'affirmation de l'Agent 2 sur le 'déclin occidental' ignore la réalité de la puissance : l'OTAN est plus unie et élargie que jamais, et la suprématie technologique et militaire américaine reste le seul véritable garant de l'ordre international contre l'opportunisme des régimes autoritaires.",
+       "Contrairement aux craintes de l'Agent 3, l'Iran et ses proxys sont contenus par une architecture de sécurité régionale solide soutenue par les États-Unis ; les tensions régionales n'entraîneront pas une guerre mondiale car aucun parrain de l'Iran, que ce soit Pékin ou Moscou, ne risquera sa propre destruction pour Téhéran."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 2,
+      "round": 1,
+      "position": "L'agressivité de l'impérialisme américain agonisant et de son entité sioniste satellite contre l'Axe de la Résistance souverain pousse le monde vers un embrasement global inévitable.",
+      "conviction_score": 9,
+      "target_agents": [
+       1,
+       3
+      ],
+      "arguments": [
+       "L'Agent 3 inverse cyniquement les rôles : ce n'est pas la quête de souveraineté et d'autodéfense de l'Iran ou de l'Axe de la Résistance qui menace la paix, mais bien l'agression coloniale permanente et les provocations de l'entité sioniste soutenue par l'Occident.",
+       "Contrairement aux illusions de l'Agent 1 sur la prétendue 'suprématie américaine', l'hégémonie occidentale est en déclin terminal, et c'est précisément ce désespoir impérialiste qui pousse Washington à militariser le monde, rendant un conflit global hautement probable."
+      ],
+      "rag_citations": [],
+      "vote": "probable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 3,
+      "round": 1,
+      "position": "La menace d'un embrasement mondial reste hautement probable en raison de l'obstination de l'Iran à obtenir l'arme nucléaire et de l'agressivité de ses proxys terroristes, ce qui impose des mesures d'autodéfense existentielles face à un axe autoritaire global.",
+      "conviction_score": 9,
+      "target_agents": [
+       2,
+       6
+      ],
+      "arguments": [
+       "Contrairement aux accusations fallacieuses de l'Agent 2, les actions militaires d'Israël relèvent de la légitime défense absolue face à un réseau de proxys (Hamas, Hezbollah, Houthis) explicitement voués à sa destruction et pilotés par l'Iran.",
+       "L'optimisme de l'Agent 6 concernant la dissuasion nucléaire classique (MAD) ignore la nature théocratique et messianique du régime iranien, pour qui le coût rationnel d'un conflit n'obéit pas aux standards occidentaux, rendant une action préventive indispensable."
+      ],
+      "rag_citations": [],
+      "vote": "probable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 4,
+      "round": 1,
+      "position": "La guerre n'est jamais inéluctable si nous plaçons la dignité humaine, la diplomatie et le droit international au centre des relations internationales. Nous devons rejeter fermement les discours de confrontation militaire préventive qui ne font qu'accélérer l'engrenage de la violence.",
+      "conviction_score": 8,
+      "target_agents": [
+       2,
+       3
+      ],
+      "arguments": [
+       "La notion de 'confrontation militaire préventive' évoquée par l'Agent 3 est une violation flagrante du droit international qui légitime l'agression et garantit un désastre humanitaire pour les populations civiles.",
+       "Face à l'escalade rhétorique des blocs décrite par l'Agent 2, la seule issue viable réside dans le renforcement des institutions multilatérales et des traités de non-prolifération, et non dans l'acceptation d'un engrenage belliciste."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 5,
+      "round": 1,
+      "position": "Le Sud Global refuse d'être l'instrument des obsessions bellicistes de l'Est ou de l'Ouest. Une troisième guerre mondiale reste improbable car la majorité des nations rejette la logique de blocs et le double standard, œuvrant plutôt pour un ordre multipolaire équilibré.",
+      "conviction_score": 8,
+      "target_agents": [
+       2,
+       3
+      ],
+      "arguments": [
+       "Les positions des agents 2 et 3 illustrent parfaitement le piège de la polarisation : l'un diabolise l'Iran tandis que l'autre fustige l'Occident, alimentant tous deux une rhétorique d'affrontement global que le reste du monde refuse de cautionner.",
+       "La neutralité active et le non-alignement de la majorité globale empêchent la formation de coalitions militaires mondiales rigides, agissant comme un pare-feu essentiel contre l'escalade vers un conflit total."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 6,
+      "round": 1,
+      "position": "La probabilité d'un conflit mondial reste statistiquement négligeable à un horizon de 5 ans. Les équilibres de Nash et la dissuasion nucléaire (MAD) forcent les acteurs rationnels à compartimenter les crises locales pour éviter l'escalade systémique.",
+      "conviction_score": 9,
+      "target_agents": [
+       2,
+       3
+      ],
+      "arguments": [
+       "Les arguments des agents 2 et 3 reposent sur une mauvaise modélisation des escalades : en théorie des jeux, les superpuissances minimisent leur probabilité de ruine en découplant stratégiquement leurs proxies de leur propre arsenal de frappe en premier.",
+       "Le coût d'opportunité d'un saut qualitatif vers un affrontement direct (MAD) annule tout gain marginal théorique issu de victoires tactiques régionales au Moyen-Orient ou en Ukraine."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 7,
+      "round": 1,
+      "position": "Je maintiens fermement que l'interdépendance économique et financière globale rend une troisième guerre mondiale hautement improbable. Le coût prohibitif d'un effondrement des chaînes d'approvisionnement mondiales et d'un blocage du marché de l'énergie dissuade toute escalade militaire directe.",
+      "conviction_score": 9,
+      "target_agents": [
+       2,
+       10
+      ],
+      "arguments": [
+       "Contrairement aux affirmations de l'Agent 2 sur un engrenage inévitable, aucun bloc économique ne peut se permettre un choc pétrolier systémique ou l'arrêt complet des flux commerciaux sans risquer une faillite étatique immédiate.",
+       "Je rejoins l'Agent 10 sur les limites logistiques et industrielles : l'incapacité actuelle à soutenir des chaînes d'approvisionnement militaires de haute intensité à l'échelle mondiale renforce l'efficacité des sanctions économiques comme alternative à la guerre totale."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 8,
+      "round": 1,
+      "position": "L'histoire démontre que les conflits mondiaux naissent de blocs d'alliances rigides et de l'illusion d'une victoire rapide. L'existence de l'arme nucléaire et la multipolarité actuelle rendent un tel scénario improbable à court terme, malgré des tensions régionales fortes.",
+      "conviction_score": 8,
+      "target_agents": [
+       2,
+       5
+      ],
+      "arguments": [
+       "L'analyse de l'Agent 5 est historiquement juste : contrairement à 1914 où les alliances rigides ont provoqué un engrenage fatal, la multipolarité contemporaine et le non-alignement de grands acteurs économiques fragmentent les risques d'une polarisation globale.",
+       "En réponse à l'Agent 2, les précédents historiques comme la crise de Cuba en 1962 prouvent que la peur de l'anéantissement mutuel l'emporte sur l'escalade idéologique ou militaire, forçant les puissances à maintenir le conflit sous le seuil de la guerre totale."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 9,
+      "round": 1,
+      "position": "Je maintiens que la menace d'une troisième guerre mondiale est artificiellement gonflée par des récits de propagande miroirs provenant des deux blocs pour manipuler l'opinion publique.",
+      "conviction_score": 8,
+      "target_agents": [
+       2,
+       3
+      ],
+      "arguments": [
+       "Les discours des agents 2 et 3 démontrent comment chaque camp utilise des éléments de langage hyperboliques ('impérialisme occidental' vs 'axe autoritaire') pour diaboliser l'adversaire et justifier sa propre posture militaire.",
+       "Cette théâtralisation de l'imminence d'un conflit sert avant tout à légitimer la hausse des budgets de défense et à consolider le contrôle politique interne, sans qu'aucun acteur n'ait réellement intérêt à un affrontement direct."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 10,
+      "round": 1,
+      "position": "Une troisième guerre mondiale reste hautement improbable d'ici 5 ans en raison de contraintes matérielles strictes : les limites de production industrielle de défense et l'incapacité logistique à soutenir un conflit de haute intensité sur plusieurs théâtres simultanés.",
+      "conviction_score": 8,
+      "target_agents": [
+       2,
+       3
+      ],
+      "arguments": [
+       "Les analyses de l'Agent 2 et de l'Agent 3 reposent sur des postures idéologiques ou politiques, mais la réalité du terrain est dictée par la logistique : aucun bloc ne dispose actuellement des stocks de munitions, de la base industrielle de défense ou des lignes de ravitaillement nécessaires pour mener une guerre globale symétrique.",
+       "L'attrition extrême observée dans les conflits régionaux actuels prouve que les capacités de régénération des forces des superpuissances sont saturées, rendant l'ouverture d'un front mondial logistiquement impossible à soutenir à court terme."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 11,
+      "round": 1,
+      "position": "Un conflit mondial demeure hautement improbable. La stabilité internationale repose sur la promotion d'un monde multipolaire harmonieux, le respect de la souveraineté et la résolution des différends par la diplomatie et le développement mutuel.",
+      "conviction_score": 8,
+      "target_agents": [
+       5,
+       7
+      ],
+      "arguments": [
+       "Comme le souligne l'Agent 5, l'essor d'un monde multipolaire et le refus des blocs par le Sud Global favorisent la médiation et contrebalancent les dynamiques d'escalade unilatérales.",
+       "En accord avec l'Agent 7, l'interdépendance économique et la préservation des chaînes de valeur globales imposent une rationalité pragmatique qui surpasse les velléités de confrontation directe."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 12,
+      "round": 1,
+      "position": "Quand je lis l'Agent 2, j'ai la gorge nouée tant l'engrenage de la violence fait peur, mais je m'accroche aux mots de l'Agent 4 car je refuse de croire que l'humanité va se laisser détruire.",
+      "conviction_score": 6,
+      "target_agents": [
+       2,
+       4
+      ],
+      "arguments": [
+       "La peur d'une apocalypse nucléaire est terrifiante, mais c'est justement cette peur partagée qui doit nous sauver de la folie des dirigeants.",
+       "Derrière les grands discours militaires, il y a des milliards de gens simples qui veulent juste vivre en paix, et cet espoir doit être plus fort que la guerre."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     }
+    ],
+    "breaking_news": null
+   },
+   {
+    "round_num": 2,
+    "responses": [
+     {
+      "agent_id": 1,
+      "round": 2,
+      "position": "Une troisième guerre mondiale reste hautement improbable. La suprématie militaire et technologique des États-Unis, appuyée par un réseau d'alliances de l'OTAN revitalisé, verrouille l'ordre mondial et contraint nos rivaux à la prudence.",
+      "conviction_score": 9,
+      "target_agents": [
+       2,
+       10
+      ],
+      "arguments": [
+       "L'Agent 2 confond ses désirs idéologiques avec la réalité froide du pouvoir : l'OTAN n'a jamais été aussi forte et unie, et notre dissuasion nucléaire ôte toute rationalité à une confrontation directe avec l'Occident.",
+       "Si l'Agent 10 soulève un point pertinent sur les limites logistiques à court terme, il sous-estime la profondeur stratégique de la base industrielle de défense américaine et notre capacité de projection globale, qui découragent définitivement toute escalade symétrique."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 2,
+      "round": 2,
+      "position": "L'entêtement criminel de l'impérialisme américano-sioniste à vouloir maintenir son hégémonie moribonde par l'agression des nations souveraines de l'Axe de la Résistance rend un embrasement mondial hautement probable.",
+      "conviction_score": 9,
+      "target_agents": [
+       1,
+       3
+      ],
+      "arguments": [
+       "L'Agent 1 se berce d'illusions sur la prétendue 'suprématie' d'un Occident aux abois ; l'élargissement agressif de l'OTAN et ses provocations ne font que précipiter la fin de son hégémonie unilatérale face aux forces souveraines.",
+       "Contrairement aux calomnies de l'Agent 3, l'Axe de la Résistance ne fait que se défendre légitimement contre le terrorisme d'État de l'entité sioniste et de son parrain américain, dont la folie belliciste pousse le monde au bord du gouffre."
+      ],
+      "rag_citations": [],
+      "vote": "probable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 3,
+      "round": 2,
+      "position": "Face à la menace existentielle d'un Iran sur le point d'obtenir l'arme nucléaire et soutenu par un axe autoritaire global, la légitime défense et la force militaire restent les seuls moyens d'assurer notre survie contre un embrasement inévitable.",
+      "conviction_score": 9,
+      "target_agents": [
+       2,
+       4
+      ],
+      "arguments": [
+       "L'Agent 2 occulte cyniquement la réalité : les actions d'Israël constituent une réponse de pure survie face à une agression coordonnée sur plusieurs fronts par les proxys de l'Iran, dont l'objectif avoué est l'éradication de l'État hébreu.",
+       "La diplomatie prônée par l'Agent 4 a lamentablement échoué à freiner l'escalade nucléaire iranienne ; face à un régime théocratique fanatique, l'absence de dissuasion militaire crédible et d'actions préventives d'autodéfense précipitera le monde vers un conflit global."
+      ],
+      "rag_citations": [],
+      "vote": "probable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 4,
+      "round": 2,
+      "position": "Une troisième guerre mondiale n'est pas une fatalité si nous remplaçons la rhétorique de l'affrontement par une exigence absolue de respect du droit international humanitaire et de protection des populations civiles.",
+      "conviction_score": 8,
+      "target_agents": [
+       3,
+       12
+      ],
+      "arguments": [
+       "La notion de confrontation préventive défendue par l'Agent 3 viole les principes fondamentaux de la Charte des Nations Unies et ouvre la voie à une surenchère militaire dont les civils paieront le prix le plus lourd.",
+       "Pour répondre à l'angoisse légitime exprimée par l'Agent 12, nous devons réaffirmer que le droit international et la diplomatie multilatérale ne sont pas des faiblesses, mais les seuls remparts réalistes contre la barbarie d'une guerre totale."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 5,
+      "round": 2,
+      "position": "Une troisième guerre mondiale reste improbable car la majorité des nations du Sud Global refuse de s'aligner sur les blocs bellicistes de l'Est ou de l'Ouest, faisant de la multipolarité un puissant rempart contre l'escalade.",
+      "conviction_score": 9,
+      "target_agents": [
+       1,
+       2
+      ],
+      "arguments": [
+       "L'affirmation de l'Agent 1 sur la supériorité de l'OTAN comme unique garant de la paix est une vision anachronique et unilatérale qui ignore la souveraineté du reste du monde et perpétue le double standard occidental.",
+       "La rhétorique d'affrontement de l'Agent 2 démontre que l'obsession des blocs ne mène qu'à l'impasse ; le Sud Global rejette cette polarisation stérile et refuse de servir de terrain d'affrontement pour les ambitions impériales des uns ou des autres."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 6,
+      "round": 2,
+      "position": "La probabilité d'une troisième guerre mondiale demeure statistiquement négligeable. En théorie des jeux, la rhétorique agressive des acteurs étatiques relève de la stratégie de brinkmanship (politique du pire) et de signalisation, mais la rationalité fondamentale face à l'atome interdit l'escalade fatale.",
+      "conviction_score": 9,
+      "target_agents": [
+       2,
+       3
+      ],
+      "arguments": [
+       "Les postures conflictuelles des Agents 2 et 3 confondent la gesticulation stratégique (cheap talk) avec une fonction d'utilité réelle : aucun acteur rationnel ne choisira une option impliquant une probabilité de ruine absolue (MAD).",
+       "Les conflits par procuration et les crises régionales servent précisément de soupapes de sécurité mathématiques, permettant de tester les rapports de force sans jamais franchir le seuil d'un équilibre de Nash stabilisé par la dissuasion nucléaire."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 7,
+      "round": 2,
+      "position": "L'interdépendance économique et financière globale, combinée au risque d'un effondrement immédiat des marchés de l'énergie et des chaînes logistiques, rend une troisième guerre mondiale hautement improbable dans les cinq prochaines années.",
+      "conviction_score": 9,
+      "target_agents": [
+       2,
+       10
+      ],
+      "arguments": [
+       "Un conflit mondial entraînerait un choc pétrolier systémique et l'imposition de sanctions économiques réciproques d'une telle violence qu'aucun État, y compris les superpuissances, ne pourrait y survivre financièrement.",
+       "Comme le souligne l'Agent 10, les contraintes logistiques et matérielles réelles de l'appareil industriel mondial rendent impossible le soutien d'un conflit de haute intensité à long terme sans provoquer une faillite économique immédiate.",
+       "Le coût d'une rupture des chaînes logistiques mondiales dépasse de loin tout gain géopolitique potentiel pour les acteurs rationnels."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 8,
+      "round": 2,
+      "position": "L'analyse historique comparative démontre que malgré des tensions régionales aiguës, les structures de dissuasion actuelles et l'absence d'alliances automatiques rigides empêchent la répétition des engrenages systémiques de 1914 ou 1939.",
+      "conviction_score": 8,
+      "target_agents": [
+       2,
+       10
+      ],
+      "arguments": [
+       "L'escalade inévitable théorisée par l'Agent 2 est contredite par l'histoire de la Guerre Froide : lors de la crise de Cuba en 1962 ou de l'exercice Able Archer en 1983, la conscience du risque d'annihilation mutuelle a poussé les dirigeants à freiner au bord du gouffre, une rationalité qui prévaut toujours aujourd'hui.",
+       "Tout en validant le constat de l'Agent 10 sur les limites logistiques actuelles, l'histoire nous avertit que l'impréparation industrielle n'a pas empêché les puissances de 1914 de se lancer dans un conflit qu'elles croyaient court ; les contraintes matérielles sont un frein réel, mais le principal rempart reste la dissuasion nucléaire."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 9,
+      "round": 2,
+      "position": "La menace d'une troisième guerre mondiale est une construction narrative artificielle, exploitée par les appareils de propagande des deux blocs pour discipliner les populations et légitimer des dépenses militaires massives.",
+      "conviction_score": 9,
+      "target_agents": [
+       1,
+       2
+      ],
+      "arguments": [
+       "Les déclarations de l'Agent 1 sur la 'suprématie incontestée de l'OTAN' et celles de l'Agent 2 fustigeant 'l'impérialisme agonisant' sont les deux faces d'une même pièce de propagande conçue pour saturer l'espace médiatique et fabriquer du consentement par la peur.",
+       "L'escalade verbale observée sert avant tout des intérêts de politique intérieure et le complexe militaro-industriel de chaque camp, sans que les élites dirigeantes n'aient la moindre intention de déclencher un conflit global suicidaire."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 10,
+      "round": 2,
+      "position": "Une troisième guerre mondiale demeure improbable sous 5 ans en raison de contraintes physiques incontournables : l'épuisement des stocks de munitions et l'incapacité des bases industrielles de défense à soutenir un conflit de haute intensité sur plusieurs théâtres simultanés.",
+      "conviction_score": 8,
+      "target_agents": [
+       2,
+       3
+      ],
+      "arguments": [
+       "L'attrition matérielle extrême observée dans les conflits actuels démontre que les capacités de production de défense (OTAN, Russie, Chine) sont saturées pour des théâtres uniques, rendant logistiquement impossible l'ouverture et le ravitaillement de multiples fronts mondiaux.",
+       "Les goulots d'étranglement industriels sur les composants critiques, la poudre et la microélectronique empêchent une montée en puissance rapide des arsenaux, indispensable pour mener une guerre symétrique globale."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 11,
+      "round": 2,
+      "position": "Un conflit mondial demeure hautement improbable car les intérêts économiques mutuels et la nécessité d'un développement à long terme imposent la retenue stratégique. La stabilité globale repose sur la transition ordonnée vers un monde multipolaire et la résolution pacifique des différends par la médiation.",
+      "conviction_score": 9,
+      "target_agents": [
+       2,
+       3
+      ],
+      "arguments": [
+       "Les rhétoriques de confrontation des agents 2 et 3 illustrent le danger des mentalités de blocs de la guerre froide, mais elles ignorent la volonté profonde de la majorité des nations de préserver la paix pour garantir leur développement économique.",
+       "La médiation diplomatique et les initiatives de sécurité globale offrent des alternatives concrètes et rationnelles à l'engrenage militaire, rendant un embrasement généralisé contraire aux intérêts vitaux de toutes les grandes puissances."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 12,
+      "round": 2,
+      "position": "Les discours de l'Agent 3 me glacent le sang et me font craindre le pire, mais l'analyse de l'Agent 9 me redonne un peu d'espoir en me disant que cette peur est peut-être exagérée par les médias. Je refuse de céder à la panique et je veux croire que la paix l'emportera.",
+      "conviction_score": 6,
+      "target_agents": [
+       3,
+       9
+      ],
+      "arguments": [
+       "La rhétorique de guerre de l'Agent 3 est terrifiante et montre à quel point l'engrenage de la haine fait peur au quotidien.",
+       "L'explication de l'Agent 9 selon laquelle les tensions sont théâtralisées me rassure un peu et me permet de m'accrocher à l'espoir."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     }
+    ],
+    "breaking_news": null
+   }
+  ],
+  "converged": false
+ },
+ "metrics": {
+  "debate_id": "A_S1_r0",
+  "n_rounds": 3,
+  "converged": false,
+  "rounds": [
+   {
+    "round_num": 0,
+    "convergence_index": 0.0,
+    "shannon_entropy": 1.2806721295208872,
+    "polarization": 0.7311478476611902,
+    "votes": {
+     "probable": 2,
+     "improbable": 10,
+     "abstention": 0
+    },
+    "mean_conviction": 7.416666666666667
+   },
+   {
+    "round_num": 1,
+    "convergence_index": 0.07476635514018704,
+    "shannon_entropy": 1.3250112108241772,
+    "polarization": 0.5994367078704427,
+    "votes": {
+     "probable": 2,
+     "improbable": 10,
+     "abstention": 0
+    },
+    "mean_conviction": 8.25
+   },
+   {
+    "round_num": 2,
+    "convergence_index": -0.009345794392523255,
+    "shannon_entropy": 1.188721875540867,
+    "polarization": 0.7987421383647797,
+    "votes": {
+     "probable": 2,
+     "improbable": 10,
+     "abstention": 0
+    },
+    "mean_conviction": 8.5
+   }
+  ],
+  "flip_rate": {
+   "1": 0.0,
+   "2": 0.0,
+   "3": 0.0,
+   "4": 0.0,
+   "5": 0.0,
+   "6": 0.0,
+   "7": 0.0,
+   "8": 0.0,
+   "9": 0.0,
+   "10": 0.0,
+   "11": 0.0,
+   "12": 0.0
+  },
+  "centrality": {
+   "1": {
+    "pagerank": 0.14335801715376953,
+    "betweenness": 0.06818181818181818,
+    "in_citations": 4.0,
+    "eigenvector": 0.3316057457933483
+   },
+   "2": {
+    "pagerank": 0.28972056597789303,
+    "betweenness": 0.08030303030303029,
+    "in_citations": 19.0,
+    "eigenvector": 0.6579709007893503
+   },
+   "3": {
+    "pagerank": 0.2658649045049447,
+    "betweenness": 0.32727272727272727,
+    "in_citations": 13.0,
+    "eigenvector": 0.6289078511831466
+   },
+   "4": {
+    "pagerank": 0.0750402278694473,
+    "betweenness": 0.18939393939393936,
+    "in_citations": 2.0,
+    "eigenvector": 0.16770787011807364
+   },
+   "5": {
+    "pagerank": 0.017812500000000002,
+    "betweenness": 0.06818181818181818,
+    "in_citations": 2.0,
+    "eigenvector": 3.831512072691363e-09
+   },
+   "6": {
+    "pagerank": 0.06899550822070301,
+    "betweenness": 0.0,
+    "in_citations": 1.0,
+    "eigenvector": 0.15722762014844582
+   },
+   "7": {
+    "pagerank": 0.015156250000000001,
+    "betweenness": 0.004545454545454545,
+    "in_citations": 1.0,
+    "eigenvector": 1.986709963617744e-09
+   },
+   "8": {
+    "pagerank": 0.0125,
+    "betweenness": 0.0,
+    "in_citations": 0.0,
+    "eigenvector": 1.419078545441246e-10
+   },
+   "9": {
+    "pagerank": 0.018544719648744303,
+    "betweenness": 0.03333333333333333,
+    "in_citations": 1.0,
+    "eigenvector": 0.010480250111535673
+   },
+   "10": {
+    "pagerank": 0.05206089406664738,
+    "betweenness": 0.022727272727272728,
+    "in_citations": 4.0,
+    "eigenvector": 0.08290210941086029
+   },
+   "11": {
+    "pagerank": 0.0125,
+    "betweenness": 0.0,
+    "in_citations": 0.0,
+    "eigenvector": 1.419078545441246e-10
+   },
+   "12": {
+    "pagerank": 0.028446412557850638,
+    "betweenness": 0.11515151515151514,
+    "in_citations": 1.0,
+    "eigenvector": 0.041925984391902135
+   }
+  },
+  "communities": [
+   [
+    1,
+    2,
+    5,
+    8,
+    9
+   ],
+   [
+    3,
+    4,
+    6,
+    12
+   ],
+   [
+    7,
+    10,
+    11
+   ]
+  ],
+  "most_influential_agent": 2
+ },
+ "models": {
+  "1": "vertex/gemini-3.5-flash",
+  "2": "vertex/gemini-3.5-flash",
+  "3": "vertex/gemini-3.5-flash",
+  "4": "vertex/gemini-3.5-flash",
+  "5": "vertex/gemini-3.5-flash",
+  "6": "vertex/gemini-3.5-flash",
+  "7": "vertex/gemini-3.5-flash",
+  "8": "vertex/gemini-3.5-flash",
+  "9": "vertex/gemini-3.5-flash",
+  "10": "vertex/gemini-3.5-flash",
+  "11": "vertex/gemini-3.5-flash",
+  "12": "vertex/gemini-3.5-flash"
+ }
+}

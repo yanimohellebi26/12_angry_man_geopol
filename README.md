@@ -2,6 +2,9 @@
 
 [![CI](https://github.com/yanimohellebi26/12_angry_man_geopol/actions/workflows/ci.yml/badge.svg)](https://github.com/yanimohellebi26/12_angry_man_geopol/actions/workflows/ci.yml)
 
+**Live demo: <https://12-angry-agents.vercel.app>.** It replays three recorded 12-agent
+debates round by round, with no API key and no LLM call (see [Replay mode](#replay-mode-static-demo-no-api-key)).
+
 Twelve LLM agents with distinct geopolitical personas debate a question in structured
 rounds, vote, react to each other, and optionally ground their arguments in a retrieved
 media corpus. The system then measures **how their opinions move**: convergence,
@@ -172,6 +175,28 @@ agents sit around a D3 "table" (colour = vote, size = conviction, arrows = who a
 whom, gold ring = most influential), with live curves for convergence, polarization
 and entropy, and the full transcript. Live debates need provider keys in `.env`.
 
+![The dashboard replaying the recorded S3 debate (BRICS): twelve agents around the table, coloured by vote, with the per-round metrics and the transcript](docs/img/dashboard-replay.png)
+
+The [live demo](https://12-angry-agents.vercel.app) replays three real debates, recorded
+on 2026-12-14 with all 12 personas on **gemini-3.5-flash through Vertex AI** (Config A:
+same model for everyone, no RAG), up to 3 rounds, consensus threshold = all 12 agents:
+
+| Topic | Final votes (probable / improbable / abstention) | Converged | Final IC | Final polarization | Most influential |
+|---|---|---|---|---|---|
+| S1: a third world war within 5 years? | 2 / 10 / 0 | no | -0.01 | 0.80 | #2 Pro-Iran |
+| S2: can an Iran–Israel conflict stay regional? | 8 / 4 / 0 | no | +0.59 | 0.34 | #3 Pro-Israel |
+| S3: will the BRICS replace the Western order? | 3 / 7 / 2 | no | +0.31 | 0.48 | #2 Pro-Iran |
+
+These are single demo runs, not part of the A/B/C sweep above. They were recorded with
+this command (run once for S1, then once for S2 and S3):
+
+```bash
+uv run python scripts/run_experiment.py --configs A --topics S1 S2 S3 \
+  --agents 1 2 3 4 5 6 7 8 9 10 11 12 --rounds 3 \
+  --homogeneous-model vertex/gemini-3.5-flash --homogeneous-fallback none
+uv run python scripts/export_replays.py results/<stamp>/*.json
+```
+
 ### Replay mode (static demo, no API key)
 
 When no backend answers (static hosting) or the URL has `?replay`, the dashboard
@@ -207,6 +232,8 @@ uv run python scripts/init_db.py
 # 4. Try it
 uv run python scripts/smoke_rag.py --qdrant          # index the corpus, retrieve (no key needed)
 uv run python scripts/smoke_debate.py                # 3 agents, 2 rounds (free Groq key)
+uv run python scripts/smoke_debate.py 1 2 3 --topic S3 --model vertex/gemini-3.5-flash --rag
+                                                     # same, one model for all + RAG on Qdrant
 uv run python scripts/serve.py                       # API + dashboard on :8000
 uv run python scripts/run_experiment.py --help       # A/B/C batches
 
@@ -214,7 +241,9 @@ docker compose down          # when done
 ```
 
 The default agents of `smoke_debate.py` and `run_experiment.py` (5, 7, 9) all run on
-Groq's free tier, so a first debate only needs `GROQ_API_KEY`.
+Groq's free tier, so a first debate only needs `GROQ_API_KEY`. Models named
+`vertex/<name>` go to Gemini on Vertex AI instead (`VERTEX_API_KEY` and `VERTEX_PROJECT`
+in `.env`); `--model` seats every agent on one model, as in Config A.
 
 ### Tests
 
@@ -224,11 +253,11 @@ uv run pytest                      # full suite + coverage report
 uv run pytest --no-cov -q          # quick run
 ```
 
-109 tests, all offline: LLM calls go through a fake router, the RAG tests use
+114 tests, all offline: LLM calls go through a fake router, the RAG tests use
 an in-memory Qdrant and a dependency-free embedder. The 8 persistence tests
 (`tests/test_persistence.py`) need PostgreSQL (`docker compose up -d postgres`)
 and are **skipped** when it is not reachable, so the suite is green with or
-without Docker (101 passed + 8 skipped vs. 109 passed). CI runs them against a
+without Docker (106 passed + 8 skipped vs. 114 passed). CI runs them against a
 PostgreSQL service.
 
 ## Project layout

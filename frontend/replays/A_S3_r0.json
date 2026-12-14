@@ -1,0 +1,820 @@
+{
+ "state": {
+  "debate_id": "A_S3_r0",
+  "config": {
+   "topic_id": "S3",
+   "question": "Les BRICS vont-ils remplacer l'ordre mondial occidental ?",
+   "configuration": "A",
+   "max_rounds": 3,
+   "vote_every": 3,
+   "convergence_threshold": 12,
+   "use_rag": false,
+   "inject_breaking_news_at": null,
+   "vote_mode": "secret",
+   "temperature": 0.7,
+   "max_tokens": 500,
+   "rag_top_k": 5,
+   "seed": 42
+  },
+  "rounds": [
+   {
+    "round_num": 0,
+    "responses": [
+     {
+      "agent_id": 1,
+      "round": 0,
+      "position": "L'ordre mondial occidental, structuré par la puissance militaire américaine, l'OTAN et l'hégémonie du dollar, reste indépassable face à un bloc BRICS profondément divisé et sans cohérence stratégique globale.",
+      "conviction_score": 9,
+      "target_agents": [],
+      "arguments": [
+       "La suprématie militaire des États-Unis et la solidité de l'OTAN garantissent une dissuasion et une stabilité globale qu'aucune coalition informelle ne peut égaler.",
+       "Les contradictions internes des BRICS, en particulier la rivalité géopolitique majeure entre l'Inde et la Chine, interdisent toute intégration politique ou militaire réelle.",
+       "Le dollar américain demeure le pilier incontesté du système financier mondial, les BRICS ne disposant d'aucune alternative monétaire crédible ou stable à court ou moyen terme."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 2,
+      "round": 0,
+      "position": "L'effondrement de l'hégémonie occidentale unilatérale est inéluctable face à l'émergence d'un monde multipolaire mené par les BRICS, qui redonne aux nations souveraines leur liberté face au joug impérialiste.",
+      "conviction_score": 9,
+      "target_agents": [],
+      "arguments": [
+       "Le dévouement des BRICS à la dédollarisation et à la création de circuits financiers alternatifs brise l'arme des sanctions unilatérales occidentales.",
+       "L'élargissement des BRICS, incluant des nations souveraines clés, marque la fin définitive de l'hégémonie globale des États-Unis et de leurs alliés au profit d'un ordre multipolaire juste."
+      ],
+      "rag_citations": [],
+      "vote": "probable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 3,
+      "round": 0,
+      "position": "L'ordre mondial occidental, dirigé par les États-Unis, reste le seul garant de la sécurité globale face aux menaces existentielles comme l'Iran nucléaire. Les divisions internes des BRICS et leur manque d'alliance militaire intégrée rendent impossible le remplacement de l'architecture de sécurité occidentale.",
+      "conviction_score": 8,
+      "target_agents": [],
+      "arguments": [
+       "L'alliance de sécurité occidentale est le seul rempart efficace pour garantir l'autodéfense des démocraties et neutraliser la menace nucléaire et terroriste iranienne.",
+       "L'intégration de l'Iran au sein des BRICS démontre que ce bloc favorise l'instabilité plutôt qu'un ordre mondial alternatif crédible et sécurisé."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 4,
+      "round": 0,
+      "position": "Le remplacement d'une hégémonie par une autre ne résoudra pas les crises globales ; nous devons viser un ordre mondial coopératif, fondé sur le droit international et la protection des civils.",
+      "conviction_score": 7,
+      "target_agents": [],
+      "arguments": [
+       "La transition vers un monde multipolaire ne doit pas se traduire par une nouvelle guerre froide, sous peine d'aggraver les crises humanitaires et de fragiliser le droit international.",
+       "Le véritable progrès réside dans la réforme des institutions multilatérales pour garantir la paix et la diplomatie préventive, plutôt que dans la domination d'un bloc sur un autre."
+      ],
+      "rag_citations": [],
+      "vote": "abstention",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 5,
+      "round": 0,
+      "position": "Le Sud Global ne cherche pas à remplacer l'hégémonie occidentale par une nouvelle domination des BRICS, mais aspire à un monde multipolaire équitable, libéré des doubles standards et de la logique des blocs.",
+      "conviction_score": 8,
+      "target_agents": [],
+      "arguments": [
+       "L'objectif n'est pas de substituer un bloc à un autre, mais de mettre fin à l'unilatéralisme et aux doubles standards de l'ordre actuel pour faire émerger une gouvernance mondiale inclusive.",
+       "Les divisions internes et l'hétérogénéité des BRICS empêchent la création d'un ordre mondial alternatif unifié, favorisant plutôt une fragmentation et une multipolarité diffuse."
+      ],
+      "rag_citations": [],
+      "vote": "abstention",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 6,
+      "round": 0,
+      "position": "Un remplacement de l'ordre occidental par les BRICS est hautement improbable : la dissuasion nucléaire fige le statu quo systémique et les rivalités internes des BRICS empêchent toute coordination stratégique globale.",
+      "conviction_score": 8,
+      "target_agents": [],
+      "arguments": [
+       "L'équilibre de la terreur (MAD) garantit la stabilité de l'architecture de sécurité occidentale actuelle, rendant toute transition d'ordre par la force systémique mathématiquement suicidaire.",
+       "Les modèles de théorie des jeux appliqués aux BRICS révèlent des divergences d'intérêts fondamentales (notamment entre l'Inde et la Chine) qui bloquent la formation d'un équilibre de Nash alternatif stable."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 7,
+      "round": 0,
+      "position": "Bien que les BRICS parviennent à contourner les sanctions occidentales en restructurant les chaînes logistiques et les flux de pétrole, ils ne pourront pas remplacer l'ordre mondial occidental en raison des coûts prohibitifs de la fragmentation financière et de la dépendance persistante au dollar.",
+      "conviction_score": 7,
+      "target_agents": [],
+      "arguments": [
+       "La réorientation des flux énergétiques vers l'Asie démontre une résilience face aux sanctions, mais elle impose des coûts logistiques et de transaction structurellement plus élevés qui freinent une hégémonie économique alternative.",
+       "L'absence d'une monnaie de réserve commune et crédible au sein des BRICS empêche la création d'un système financier capable de rivaliser à court ou moyen terme avec les institutions de Bretton Woods."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 8,
+      "round": 0,
+      "position": "L'histoire enseigne que les coalitions hautement hétérogènes et dépourvues de modèle d'intégration juridique ou idéologique commun, à l'instar des BRICS, ne parviennent pas à remplacer un ordre hégémonique établi ; elles tendent plutôt à provoquer une fragmentation multipolaire instable semblable à la veille de 1914.",
+      "conviction_score": 7,
+      "target_agents": [],
+      "arguments": [
+       "Contrairement au bloc occidental post-1945 structuré par des institutions solides (OTAN, FMI) et une idéologie partagée, les BRICS manquent de cohésion interne et sont paralysés par des rivalités géopolitiques majeures, notamment entre l'Inde et la Chine, rappelant les alliances fragiles du Concert européen du XIXe siècle.",
+       "Les transitions historiques d'ordre mondial (comme le passage de la Pax Britannica à la Pax Americana) requièrent soit un conflit systémique majeur, soit un modèle alternatif globalement attractif, deux éléments que les BRICS ne peuvent ni ne veulent globalement imposer de manière unifiée."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 9,
+      "round": 0,
+      "position": "L'idée d'un remplacement de l'ordre occidental par les BRICS relève largement d'une guerre de récits médiatiques et de propagande croisée, masquant des réalités économiques et des divisions internes bien plus complexes.",
+      "conviction_score": 7,
+      "target_agents": [],
+      "arguments": [
+       "Les médias occidentaux oscillent souvent entre catastrophisme et déni condescendant, tandis que la communication des BRICS exagère leur unité pour servir de vitrine anti-impérialiste à des régimes autoritaires.",
+       "Les rivalités géopolitiques majeures au sein des BRICS (notamment entre l'Inde et la Chine) et l'absence d'une alternative crédible au dollar démontrent que la rhétorique d'un nouvel ordre unifié est largement surévaluée."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 10,
+      "round": 0,
+      "position": "Remplacer l'ordre occidental exige une capacité de projection militaire globale et une interopérabilité logistique que les BRICS ne possèdent pas. En l'absence d'alliance défensive intégrée et face à des rivalités internes majeures, une telle transition est militairement irréaliste.",
+      "conviction_score": 8,
+      "target_agents": [],
+      "arguments": [
+       "L'absence d'une structure de commandement militaire unifiée ou de traité de défense mutuelle (type OTAN) empêche les BRICS de contester sérieusement la suprématie opérationnelle occidentale.",
+       "Les frictions géopolitiques et territoriales directes entre la Chine et l'Inde bloquent toute possibilité de planification stratégique et logistique commune à l'échelle mondiale."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 11,
+      "round": 0,
+      "position": "L'essor des BRICS n'est pas une tentative de substitution hégémonique, mais une transition inéluctable vers un ordre mondial multipolaire, plus juste et représentatif des réalités économiques actuelles.",
+      "conviction_score": 8,
+      "target_agents": [],
+      "arguments": [
+       "La représentativité des institutions financières et politiques occidentales actuelles ne correspond plus au poids économique réel des puissances émergentes.",
+       "Le modèle des BRICS favorise un multilatéralisme inclusif, respectueux des souverainetés et axé sur le développement à long terme, offrant une alternative stable à la gouvernance unilatérale."
+      ],
+      "rag_citations": [],
+      "vote": "probable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 12,
+      "round": 0,
+      "position": "J'ai peur de ce que l'avenir nous réserve avec la montée des BRICS, car l'instabilité mondiale m'angoisse. J'espère simplement que ce basculement ne détruira pas notre mode de vie et ne mènera pas à une guerre.",
+      "conviction_score": 5,
+      "target_agents": [],
+      "arguments": [
+       "Les BRICS sont de plus en plus nombreux et puissants, ce qui rend le déclin de l'influence occidentale presque inévitable et très effrayant pour notre sécurité.",
+       "Même si le système actuel est imparfait, l'idée que des pays autoritaires comme la Chine ou la Russie dictent les règles de demain me glace le sang."
+      ],
+      "rag_citations": [],
+      "vote": "probable",
+      "position_changed": false,
+      "change_reason": null
+     }
+    ],
+    "breaking_news": null
+   },
+   {
+    "round_num": 1,
+    "responses": [
+     {
+      "agent_id": 1,
+      "round": 1,
+      "position": "L'ordre mondial repose sur la puissance dure et la capacité de dissuasion militaire globale, deux domaines où les États-Unis et l'OTAN maintiennent une supériorité absolue et incontestée face à l'hétérogénéité stérile des BRICS.",
+      "conviction_score": 9,
+      "target_agents": [
+       2,
+       11
+      ],
+      "arguments": [
+       "La prétendue 'dédollarisation' évoquée par l'Agent 2 ignore les réalités du marché financier mondial : aucune devise des BRICS ne possède la liquidité, la transparence et la confiance institutionnelle nécessaires pour détrôner le dollar américain comme valeur refuge.",
+       "Contrairement aux illusions de l'Agent 11 sur une transition dictée par le poids économique, la stabilité internationale est garantie par la puissance militaire brute et la crédibilité de l'OTAN, face auxquelles les BRICS ne forment qu'un agrégat d'intérêts souverains divergents sans doctrine de défense commune."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 2,
+      "round": 1,
+      "position": "L'effondrement de l'ordre hégémonique occidental est une nécessité historique pour restaurer la souveraineté des nations opprimées, et les BRICS constituent le catalyseur de cette transition multipolaire inéluctable face au terrorisme économique et militaire de l'axe impérialiste.",
+      "conviction_score": 10,
+      "target_agents": [
+       1,
+       3
+      ],
+      "arguments": [
+       "L'argument de l'Agent 3 présentant l'ordre occidental comme un garant de la sécurité contre l'Iran est une inversion cynique de la réalité : ce sont les interventions de l'OTAN et l'impérialisme américain qui déstabilisent le Moyen-Orient et menacent la souveraineté des peuples.",
+       "Contrairement à ce que soutient l'Agent 1, la prétendue invincibilité militaire et financière de l'Occident s'effrite face aux nouvelles alliances stratégiques et technologiques des pays des BRICS, qui rendent les sanctions unilatérales totalement inefficaces."
+      ],
+      "rag_citations": [],
+      "vote": "probable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 3,
+      "round": 1,
+      "position": "L'ordre mondial occidental, structuré autour de la puissance militaire américaine, est le seul rempart capable de garantir la sécurité existentielle des démocraties et de contenir la menace nucléaire iranienne. L'intégration de l'Iran au sein des BRICS démontre que ce bloc sert de couverture à des régimes déstabilisateurs plutôt qu'à un ordre mondial pacifié.",
+      "conviction_score": 9,
+      "target_agents": [
+       2,
+       5
+      ],
+      "arguments": [
+       "Contrairement à ce que soutient l'Agent 2, l'affaiblissement des sanctions occidentales profite directement à des régimes parias comme l'Iran, facilitant le financement du terrorisme régional et le développement d'un programme nucléaire militaire clandestin.",
+       "L'illusion d'un monde multipolaire équitable défendue par l'Agent 5 ignore la réalité des menaces existentielles : face à des acteurs fanatiques qui nient le droit à l'existence d'Israël et d'autres démocraties, seule la force de dissuasion et le droit à l'autodéfense garantis par l'alliance occidentale assurent la survie."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 4,
+      "round": 1,
+      "position": "La transition géopolitique actuelle ne doit pas se réduire à un affrontement de blocs militaires ou économiques, mais doit servir à refonder un ordre multilatéral coopératif, centré sur la diplomatie, le respect du droit international et la protection absolue des populations civiles.",
+      "conviction_score": 8,
+      "target_agents": [
+       1,
+       5
+      ],
+      "arguments": [
+       "La sécurité globale ne peut reposer sur l'hégémonie militaire ou la dissuasion, contrairement à ce qu'affirme l'Agent 1, car cette logique de puissance engendre des conflits par procuration dont les civils sont les premières victimes.",
+       "Comme le souligne l'Agent 5, l'objectif ne doit pas être de remplacer un bloc par un autre, mais de dépasser la logique de confrontation pour renforcer les institutions multilatérales et le droit international humanitaire."
+      ],
+      "rag_citations": [],
+      "vote": "abstention",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 5,
+      "round": 1,
+      "position": "Le Sud Global refuse d'entrer dans une logique de guerre froide entre blocs et rejette autant la perpétuation de l'hégémonie occidentale que l'instauration d'une nouvelle domination par les BRICS. Nous aspirons à une véritable multipolarité équitable, inclusive et libérée des doubles standards.",
+      "conviction_score": 8,
+      "target_agents": [
+       1,
+       2
+      ],
+      "arguments": [
+       "L'affirmation de l'Agent 1 ignore la crise de légitimité profonde de l'ordre occidental, miné par ses propres doubles standards géopolitiques que le Sud Global ne peut plus tolérer.",
+       "La vision de l'Agent 2 consistant à remplacer une hégémonie par une autre ne résout rien ; le Sud Global ne cherche pas de nouveaux tuteurs, mais une gouvernance mondiale horizontale où chaque nation souveraine a sa place."
+      ],
+      "rag_citations": [],
+      "vote": "abstention",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 6,
+      "round": 1,
+      "position": "Le remplacement de l'ordre occidental est bloqué par l'équilibre de la terreur (MAD) et les lois de la théorie des jeux, qui rendent toute transition hégémonique par la force mathématiquement suicidaire.",
+      "conviction_score": 9,
+      "target_agents": [
+       2,
+       10
+      ],
+      "arguments": [
+       "L'Agent 2 surestime l'impact de la dédollarisation : aucun levier financier ne peut contourner ou neutraliser la réalité de la dissuasion nucléaire qui fige le statu quo systémique.",
+       "En accord avec l'Agent 10, l'absence d'une structure de commandement militaire intégrée et de doctrine nucléaire commune au sein des BRICS rend leur capacité de projection globale statistiquement insignifiante face à l'OTAN."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 7,
+      "round": 1,
+      "position": "Bien que les BRICS parviennent à contourner certaines sanctions en réorganisant les flux de pétrole, les coûts logistiques élevés et la fragmentation financière les empêchent de remplacer l'ordre occidental.",
+      "conviction_score": 8,
+      "target_agents": [
+       2,
+       11
+      ],
+      "arguments": [
+       "La réorientation des flux de pétrole brut vers l'Asie (notamment l'Inde et la Chine) via des flottes fantômes démontre une capacité de contournement des sanctions, mais cela engendre des coûts de transport, d'assurance et de transaction structurellement prohibitifs.",
+       "La dédollarisation vantée par l'Agent 2 se heurte à la réalité des coûts de conversion des monnaies locales et à l'absence d'une alternative liquide et stable au dollar, limitant la viabilité économique à long terme d'un système financier parallèle."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 8,
+      "round": 1,
+      "position": "L'analyse historique montre que les coalitions hétérogènes sans projet de société partagé ne remplacent pas un ordre établi, mais provoquent des vides de pouvoir instables. Le scénario le plus probable n'est pas une substitution hégémonique par les BRICS, mais une fragmentation géopolitique conflictuelle rappelant la fin du XIXe siècle.",
+      "conviction_score": 8,
+      "target_agents": [
+       2,
+       6
+      ],
+      "arguments": [
+       "Contre l'Agent 2, l'histoire des relations internationales démontre que le déclin d'un empire (comme l'Empire ottoman au XIXe siècle) ne débouche pas automatiquement sur une multipolarité harmonieuse, mais sur des conflits de succession majeurs et une instabilité chronique.",
+       "Tout en partageant l'avis de l'Agent 6 sur la dissuasion nucléaire, l'exemple de la guerre froide et de la crise de Cuba en 1962 prouve que l'équilibre de la terreur n'empêche pas la fragmentation du monde ; il déplace simplement la conflictualité vers des guerres par procuration et des crises de perception asymétriques."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 9,
+      "round": 1,
+      "position": "Le débat reste prisonnier d'une guerre de récits simplistes : d'un côté, la rhétorique de l'effondrement inéluctable de l'Occident, de l'autre, le catastrophisme sécuritaire qui diabolise toute alternative. Le remplacement de l'ordre occidental par un bloc BRICS uni est une fiction médiatique qui masque une réalité de fragmentation pragmatique.",
+      "conviction_score": 8,
+      "target_agents": [
+       2,
+       3
+      ],
+      "arguments": [
+       "L'Agent 2 adopte une posture propagandiste typique en utilisant des termes chargés comme 'joug impérialiste', ce qui occulte les ambitions hégémoniques propres à certains membres des BRICS et leurs profondes rivalités internes.",
+       "L'Agent 3 verse dans un récit sécuritaire binaire et moralisateur qui présente l'Occident comme l'unique garant du bien face à des 'menaces existentielles', une rhétorique qui alimente précisément le ressentiment et la volonté de contournement du Sud Global."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 10,
+      "round": 1,
+      "position": "L'ordre mondial repose sur le contrôle physique des voies de communication et la capacité de projection de force. Sans interopérabilité militaire ni réseau de bases logistiques mondiales, les BRICS ne peuvent pas remplacer l'architecture de sécurité occidentale.",
+      "conviction_score": 9,
+      "target_agents": [
+       2,
+       7
+      ],
+      "arguments": [
+       "La sécurisation des voies maritimes mondiales (SLOC) reste l'apanage des marines occidentales ; les BRICS n'ont ni la doctrine commune ni la flotte projetable pour assumer ce rôle de gendarme des flux physiques.",
+       "Bien que l'Agent 7 identifie correctement les défis logistiques, le contournement tactique des sanctions ne se traduit pas par une capacité de contrôle stratégique des grands goulets d'étranglement maritimes globaux."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 11,
+      "round": 1,
+      "position": "L'émergence d'un monde multipolaire, soutenu par les BRICS, ne vise pas à imposer une nouvelle hégémonie mais à rééquilibrer la gouvernance globale par le dialogue et le multilatéralisme.",
+      "conviction_score": 8,
+      "target_agents": [
+       4,
+       5
+      ],
+      "arguments": [
+       "Comme le soulignent fort justement les Agents 4 et 5, l'objectif fondamental n'est pas de substituer une domination par une autre, mais d'établir une représentativité équitable et inclusive pour le Sud Global.",
+       "La transition vers cet ordre multipolaire doit s'opérer de manière progressive et concertée, par le biais d'un dialogue stratégique à long terme qui préserve la stabilité macroéconomique globale."
+      ],
+      "rag_citations": [],
+      "vote": "probable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 12,
+      "round": 1,
+      "position": "Je me sens profondément angoissé par ce désordre mondial grandissant et je crains que la montée des BRICS ne nous mène vers un conflit catastrophique. Tout ce que je souhaite, c'est que nous puissions préserver la paix et notre sécurité au quotidien face à ces bouleversements qui semblent inéluctables.",
+      "conviction_score": 6,
+      "target_agents": [
+       2,
+       8
+      ],
+      "arguments": [
+       "L'Agent 8 exprime exactement ma plus grande hantise en comparant la situation actuelle à la veille de 1914 ; cette fragmentation instable et le risque de guerre généralisée me glacent le sang.",
+       "Contrairement à l'Agent 2 qui semble célébrer ce changement, je redoute terriblement les conséquences concrètes de l'effondrement de notre système sur nos vies de tous les jours."
+      ],
+      "rag_citations": [],
+      "vote": "probable",
+      "position_changed": false,
+      "change_reason": null
+     }
+    ],
+    "breaking_news": null
+   },
+   {
+    "round_num": 2,
+    "responses": [
+     {
+      "agent_id": 1,
+      "round": 2,
+      "position": "L'ordre mondial reste dicté par la puissance militaire brute, l'alliance de l'OTAN et l'hégémonie financière du dollar, des piliers inébranlables face à l'hétérogénéité stérile et désunie des BRICS.",
+      "conviction_score": 10,
+      "target_agents": [
+       2,
+       5
+      ],
+      "arguments": [
+       "La rhétorique de la dé-dollarisation de l'Agent 2 ignore la réalité froide des marchés : aucune monnaie des BRICS ne possède la liquidité et la confiance institutionnelle nécessaires pour rivaliser avec le dollar comme valeur refuge.",
+       "Contrairement aux illusions de l'Agent 5 sur une multipolarité équitable, la Realpolitik enseigne que la sécurité globale ne tolère pas le vide ; sans le leadership militaire américain pour sécuriser les voies maritimes, le monde sombrerait dans l'anarchie."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 2,
+      "round": 2,
+      "position": "L'effondrement de la tyrannie impérialiste occidentale est une fatalité historique, accélérée par les BRICS qui offrent aux nations souveraines les moyens de briser le chantage des sanctions et de l'hégémonie du dollar.",
+      "conviction_score": 10,
+      "target_agents": [
+       1,
+       3
+      ],
+      "arguments": [
+       "Contrairement aux affirmations mensongères de l'Agent 3, l'intégration de l'Iran et d'autres puissances souveraines au sein des BRICS n'est pas une menace, mais un acte d'autodéfense collectif légitime face au terrorisme économique et aux agressions permanentes de l'axe américano-occidental.",
+       "En réponse à l'Agent 1, la dédollarisation est une réalité en marche : l'utilisation croissante de monnaies nationales pour les échanges pétroliers et stratégiques entre l'Iran, la Russie et la Chine prouve que l'hégémonie financière occidentale s'effondre de l'intérieur."
+      ],
+      "rag_citations": [],
+      "vote": "probable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 3,
+      "round": 2,
+      "position": "L'ordre mondial occidental reste l'unique garant de la sécurité existentielle et de l'autodéfense des démocraties face à des menaces létales comme l'Iran nucléaire. L'intégration de régimes terroristes au sein des BRICS disqualifie ce bloc comme alternative crédible ou pacifique.",
+      "conviction_score": 9,
+      "target_agents": [
+       2,
+       11
+      ],
+      "arguments": [
+       "Contrairement aux affirmations révisionnistes de l'Agent 2, le régime iranien menace directement la survie d'Israël et la stabilité mondiale par son programme nucléaire militaire et ses mandataires terroristes comme le Hamas et le Hezbollah ; l'architecture de sécurité occidentale est le seul rempart contre ce chaos.",
+       "L'illusion d'une transition inclusive défendue par l'Agent 11 s'effondre face à la réalité : en accueillant l'Iran, les BRICS démontrent qu'ils ne cherchent pas une gouvernance mondiale plus juste, mais l'impunité pour des régimes théocratiques et belliqueux qui rejettent le droit à l'existence d'autres nations."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 4,
+      "round": 2,
+      "position": "L'avenir de la gouvernance mondiale ne doit pas se décider par la confrontation armée ou la domination économique, mais par une réforme profonde des institutions multilatérales axée sur le respect rigoureux du droit international et la protection des civils.",
+      "conviction_score": 9,
+      "target_agents": [
+       1,
+       12
+      ],
+      "arguments": [
+       "La doctrine de la dissuasion militaire et de la force brute défendue par l'Agent 1 alimente une course aux armements destructrice et des guerres par procuration dont les populations civiles paient systématiquement le prix fort.",
+       "Pour répondre aux angoisses légitimes de guerre globale exprimées par l'Agent 12, la seule voie viable est le désarmement progressif et le renforcement des voies diplomatiques, et non la consolidation de blocs militaires antagonistes."
+      ],
+      "rag_citations": [],
+      "vote": "abstention",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 5,
+      "round": 2,
+      "position": "Le Sud Global refuse d'être l'instrument d'une nouvelle guerre froide et rejette la fausse alternative entre l'hégémonie occidentale déclinante et une domination de substitution par les BRICS.",
+      "conviction_score": 9,
+      "target_agents": [
+       1,
+       2
+      ],
+      "arguments": [
+       "L'Agent 1 s'accroche à une illusion de suprématie occidentale en niant la crise de légitimité profonde causée par ses propres doubles standards géopolitiques.",
+       "L'Agent 2 propose une simple substitution hégémonique qui ne résoudra pas les inégalités structurelles ; le Sud Global n'aspire pas à un nouveau maître, mais à une réelle multipolarité inclusive."
+      ],
+      "rag_citations": [],
+      "vote": "abstention",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 6,
+      "round": 2,
+      "position": "Le remplacement de l'ordre occidental par les BRICS est rendu impossible par l'équilibre de la terreur (MAD) et les lois de la théorie des jeux, qui figent le statu quo mondial.",
+      "conviction_score": 10,
+      "target_agents": [
+       2,
+       12
+      ],
+      "arguments": [
+       "L'Agent 2 surestime l'impact de la dédollarisation : aucune transition de pouvoir globale ne peut s'opérer sans confrontation militaire directe, option mathématiquement exclue par la certitude de la destruction mutuelle assurée (MAD).",
+       "Les angoisses de l'Agent 12 concernant un scénario similaire à 1914 sont scientifiquement infondées, car l'existence d'arsenaux nucléaires introduit une rationalité forcée qui stabilise le système et empêche l'engrenage d'une guerre totale."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 7,
+      "round": 2,
+      "position": "Bien que les BRICS parviennent à contourner les sanctions occidentales en restructurant de manière pragmatique les chaînes logistiques énergétiques, ils ne peuvent remplacer l'ordre financier mondial en raison des coûts de transaction prohibitifs et de la dépendance persistante aux infrastructures du dollar.",
+      "conviction_score": 8,
+      "target_agents": [
+       1,
+       2
+      ],
+      "arguments": [
+       "L'Agent 2 surestime la portée de la dédollarisation : la réorientation des flux de pétrole brut vers l'Asie via des flottes fantômes et des monnaies locales génère d'immenses frictions de change et des décotes massives, ce qui affaiblit la rentabilité économique globale de ce bloc.",
+       "L'Agent 1 a raison de souligner l'absence d'alternative liquide et transparente au dollar ; l'intégration financière des BRICS est freinée par le contrôle des capitaux en Chine et les risques de change inhérents aux autres devises du groupe."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 8,
+      "round": 2,
+      "position": "L'histoire démontre que les transitions d'ordre mondial ne découlent pas d'une fatalité linéaire mais de ruptures systémiques majeures. Sans projet institutionnel commun ni modèle hégémonique alternatif viable, les BRICS ne remplaceront pas l'ordre occidental, mais accentueront une fragmentation instable.",
+      "conviction_score": 9,
+      "target_agents": [
+       2,
+       12
+      ],
+      "arguments": [
+       "Contrairement au déterminisme historique invoqué par l'Agent 2, aucun ordre hégémonique n'a été remplacé sans une conflagration systémique totale (comme en 1914-1918 et 1939-1945) accouchant d'un modèle juridique et institutionnel clair, ce qui fait totalement défaut aux BRICS.",
+       "Pour répondre à l'Agent 12, si la fragmentation actuelle rappelle la veille de 1914, l'histoire montre aussi que la catastrophe peut être évitée par des mécanismes de régulation de crise, à l'instar de la crise de Cuba en 1962, à condition que les puissances émergentes et établies maintiennent des canaux de communication fonctionnels."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 9,
+      "round": 2,
+      "position": "Le débat reste prisonnier de récits hautement polarisés : d'un côté, une rhétorique anti-impérialiste dogmatique, et de l'autre, un catastrophisme sécuritaire occidental. La réalité n'est pas celle d'un remplacement de l'ordre mondial, mais d'une fragmentation pragmatique menée par des acteurs aux intérêts divergents.",
+      "conviction_score": 9,
+      "target_agents": [
+       2,
+       3
+      ],
+      "arguments": [
+       "L'Agent 2 recourt à un lexique propagandiste flagrant ('terrorisme économique', 'axe impérialiste') pour masquer les ambitions hégémoniques nationales et les dérives autoritaires au sein même des BRICS.",
+       "L'Agent 3 alimente un récit d'auto-justification sécuritaire tout aussi biaisé, présentant l'ordre occidental comme l'unique rempart moral face à des 'régimes parias', ce qui occulte ses propres doubles standards géopolitiques."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 10,
+      "round": 2,
+      "position": "L'ordre mondial ne se décrète pas par des discours ; il se maintient par le contrôle physique des voies de communication maritimes et la puissance de projection logistique. Les BRICS, fragmentés géographiquement et militairement, sont incapables d'assumer cette charge opérationnelle globale.",
+      "conviction_score": 9,
+      "target_agents": [
+       2,
+       7
+      ],
+      "arguments": [
+       "Contrairement aux affirmations de l'Agent 2, la souveraineté et le contrôle des flux ne se gagnent pas par des déclarations d'intention, mais par la capacité physique à sécuriser les lignes de communication maritimes (SLOC), domaine où les BRICS n'ont aucune force navale intégrée capable de rivaliser avec l'Occident.",
+       "Je rejoins l'Agent 7 sur le fait que la logistique dicte la réalité géopolitique : contourner les circuits occidentaux impose des surcoûts matériels et de transport massifs, prouvant que les infrastructures physiques et les bases militaires mondiales restent le verrou infranchissable de l'ordre actuel."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 11,
+      "round": 2,
+      "position": "La transition vers la multipolarité n'est pas synonyme de chaos ou de confrontation, mais d'un ajustement structurel nécessaire pour une stabilité globale durable, inclusive et partagée.",
+      "conviction_score": 8,
+      "target_agents": [
+       8,
+       12
+      ],
+      "arguments": [
+       "Contrairement aux parallèles historiques de l'Agent 8, la multipolarité contemporaine s'inscrit dans une interdépendance économique globale et des cadres multilatéraux qui préviennent la fragmentation conflictuelle de type 1914.",
+       "Pour répondre à l'inquiétude légitime de l'Agent 12, le renforcement des BRICS favorise la diplomatie et le co-développement, offrant ainsi des garanties de stabilité et de paix à long terme plutôt que des risques de confrontation."
+      ],
+      "rag_citations": [],
+      "vote": "probable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 12,
+      "round": 2,
+      "position": "Je vis dans la peur constante d'une guerre mondiale provoquée par ce basculement de l'ordre mondial, mais je veux désespérément croire qu'une transition pacifique et coopérative est encore possible pour sauver notre avenir.",
+      "conviction_score": 7,
+      "target_agents": [
+       8,
+       4
+      ],
+      "arguments": [
+       "La comparaison de l'Agent 8 avec l'engrenage de 1914 alimente mes pires angoisses d'un chaos incontrôlable où les citoyens ordinaires paieront le prix fort.",
+       "Face à cette peur, les mots de l'Agent 4 m'apportent une lueur d'espoir : la seule issue humaine est de refuser la logique des blocs et de s'unir pour la paix."
+      ],
+      "rag_citations": [],
+      "vote": "probable",
+      "position_changed": false,
+      "change_reason": null
+     }
+    ],
+    "breaking_news": null
+   }
+  ],
+  "converged": false
+ },
+ "metrics": {
+  "debate_id": "A_S3_r0",
+  "n_rounds": 3,
+  "converged": false,
+  "rounds": [
+   {
+    "round_num": 0,
+    "convergence_index": 0.0,
+    "shannon_entropy": 1.7841591278514217,
+    "polarization": 0.47035430505748593,
+    "votes": {
+     "probable": 3,
+     "improbable": 7,
+     "abstention": 2
+    },
+    "mean_conviction": 7.583333333333333
+   },
+   {
+    "round_num": 1,
+    "convergence_index": 0.17419354838709689,
+    "shannon_entropy": 1.6258145836939115,
+    "polarization": 0.37209302325581445,
+    "votes": {
+     "probable": 3,
+     "improbable": 7,
+     "abstention": 2
+    },
+    "mean_conviction": 8.333333333333334
+   },
+   {
+    "round_num": 2,
+    "convergence_index": 0.3096774193548387,
+    "shannon_entropy": 1.7295739585136223,
+    "polarization": 0.4816599330702383,
+    "votes": {
+     "probable": 3,
+     "improbable": 7,
+     "abstention": 2
+    },
+    "mean_conviction": 8.916666666666666
+   }
+  ],
+  "flip_rate": {
+   "1": 0.0,
+   "2": 0.0,
+   "3": 0.0,
+   "4": 0.0,
+   "5": 0.0,
+   "6": 0.0,
+   "7": 0.0,
+   "8": 0.0,
+   "9": 0.0,
+   "10": 0.0,
+   "11": 0.0,
+   "12": 0.0
+  },
+  "centrality": {
+   "1": {
+    "pagerank": 0.19127441142092994,
+    "betweenness": 0.12878787878787878,
+    "in_citations": 7.0,
+    "eigenvector": 0.5223466378825512
+   },
+   "2": {
+    "pagerank": 0.26071159547059636,
+    "betweenness": 0.11818181818181817,
+    "in_citations": 17.0,
+    "eigenvector": 0.6733054080232092
+   },
+   "3": {
+    "pagerank": 0.12861390601999353,
+    "betweenness": 0.11515151515151514,
+    "in_citations": 4.0,
+    "eigenvector": 0.3366527489233991
+   },
+   "4": {
+    "pagerank": 0.04244441284125154,
+    "betweenness": 0.046212121212121204,
+    "in_citations": 2.0,
+    "eigenvector": 0.08084731460585293
+   },
+   "5": {
+    "pagerank": 0.10750017979631887,
+    "betweenness": 0.013636363636363636,
+    "in_citations": 4.0,
+    "eigenvector": 0.28885837464765807
+   },
+   "6": {
+    "pagerank": 0.024056940458727208,
+    "betweenness": 0.17424242424242425,
+    "in_citations": 1.0,
+    "eigenvector": 0.026949780536869382
+   },
+   "7": {
+    "pagerank": 0.019985149764686284,
+    "betweenness": 0.07651515151515151,
+    "in_citations": 2.0,
+    "eigenvector": 0.0033695806670073457
+   },
+   "8": {
+    "pagerank": 0.054385294207609416,
+    "betweenness": 0.24545454545454545,
+    "in_citations": 3.0,
+    "eigenvector": 0.1077970951427223
+   },
+   "9": {
+    "pagerank": 0.0125,
+    "betweenness": 0.0,
+    "in_citations": 0.0,
+    "eigenvector": 6.472372756764211e-12
+   },
+   "10": {
+    "pagerank": 0.017612075919210556,
+    "betweenness": 0.10378787878787878,
+    "in_citations": 1.0,
+    "eigenvector": 0.006737859493903143
+   },
+   "11": {
+    "pagerank": 0.0847239591512123,
+    "betweenness": 0.36363636363636365,
+    "in_citations": 3.0,
+    "eigenvector": 0.2155918000317132
+   },
+   "12": {
+    "pagerank": 0.056192074949463836,
+    "betweenness": 0.1515151515151515,
+    "in_citations": 4.0,
+    "eigenvector": 0.10779709514272232
+   }
+  },
+  "communities": [
+   [
+    1,
+    4,
+    5,
+    11
+   ],
+   [
+    2,
+    3,
+    7,
+    9,
+    10
+   ],
+   [
+    6,
+    8,
+    12
+   ]
+  ],
+  "most_influential_agent": 2
+ },
+ "models": {
+  "1": "vertex/gemini-3.5-flash",
+  "2": "vertex/gemini-3.5-flash",
+  "3": "vertex/gemini-3.5-flash",
+  "4": "vertex/gemini-3.5-flash",
+  "5": "vertex/gemini-3.5-flash",
+  "6": "vertex/gemini-3.5-flash",
+  "7": "vertex/gemini-3.5-flash",
+  "8": "vertex/gemini-3.5-flash",
+  "9": "vertex/gemini-3.5-flash",
+  "10": "vertex/gemini-3.5-flash",
+  "11": "vertex/gemini-3.5-flash",
+  "12": "vertex/gemini-3.5-flash"
+ }
+}

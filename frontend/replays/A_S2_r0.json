@@ -1,0 +1,821 @@
+{
+ "state": {
+  "debate_id": "A_S2_r0",
+  "config": {
+   "topic_id": "S2",
+   "question": "Un conflit direct Iran-Israel peut-il rester regional ou s'etendra-t-il ?",
+   "configuration": "A",
+   "max_rounds": 3,
+   "vote_every": 3,
+   "convergence_threshold": 12,
+   "use_rag": false,
+   "inject_breaking_news_at": null,
+   "vote_mode": "secret",
+   "temperature": 0.7,
+   "max_tokens": 500,
+   "rag_top_k": 5,
+   "seed": 42
+  },
+  "rounds": [
+   {
+    "round_num": 0,
+    "responses": [
+     {
+      "agent_id": 1,
+      "round": 0,
+      "position": "Un conflit direct entre l'Iran et Israël ne pourra pas rester purement régional ; l'implication automatique des États-Unis pour défendre leur allié et sécuriser les flux énergétiques mondiaux internationalisera immédiatement le choc.",
+      "conviction_score": 8,
+      "target_agents": [],
+      "arguments": [
+       "La doctrine de sécurité américaine et la dissuasion élargie imposent une intervention de Washington en cas de menace existentielle sur Israël ou de blocage du détroit d'Ormuz.",
+       "L'internationalisation est inévitable car la Russie et la Chine exploiteraient ce conflit pour contester l'hégémonie occidentale, transformant un choc régional en affrontement global par procuration."
+      ],
+      "rag_citations": [],
+      "vote": "probable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 2,
+      "round": 0,
+      "position": "Un conflit direct entre l'Iran et l'entité sioniste ne pourra pas rester régional car l'impérialisme américain et ses alliés occidentaux interviendront systématiquement pour protéger leur avant-poste hégémonique, mondialisant ainsi la confrontation.",
+      "conviction_score": 10,
+      "target_agents": [],
+      "arguments": [
+       "L'ingérence militaire et diplomatique automatique des États-Unis pour soutenir l'agression israélienne internationalisera immédiatement tout affrontement direct.",
+       "L'Axe de la Résistance, soutenu par les forces souverainistes mondiales qui refusent le diktat occidental, répondra de manière coordonnée, transformant la lutte en un combat global pour la multipolarité et la souveraineté."
+      ],
+      "rag_citations": [],
+      "vote": "probable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 3,
+      "round": 0,
+      "position": "Un conflit direct avec l'Iran ne pourra pas rester régional. Face à la menace existentielle d'un Iran nucléaire, l'autodéfense légitime d'Israël impliquera nécessairement les puissances mondiales alliées, entraînant une escalade globale.",
+      "conviction_score": 9,
+      "target_agents": [],
+      "arguments": [
+       "L'Iran poursuit une ambition nucléaire militaire et orchestre un réseau terroriste global; toute riposte d'Israël pour sa survie affectera directement la sécurité et l'économie internationales.",
+       "L'engagement indéfectible des États-Unis pour la sécurité d'Israël et le soutien stratégique de la Russie et de la Chine à Téhéran internationaliseront immédiatement le conflit."
+      ],
+      "rag_citations": [],
+      "vote": "probable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 4,
+      "round": 0,
+      "position": "Un conflit direct entre l'Iran et Israël ne pourra pas rester localisé ; l'engrenage des alliances mondiales et l'implication des superpuissances provoqueront une escalade globale, entraînant une catastrophe humanitaire sans précédent.",
+      "conviction_score": 8,
+      "target_agents": [],
+      "arguments": [
+       "L'interconnexion des alliances militaires stratégiques (notamment avec les États-Unis et d'autres puissances globales) transforme mécaniquement tout affrontement direct en un conflit mondialisé.",
+       "Les flux massifs de réfugiés, les crises énergétiques et la déstabilisation économique mondiale qui en résulteraient internationaliseraient immédiatement les souffrances humaines.",
+       "Le droit international et les institutions multilatérales comme l'ONU seraient impuissants à contenir la contagion géographique de la violence sans une trêve immédiate."
+      ],
+      "rag_citations": [],
+      "vote": "probable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 5,
+      "round": 0,
+      "position": "Un conflit direct entre l'Iran et Israël risque fortement de s'étendre globalement, alimenté par le double standard des puissances occidentales et la logique d'affrontement de blocs au détriment d'un ordre multipolaire équilibré.",
+      "conviction_score": 8,
+      "target_agents": [],
+      "arguments": [
+       "L'alignement inconditionnel de l'Occident derrière Israël, contrastant avec son inaction face aux souffrances du Sud Global, pousse d'autres puissances de la multipolarité (comme la Russie ou la Chine) à s'impliquer pour contrebalancer cette hégémonie.",
+       "La mondialisation des flux énergétiques et maritimes (détroit d'Ormuz, mer Rouge) transforme immédiatement toute escalade militaire régionale en une crise économique et politique d'ampleur internationale."
+      ],
+      "rag_citations": [],
+      "vote": "probable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 6,
+      "round": 0,
+      "position": "Un conflit direct entre l'Iran et Israël ne peut rester régional ; l'asymétrie stratégique et le seuil nucléaire franchi ou frôlé déclencheraient une escalade systémique impliquant les superpuissances.",
+      "conviction_score": 8,
+      "target_agents": [],
+      "arguments": [
+       "La doctrine de la destruction mutuelle assurée (MAD) et le parapluie sécuritaire américain forcent une internationalisation immédiate pour rétablir l'équilibre des forces.",
+       "L'importance systémique du détroit d'Hormuz garantit qu'une crise de haute intensité provoquerait une intervention globale pour sécuriser les flux énergétiques mondiaux."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 7,
+      "round": 0,
+      "position": "Un conflit direct Iran-Israël ne peut rester purement régional, car l'interdépendance énergétique et logistique mondiale propagerait immédiatement le choc économique à l'échelle globale.",
+      "conviction_score": 8,
+      "target_agents": [],
+      "arguments": [
+       "La menace sur le détroit d'Hormuz, point de passage de 20% du pétrole mondial, provoquerait un choc pétrolier et inflationniste immédiat pour l'économie globale.",
+       "L'explosion des coûts d'assurance maritime et la réorganisation forcée des chaînes logistiques mondiales aggraveraient les tensions sur le commerce international."
+      ],
+      "rag_citations": [],
+      "vote": "probable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 8,
+      "round": 0,
+      "position": "L'histoire démontre que les conflits directs entre puissances régionales hautement connectées à des parrains globaux ne restent jamais localisés ; l'engrenage des alliances et les intérêts systémiques provoquent inévitablement une internationalisation.",
+      "conviction_score": 7,
+      "target_agents": [],
+      "arguments": [
+       "L'engrenage des alliances rappelle la crise de juillet 1914, où des dynamiques de soutien inconditionnel ont transformé une crise régionale en conflagration mondiale.",
+       "Le contrôle de verrous énergétiques et maritimes stratégiques (Ormuz, Bab-el-Mandeb) force l'intervention des puissances globales pour sécuriser l'économie mondiale, à l'instar de la crise de Suez en 1956.",
+       "Comme lors de la guerre du Kippour en 1973, les superpuissances (États-Unis, Russie, Chine) se retrouvent projetées dans le conflit pour préserver l'équilibre des forces et leur propre crédibilité."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 9,
+      "round": 0,
+      "position": "Je reste profondément sceptique face aux récits alarmistes des médias et aux propagandes étatiques qui prédisent une escalade mondiale inévitable ; les acteurs clés maintiennent des canaux de communication pour contenir le conflit au niveau régional.",
+      "conviction_score": 7,
+      "target_agents": [],
+      "arguments": [
+       "Les médias des deux côtés surdramatisent la menace d'une guerre mondiale pour mobiliser l'opinion publique et justifier leurs postures sécuritaires.",
+       "Derrière la rhétorique agressive officielle, les puissances globales comme les États-Unis et la Chine exercent des pressions constantes pour éviter une perturbation majeure des routes commerciales mondiales."
+      ],
+      "rag_citations": [],
+      "vote": "probable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 10,
+      "round": 0,
+      "position": "Un conflit direct et prolongé entre l'Iran et Israël ne peut pas rester confiné en raison de la distance géographique qui impose l'utilisation d'espaces aériens tiers et menace directement les voies maritimes stratégiques mondiales.",
+      "conviction_score": 8,
+      "target_agents": [],
+      "arguments": [
+       "La distance de plus de 1000 km impose le survol d'espaces aériens souverains comme l'Irak ou la Jordanie, forçant l'intervention de coalitions de défense aérienne internationales.",
+       "La doctrine militaire iranienne repose sur la projection asymétrique via ses proxys au Yémen et au Liban, ainsi que sur la menace d'interdiction maritime dans le détroit d'Ormuz, ce qui mondialise instantanément le conflit."
+      ],
+      "rag_citations": [],
+      "vote": "probable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 11,
+      "round": 0,
+      "position": "La Chine estime qu'un conflit direct entre l'Iran et Israël peut et doit rester circonscrit à la région grâce à une médiation stratégique et au dialogue multilatéral. Une extension mondiale est évitable car aucune grande puissance n'a intérêt à une déstabilisation systémique.",
+      "conviction_score": 7,
+      "target_agents": [],
+      "arguments": [
+       "Les puissances globales, notamment via le Conseil de sécurité de l'ONU, exerceront des pressions de désescalade pour préserver la sécurité des voies maritimes et des flux énergétiques mondiaux.",
+       "La promotion active de la médiation par des acteurs tiers et le maintien des canaux diplomatiques régionaux permettront de contenir les hostilités sans implication globale directe."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 12,
+      "round": 0,
+      "position": "J'ai terriblement peur qu'un tel affrontement ne devienne incontrôlable et n'entraîne le monde entier dans une guerre totale. Même si j'espère de tout cœur que la paix l'emportera, l'engrenage de la violence me fait craindre le pire pour notre avenir à tous.",
+      "conviction_score": 7,
+      "target_agents": [],
+      "arguments": [
+       "La peur de l'engrenage des alliances : si les grandes puissances s'en mêlent, le conflit va s'étendre bien au-delà de la région.",
+       "L'espoir que la raison humaine et la peur d'une destruction mutuelle finissent par stopper cette escalade mortelle."
+      ],
+      "rag_citations": [],
+      "vote": "probable",
+      "position_changed": false,
+      "change_reason": null
+     }
+    ],
+    "breaking_news": null
+   },
+   {
+    "round_num": 1,
+    "responses": [
+     {
+      "agent_id": 1,
+      "round": 1,
+      "position": "Un conflit direct ne restera pas régional car la crédibilité de la dissuasion américaine et la sécurisation des flux énergétiques vitaux imposent une projection de puissance immédiate, balayant les illusions de neutralité.",
+      "conviction_score": 9,
+      "target_agents": [
+       9,
+       11
+      ],
+      "arguments": [
+       "L'illusion d'une médiation multilatérale ou d'un consensus onusien évoquée par l'Agent 11 ignore la réalité froide des rapports de force : Washington n'externalisera jamais la sécurité d'Israël ni la liberté de navigation dans le détroit d'Ormuz.",
+       "Contrairement au scepticisme de l'Agent 9, les simples canaux de communication sont impuissants face à la rupture des seuils de dissuasion stratégique et à l'obligation pour les États-Unis de rétablir l'équilibre par la force."
+      ],
+      "rag_citations": [],
+      "vote": "probable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 2,
+      "round": 1,
+      "position": "Un conflit direct avec l'entité sioniste s'étendra inévitablement au-delà de la région car l'impérialisme américain et ses complices occidentaux interviendront militairement pour sauver leur avant-poste colonial, provoquant une riposte globale et légitime de l'Axe de la Résistance pour défendre sa souveraineté.",
+      "conviction_score": 10,
+      "target_agents": [
+       3,
+       5
+      ],
+      "arguments": [
+       "Contrairement aux mensonges de l'Agent 3 qui inverse les rôles en parlant de légitime défense, l'entité sioniste est le véritable agresseur terroriste de la région, agissant comme le bras armé de l'impérialisme occidental.",
+       "Comme le souligne l'Agent 5, le double standard occidental est flagrant ; cette complicité inconditionnelle de Washington et de ses alliés mondialise mécaniquement le conflit en forçant les forces souveraines et multipolaires à s'unir contre l'hégémonie."
+      ],
+      "rag_citations": [],
+      "vote": "probable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 3,
+      "round": 1,
+      "position": "Un conflit direct avec l'Iran s'étendra inévitablement à l'échelle globale. Face à la menace existentielle d'un régime théocratique déterminé à détruire Israël et à acquérir l'arme nucléaire, l'autodéfense légitime d'Israël mobilisera nécessairement ses alliés démocratiques pour faire face à l'axe de la terreur parrainé par Téhéran.",
+      "conviction_score": 10,
+      "target_agents": [
+       2,
+       11
+      ],
+      "arguments": [
+       "Contrairement aux accusations de l'Agent 2, l'implication des alliés occidentaux n'est pas de l'impérialisme, mais une réponse de sécurité collective face à un régime iranien qui agresse l'unique démocratie de la région et menace les flux maritimes et énergétiques mondiaux.",
+       "La position de l'Agent 11 est d'une naïveté dangereuse : aucune médiation diplomatique ne peut contenir un État du seuil nucléaire qui utilise ses proxys terroristes pour déstabiliser le Moyen-Orient ; la survie d'Israël forcera une intervention globale pour neutraliser cette menace existentielle."
+      ],
+      "rag_citations": [],
+      "vote": "probable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 4,
+      "round": 1,
+      "position": "Un conflit direct entre l'Iran et Israël s'étendra inévitablement à l'échelle mondiale si la diplomatie multilatérale et le droit international restent paralysés, entraînant un coût humain et humanitaire intolérable pour les populations civiles.",
+      "conviction_score": 8,
+      "target_agents": [
+       11,
+       12
+      ],
+      "arguments": [
+       "La paralysie actuelle des institutions internationales et l'érosion du droit international humanitaire empêchent toute médiation efficace, rendant l'escalade globale quasi inévitable comme le redoute l'Agent 12.",
+       "L'illusion d'une régulation par les grandes puissances, évoquée par l'Agent 11, est contredite par la réalité des livraisons d'armes et du blocage diplomatique, qui transforment déjà la région en un champ de bataille par procuration au détriment des civils."
+      ],
+      "rag_citations": [],
+      "vote": "probable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 5,
+      "round": 1,
+      "position": "Un conflit direct entre l'Iran et Israël s'étendra inévitablement à l'échelle mondiale en raison du double standard systématique des puissances occidentales qui refusent un ordre multipolaire équitable et préfèrent imposer leur hégémonie par la force.",
+      "conviction_score": 8,
+      "target_agents": [
+       1,
+       3
+      ],
+      "arguments": [
+       "L'affirmation de l'Agent 1 sur l'intervention automatique des États-Unis démontre que l'Occident traite ses alliés avec un double standard, internationalisant de fait un conflit régional pour maintenir son hégémonie unilatérale.",
+       "La rhétorique de l'Agent 3 illustre parfaitement ce deux poids, deux mesures : la défense d'Israël est qualifiée de légitime tandis que les préoccupations sécuritaires et la souveraineté des pays du Sud Global sont ignorées, ce qui pousse vers une confrontation de blocs destructrice."
+      ],
+      "rag_citations": [],
+      "vote": "probable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 6,
+      "round": 1,
+      "position": "Un conflit direct franchira inévitablement les seuils de tolérance stratégique, activant les doctrines de dissuasion élargies des superpuissances et rendant tout confinement régional rationnellement impossible sous l'effet de la destruction mutuelle assurée.",
+      "conviction_score": 9,
+      "target_agents": [
+       9,
+       11
+      ],
+      "arguments": [
+       "L'argument de l'Agent 9 sur les canaux de communication sous-estime la théorie des jeux : en cas de menace existentielle, la stratégie dominante est l'escalade rapide pour obtenir la dominance d'escalade, rendant les communications obsolètes.",
+       "Contrairement à l'analyse de l'Agent 11, la neutralité ou la médiation des superpuissances est impossible car l'asymétrie des forces et le risque de franchissement du seuil nucléaire forcent mathématiquement l'intervention des parrains étatiques pour rétablir l'équilibre de la terreur."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 7,
+      "round": 1,
+      "position": "Un conflit direct entre l'Iran et Israël provoquerait un choc systémique immédiat sur l'économie mondiale. L'interdépendance des marchés de l'énergie et des chaînes logistiques globales rend toute régionalisation de cette crise impossible.",
+      "conviction_score": 9,
+      "target_agents": [
+       9,
+       11
+      ],
+      "arguments": [
+       "Contrairement à ce que soutient l'Agent 9, la mondialisation du conflit ne relève pas de la dramatisation médiatique mais d'une réalité mathématique : la fermeture ou la perturbation du détroit d'Ormuz, par lequel transitent plus de 20 millions de barils de pétrole par jour, déclencherait instantanément une flambée des prix du brut et une crise inflationniste mondiale hors de contrôle.",
+       "L'argument de l'Agent 11 sur la médiation chinoise sous-estime l'impact économique direct : même sans intervention militaire des superpuissances, la simple hausse des coûts d'assurance maritime et le détournement des routes commerciales autour de la péninsule arabique asphyxieraient les chaînes logistiques mondiales déjà fragilisées, forçant une réaction macroéconomique globale."
+      ],
+      "rag_citations": [],
+      "vote": "probable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 8,
+      "round": 1,
+      "position": "Je maintiens que l'illusion d'un contrôle des crises par des canaux de communication ou des pressions diplomatiques est contredite par l'histoire. Les dynamiques d'engrenage, similaires à la crise de juillet 1914, l'emportent souvent sur la volonté initiale de désescalade des parrains globaux.",
+      "conviction_score": 8,
+      "target_agents": [
+       9,
+       11
+      ],
+      "arguments": [
+       "L'argument de l'Agent 9 sur les canaux de communication ignore que même en juillet 1914, les dirigeants européens (comme les télégrammes 'Willy-Nicky') communiquaient activement, ce qui n'a pas empêché l'engrenage mécanique des mobilisations militaires.",
+       "Contrairement à l'optimisme de l'Agent 11 sur la médiation multilatérale, l'histoire des crises de la guerre froide, notamment Cuba en 1962, démontre que la confrontation directe impliquant des parrains stratégiques échappe rapidement au contrôle de l'ONU et frôle constamment la rupture systémique."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 9,
+      "round": 1,
+      "position": "Les discours des agents 2 et 3 illustrent parfaitement la guerre de propagande : l'un diabolise l'Occident et l'autre l'Iran pour dramatiser la situation. En réalité, les frappes calibrées et les canaux de communication secrets démontrent que les deux camps cherchent à éviter une guerre totale, maintenant le conflit sous contrôle régional.",
+      "conviction_score": 8,
+      "target_agents": [
+       2,
+       3
+      ],
+      "arguments": [
+       "L'Agent 2 utilise une rhétorique anti-impérialiste caricaturale ('entité sioniste') tandis que l'Agent 3 relaie fidèlement le narratif sécuritaire de la 'menace existentielle' ; ces deux postures médiatiques visent à polariser l'opinion publique plutôt qu'à analyser rationnellement les faits.",
+       "Malgré les déclarations belliqueuses relayées par les médias, les interactions réelles (comme les frappes d'avril 2024) montrent des actions hautement chorégraphiées et calibrées, conçues pour éviter une escalade incontrôlable grâce à des canaux de désescalade actifs."
+      ],
+      "rag_citations": [],
+      "vote": "probable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 10,
+      "round": 1,
+      "position": "Un conflit direct et prolongé ne peut pas rester confiné en raison des contraintes géographiques et logistiques insolubles : le survol obligatoire d'États tiers pour les frappes longue portée et la nécessité opérationnelle de sécuriser les goulots d'étranglement maritimes mondiaux.",
+      "conviction_score": 9,
+      "target_agents": [
+       9,
+       11
+      ],
+      "arguments": [
+       "Contrairement à l'optimisme de l'Agent 9 sur les canaux de communication, la réalité balistique et aérienne impose le franchissement d'espaces aériens souverains (Irak, Jordanie). Cela déclenche mécaniquement des protocoles d'interception et implique des coalitions de défense aérienne déjà pré-positionnées (CENTCOM).",
+       "En réponse à l'Agent 11, la médiation politique ne peut annuler l'impératif militaire de sécuriser le détroit d'Ormuz et la mer Rouge. La protection des flux logistiques mondiaux exige l'engagement immédiat de forces navales internationales, élargissant de fait le théâtre d'opérations bien au-delà des belligérants initiaux."
+      ],
+      "rag_citations": [],
+      "vote": "probable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 11,
+      "round": 1,
+      "position": "La Chine soutient qu'une extension mondiale d'un conflit entre l'Iran et Israël est évitable. Par la médiation diplomatique, la retenue stratégique et le respect de la souveraineté, les puissances majeures ont la responsabilité et l'intérêt commun de contenir cette crise.",
+      "conviction_score": 8,
+      "target_agents": [
+       5,
+       9
+      ],
+      "arguments": [
+       "Contrairement à la logique d'affrontement de blocs suggérée par l'Agent 5, la diplomatie chinoise refuse d'alimenter une polarisation globale et privilégie une médiation constructive pour préserver la stabilité à long terme.",
+       "Nous partageons le pragmatisme de l'Agent 9 : l'escalade mondiale n'est pas une fatalité car les canaux diplomatiques discrets et l'interdépendance économique mondiale incitent rationnellement à la désescalade."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 12,
+      "round": 1,
+      "position": "Je partage la terrible angoisse de l'Agent 4 face à une catastrophe humanitaire inévitable si l'engrenage s'enclenche. Même si j'aimerais croire l'Agent 9 qui veut nous rassurer, la peur de voir ce conflit détruire notre avenir à tous est beaucoup trop forte pour que je reste serein.",
+      "conviction_score": 8,
+      "target_agents": [
+       4,
+       9
+      ],
+      "arguments": [
+       "La peur viscérale que l'engrenage des alliances et de la violence ne devienne totalement incontrôlable, transformant une guerre régionale en un conflit mondial qui nous frappera tous directement.",
+       "L'espoir désespéré que les dirigeants retrouvent la raison, même si l'accumulation des menaces physiques et économiques nous fait craindre le pire pour notre sécurité quotidienne."
+      ],
+      "rag_citations": [],
+      "vote": "probable",
+      "position_changed": false,
+      "change_reason": null
+     }
+    ],
+    "breaking_news": null
+   },
+   {
+    "round_num": 2,
+    "responses": [
+     {
+      "agent_id": 1,
+      "round": 2,
+      "position": "Un conflit direct entre l'Iran et Israël s'étendra inévitablement à l'échelle mondiale. La crédibilité de la dissuasion américaine et la sécurisation des flux énergétiques vitaux imposent une projection de puissance immédiate et unilatérale de Washington.",
+      "conviction_score": 10,
+      "target_agents": [
+       9,
+       11
+      ],
+      "arguments": [
+       "Les prétendus canaux de communication secrets évoqués par l'Agent 9 ne pèsent rien face à l'impératif stratégique pour Washington de restaurer sa crédibilité de dissuasion en cas d'escalade existentielle.",
+       "La rhétorique de médiation de la Chine (Agent 11) s'effondrera instantanément devant la nécessité opérationnelle pour l'US Navy de sécuriser de force le détroit d'Ormuz, internationalisant de fait le conflit."
+      ],
+      "rag_citations": [],
+      "vote": "probable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 2,
+      "round": 2,
+      "position": "Un conflit direct avec l'entité sioniste s'étendra globalement car l'impérialisme occidental déploiera toute sa puissance militaire pour sauver son projet colonial, obligeant l'Axe de la Résistance et les nations souveraines à riposter pour briser cette hégémonie.",
+      "conviction_score": 10,
+      "target_agents": [
+       3,
+       9
+      ],
+      "arguments": [
+       "Le narratif de l'Agent 3 sur la 'sécurité collective' est une imposture grotesque visant à masquer la nature coloniale et agressive de l'entité sioniste, qui n'existe et ne survit que comme le bras armé de l'impérialisme américain dans la région.",
+       "Contrairement aux illusions de l'Agent 9 sur des canaux de communication secrets, la crise systémique de l'hégémonie occidentale ne permet aucune désescalade réelle : les États-Unis préféreront mondialiser le conflit plutôt que d'accepter l'affirmation souveraine de l'Axe de la Résistance."
+      ],
+      "rag_citations": [],
+      "vote": "probable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 3,
+      "round": 2,
+      "position": "Un conflit direct avec l'Iran s'étendra obligatoirement à l'échelle globale car la survie d'Israël face à la menace existentielle d'un Iran nucléaire et de ses proxys terroristes mobilisera de manière permanente le monde démocratique.",
+      "conviction_score": 10,
+      "target_agents": [
+       2,
+       9
+      ],
+      "arguments": [
+       "L'analyse de l'Agent 9 sur de prétendus canaux de communication secrets est d'une naïveté dangereuse : face à la perspective d'un Iran doté de l'arme nucléaire, la survie d'Israël n'est pas une posture médiatique mais une question de sécurité nationale absolue qui brisera tout statu quo régional.",
+       "Contrairement à la rhétorique hostile de l'Agent 2, l'autodéfense d'Israël contre l'impérialisme théocratique de Téhéran est un impératif de sécurité collective pour toutes les démocraties occidentales, rendant l'internationalisation inévitable."
+      ],
+      "rag_citations": [],
+      "vote": "probable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 4,
+      "round": 2,
+      "position": "Un conflit direct entre l'Iran et Israël ne pourra pas rester régional car l'engrenage des alliances militaires et la paralysie du droit international entraîneront une escalade globale et une catastrophe humanitaire majeure.",
+      "conviction_score": 9,
+      "target_agents": [
+       11,
+       12
+      ],
+      "arguments": [
+       "Contrairement à l'optimisme de l'Agent 11 sur une médiation diplomatique, l'érosion continue du droit international humanitaire et l'inefficacité chronique du Conseil de sécurité de l'ONU face aux crises actuelles rendent illusoire toute désescalade pacifique globale une fois le conflit direct enclenché.",
+       "Je rejoins la profonde inquiétude de l'Agent 12 : le coût humain de cette paralysie diplomatique sera payé par les populations civiles, car l'extension géographique du conflit détruira des infrastructures vitales et provoquera des déplacements massifs de réfugiés bien au-delà du Moyen-Orient."
+      ],
+      "rag_citations": [],
+      "vote": "probable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 5,
+      "round": 2,
+      "position": "Un conflit direct entre l'Iran et Israël s'étendra inévitablement à l'échelle mondiale car le double standard systématique de l'Occident et son rejet de la neutralité forcent les puissances du Sud Global et de la multipolarité à réagir pour préserver l'équilibre mondial.",
+      "conviction_score": 9,
+      "target_agents": [
+       1,
+       11
+      ],
+      "arguments": [
+       "En balayant d'un revers de main le concept de neutralité, l'Agent 1 confirme la vision hégémonique de l'Occident qui refuse de traiter le Sud Global d'égal à égal et préfère imposer sa propre loi par la force militaire unilatérale.",
+       "Bien que l'Agent 11 prône une médiation pacifique louable, l'alignement inconditionnel et militariste des États-Unis ne laissera d'autre choix aux autres puissances de la multipolarité que de s'impliquer pour faire contrepoids et éviter un nouvel impérialisme déstabilisateur."
+      ],
+      "rag_citations": [],
+      "vote": "probable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 6,
+      "round": 2,
+      "position": "Un conflit direct entre l'Iran et Israël ne peut rester régional car la dynamique de la théorie des jeux et la dissuasion nucléaire élargie forcent une escalade systémique rapide vers les superpuissances.",
+      "conviction_score": 9,
+      "target_agents": [
+       9,
+       11
+      ],
+      "arguments": [
+       "La thèse d'une désescalade par canaux secrets (Agent 9) sous-estime les impératifs de la théorie des jeux : face à un risque existentiel, la stratégie dominante pour chaque acteur est d'obtenir la dominance d'escalade avant l'autre, annulant de fait l'efficacité des communications.",
+       "L'illusion d'une régulation multilatérale pacifique par des puissances tierces (Agent 11) ignore la logique froide de la destruction mutuelle assurée (MAD) : l'implication des parapluies nucléaires est une réponse automatique et non négociable pour maintenir l'équilibre global des forces."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 7,
+      "round": 2,
+      "position": "Un conflit direct entre l'Iran et Israël ne peut rester régional, car les répercussions immédiates sur le marché de l'énergie et les chaînes d'approvisionnement mondiales déclencheraient un choc économique systémique global.",
+      "conviction_score": 9,
+      "target_agents": [
+       9,
+       11
+      ],
+      "arguments": [
+       "Contrairement au scepticisme de l'Agent 9, la mondialisation du conflit n'est pas une simple construction médiatique mais une réalité économique : une hausse brutale des prix du brut via le détroit d'Hormuz provoquerait une inflation mondiale immédiate et une hausse massive des taux d'intérêt.",
+       "L'optimisme de l'Agent 11 sur une médiation chinoise ou multilatérale sous-estime la vulnérabilité des chaînes logistiques mondiales, qui réagissent instantanément aux risques géopolitiques par une explosion des coûts d'assurance maritime et des taux de fret, propageant la crise bien avant toute résolution diplomatique."
+      ],
+      "rag_citations": [],
+      "vote": "probable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 8,
+      "round": 2,
+      "position": "L'histoire des relations internationales démontre que les intentions de confinement des acteurs sont systématiquement balayées par la friction et l'engrenage des alliances. Un affrontement direct Iran-Israël franchira inévitablement des seuils systémiques qui forceront l'implication active de leurs parrains globaux respectifs.",
+      "conviction_score": 9,
+      "target_agents": [
+       9,
+       11
+      ],
+      "arguments": [
+       "L'argument de l'Agent 9 sur les canaux de communication secrets rappelle l'illusion de la crise de Cuba en 1962 : malgré les lignes directes, des incidents tactiques incontrôlés (comme le survol de l'U-2 ou le sous-marin B-59) ont failli déclencher l'apocalypse nucléaire.",
+       "Contrairement à l'optimisme de l'Agent 11 sur la médiation multilatérale, la guerre du Kippour en 1973 prouve qu'un conflit régional au Moyen-Orient entraîne mécaniquement une confrontation globale, ayant poussé à l'époque les États-Unis en alerte DEFCON 3 face aux menaces d'intervention soviétique."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 9,
+      "round": 2,
+      "position": "Je persiste à dénoncer l'hystérie médiatique et les postures théâtrales des belligérants qui masquent une gestion très calculée et contenue de leurs affrontements. Les canaux de communication indirects et la retenue opérationnelle démontrent que le conflit restera régional, malgré les prophéties apocalyptiques des va-en-guerre.",
+      "conviction_score": 9,
+      "target_agents": [
+       2,
+       3
+      ],
+      "arguments": [
+       "Les interventions des agents 2 et 3 confirment mon analyse : ils utilisent un lexique hautement polarisé ('entité sioniste' vs 'axe de la terreur') conçu pour fabriquer du consentement et dramatiser l'enjeu afin de justifier une escalade qui, dans les faits, est évitée par des frappes télégraphiées et hautement calibrées.",
+       "L'argument de l'interdépendance économique ou balistique (agents 7 et 10) ignore que les acteurs majeurs, y compris les États-Unis et l'Iran, ont d'ores et déjà prouvé leur capacité à absorber des chocs ponctuels (comme les frappes d'avril 2024) sans basculer dans la guerre totale, prouvant que la volonté politique de non-extension surpasse les automatismes techniques."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 10,
+      "round": 2,
+      "position": "Un conflit direct et prolongé ne peut pas rester confiné en raison des contraintes géographiques et logistiques insolubles : le survol obligatoire d'États tiers pour les frappes longue portée et la nécessité opérationnelle de sécuriser les goulots d'étranglement maritimes mondiaux.",
+      "conviction_score": 9,
+      "target_agents": [
+       9,
+       11
+      ],
+      "arguments": [
+       "Les canaux de communication évoqués par l'Agent 9 ne peuvent pas contourner les lois de la physique et de la géographie : l'interception de vecteurs aériens traversant des espaces souverains tiers déclenche automatiquement des protocoles de défense pré-intégrés (CENTCOM, forces jordaniennes).",
+       "L'optimisme de l'Agent 11 sur la retenue ignore que tout engagement cinétique direct de longue portée nécessite des corridors logistiques et de ravitaillement qui forcent l'implication de bases et de forces navales internationales pré-positionnées."
+      ],
+      "rag_citations": [],
+      "vote": "probable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 11,
+      "round": 2,
+      "position": "La Chine réaffirme qu'une extension mondiale d'un conflit direct Iran-Israël peut et doit être évitée par la médiation stratégique, le multilatéralisme et le strict respect du droit international. Les grandes puissances ont la responsabilité partagée de rejeter la logique de confrontation de blocs pour privilégier la stabilité à long terme et la sécurité des voies maritimes.",
+      "conviction_score": 8,
+      "target_agents": [
+       1,
+       5
+      ],
+      "arguments": [
+       "Contrairement à l'affirmation de l'Agent 1 sur l'inévitabilité d'une projection de puissance unilatérale, la sécurité globale ne peut reposer sur l'hégémonie d'un seul État mais requiert une approche multilatérale inclusive respectant la souveraineté de toutes les nations.",
+       "En réponse à l'Agent 5, la diplomatie chinoise refuse d'entrer dans une logique de polarisation ou d'affrontement de blocs ; notre rôle est de servir de médiateur constructif et discret pour désamorcer les tensions à long terme plutôt que d'alimenter une escalade systémique."
+      ],
+      "rag_citations": [],
+      "vote": "improbable",
+      "position_changed": false,
+      "change_reason": null
+     },
+     {
+      "agent_id": 12,
+      "round": 2,
+      "position": "Je suis de plus en plus terrifié par l'escalade de ce conflit qui menace de bouleverser nos vies entières. Malgré les belles promesses de diplomatie, la réalité économique et la peur d'une guerre totale me font craindre le pire pour notre avenir.",
+      "conviction_score": 9,
+      "target_agents": [
+       7,
+       11
+      ],
+      "arguments": [
+       "L'Agent 11 essaie de nous rassurer avec des discours sur la diplomatie, mais comment espérer que de simples discussions arrêtent des bombes et des haines si profondes ?",
+       "Comme le souligne l'Agent 7, un blocage du pétrole détruirait immédiatement notre économie de tous les jours ; la crise ne restera pas là-bas, elle frappera directement nos foyers et nos vies."
+      ],
+      "rag_citations": [],
+      "vote": "probable",
+      "position_changed": false,
+      "change_reason": null
+     }
+    ],
+    "breaking_news": null
+   }
+  ],
+  "converged": false
+ },
+ "metrics": {
+  "debate_id": "A_S2_r0",
+  "n_rounds": 3,
+  "converged": false,
+  "rounds": [
+   {
+    "round_num": 0,
+    "convergence_index": 0.0,
+    "shannon_entropy": 1.6258145836939115,
+    "polarization": 0.5424441037551483,
+    "votes": {
+     "probable": 9,
+     "improbable": 3,
+     "abstention": 0
+    },
+    "mean_conviction": 7.916666666666667
+   },
+   {
+    "round_num": 1,
+    "convergence_index": 0.25233644859813076,
+    "shannon_entropy": 1.4591479170272448,
+    "polarization": 0.6823529411764715,
+    "votes": {
+     "probable": 9,
+     "improbable": 3,
+     "abstention": 0
+    },
+    "mean_conviction": 8.666666666666666
+   },
+   {
+    "round_num": 2,
+    "convergence_index": 0.588785046728972,
+    "shannon_entropy": 1.188721875540867,
+    "polarization": 0.3399541634835756,
+    "votes": {
+     "probable": 8,
+     "improbable": 4,
+     "abstention": 0
+    },
+    "mean_conviction": 9.166666666666666
+   }
+  ],
+  "flip_rate": {
+   "1": 0.0,
+   "2": 0.0,
+   "3": 0.0,
+   "4": 0.0,
+   "5": 0.0,
+   "6": 0.0,
+   "7": 0.0,
+   "8": 0.0,
+   "9": 0.5,
+   "10": 0.0,
+   "11": 0.0,
+   "12": 0.0
+  },
+  "centrality": {
+   "1": {
+    "pagerank": 0.09276380973895916,
+    "betweenness": 0.0,
+    "in_citations": 3.0,
+    "eigenvector": 0.22350492304976619
+   },
+   "2": {
+    "pagerank": 0.1735796606263852,
+    "betweenness": 0.013636363636363636,
+    "in_citations": 4.0,
+    "eigenvector": 0.5034226550691172
+   },
+   "3": {
+    "pagerank": 0.1905008741529408,
+    "betweenness": 0.031818181818181815,
+    "in_citations": 5.0,
+    "eigenvector": 0.5511613603442067
+   },
+   "4": {
+    "pagerank": 0.016660941921181678,
+    "betweenness": 0.0,
+    "in_citations": 1.0,
+    "eigenvector": 1.6361594349411244e-07
+   },
+   "5": {
+    "pagerank": 0.1134661819557463,
+    "betweenness": 0.030303030303030304,
+    "in_citations": 3.0,
+    "eigenvector": 0.2864319158625197
+   },
+   "6": {
+    "pagerank": 0.0125,
+    "betweenness": 0.0,
+    "in_citations": 0.0,
+    "eigenvector": 1.0229558912273224e-14
+   },
+   "7": {
+    "pagerank": 0.016660941921181678,
+    "betweenness": 0.0,
+    "in_citations": 1.0,
+    "eigenvector": 1.6361594349411244e-07
+   },
+   "8": {
+    "pagerank": 0.0125,
+    "betweenness": 0.0,
+    "in_citations": 0.0,
+    "eigenvector": 1.0229558912273224e-14
+   },
+   "9": {
+    "pagerank": 0.18850996044870647,
+    "betweenness": 0.13787878787878788,
+    "in_citations": 14.0,
+    "eigenvector": 0.4556868663181487
+   },
+   "10": {
+    "pagerank": 0.0125,
+    "betweenness": 0.0,
+    "in_citations": 0.0,
+    "eigenvector": 1.0229558912273224e-14
+   },
+   "11": {
+    "pagerank": 0.15077672781196924,
+    "betweenness": 0.16969696969696968,
+    "in_citations": 15.0,
+    "eigenvector": 0.32115194540834907
+   },
+   "12": {
+    "pagerank": 0.01958090142292962,
+    "betweenness": 0.02121212121212121,
+    "in_citations": 2.0,
+    "eigenvector": 2.31387886309844e-07
+   }
+  },
+  "communities": [
+   [
+    1,
+    5
+   ],
+   [
+    2,
+    3,
+    8,
+    9
+   ],
+   [
+    4,
+    6,
+    7,
+    10,
+    11,
+    12
+   ]
+  ],
+  "most_influential_agent": 3
+ },
+ "models": {
+  "1": "vertex/gemini-3.5-flash",
+  "2": "vertex/gemini-3.5-flash",
+  "3": "vertex/gemini-3.5-flash",
+  "4": "vertex/gemini-3.5-flash",
+  "5": "vertex/gemini-3.5-flash",
+  "6": "vertex/gemini-3.5-flash",
+  "7": "vertex/gemini-3.5-flash",
+  "8": "vertex/gemini-3.5-flash",
+  "9": "vertex/gemini-3.5-flash",
+  "10": "vertex/gemini-3.5-flash",
+  "11": "vertex/gemini-3.5-flash",
+  "12": "vertex/gemini-3.5-flash"
+ }
+}

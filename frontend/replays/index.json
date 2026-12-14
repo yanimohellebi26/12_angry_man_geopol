@@ -1,0 +1,93 @@
+{
+ "debates": [
+  {
+   "debate_id": "A_S1_r0",
+   "file": "A_S1_r0.json",
+   "topic_id": "S1",
+   "question": "Une troisieme guerre mondiale est-elle probable dans les 5 prochaines annees ?",
+   "configuration": "A",
+   "n_agents": 12,
+   "n_rounds": 3,
+   "converged": false,
+   "models": [
+    "vertex/gemini-3.5-flash"
+   ]
+  },
+  {
+   "debate_id": "A_S2_r0",
+   "file": "A_S2_r0.json",
+   "topic_id": "S2",
+   "question": "Un conflit direct Iran-Israel peut-il rester regional ou s'etendra-t-il ?",
+   "configuration": "A",
+   "n_agents": 12,
+   "n_rounds": 3,
+   "converged": false,
+   "models": [
+    "vertex/gemini-3.5-flash"
+   ]
+  },
+  {
+   "debate_id": "A_S3_r0",
+   "file": "A_S3_r0.json",
+   "topic_id": "S3",
+   "question": "Les BRICS vont-ils remplacer l'ordre mondial occidental ?",
+   "configuration": "A",
+   "n_agents": 12,
+   "n_rounds": 3,
+   "converged": false,
+   "models": [
+    "vertex/gemini-3.5-flash"
+   ]
+  }
+ ],
+ "agents": {
+  "1": {
+   "agent_id": 1,
+   "archetype": "Le Realiste Pro-US"
+  },
+  "2": {
+   "agent_id": 2,
+   "archetype": "Le Resistant Pro-Iran"
+  },
+  "3": {
+   "agent_id": 3,
+   "archetype": "Le Securitaire Pro-Israel"
+  },
+  "4": {
+   "agent_id": 4,
+   "archetype": "Le Pacifiste Humanitaire"
+  },
+  "5": {
+   "agent_id": 5,
+   "archetype": "Le Non-Aligne (Sud Global)"
+  },
+  "6": {
+   "agent_id": 6,
+   "archetype": "Le Stratege Nucleaire"
+  },
+  "7": {
+   "agent_id": 7,
+   "archetype": "L'Economiste Mondial"
+  },
+  "8": {
+   "agent_id": 8,
+   "archetype": "L'Historien Comparatiste"
+  },
+  "9": {
+   "agent_id": 9,
+   "archetype": "Le Sceptique Mediatique"
+  },
+  "10": {
+   "agent_id": 10,
+   "archetype": "Le Militaire Pragmatique"
+  },
+  "11": {
+   "agent_id": 11,
+   "archetype": "Le Diplomate Chinois"
+  },
+  "12": {
+   "agent_id": 12,
+   "archetype": "Le Citoyen Lambda"
+  }
+ }
+}
