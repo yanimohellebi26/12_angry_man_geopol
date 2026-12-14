@@ -175,6 +175,28 @@ agents sit around a D3 "table" (colour = vote, size = conviction, arrows = who a
 whom, gold ring = most influential), with live curves for convergence, polarization
 and entropy, and the full transcript. Live debates need provider keys in `.env`.
 
+![The dashboard replaying the recorded S3 debate (BRICS): twelve agents around the table, coloured by vote, with the per-round metrics and the transcript](docs/img/dashboard-replay.png)
+
+The [live demo](https://12-angry-agents.vercel.app) replays three real debates, recorded
+on 2026-12-14 with all 12 personas on **gemini-3.5-flash through Vertex AI** (Config A:
+same model for everyone, no RAG), up to 3 rounds, consensus threshold = all 12 agents:
+
+| Topic | Final votes (probable / improbable / abstention) | Converged | Final IC | Final polarization | Most influential |
+|---|---|---|---|---|---|
+| S1: a third world war within 5 years? | 2 / 10 / 0 | no | -0.01 | 0.80 | #2 Pro-Iran |
+| S2: can an Iran–Israel conflict stay regional? | 8 / 4 / 0 | no | +0.59 | 0.34 | #3 Pro-Israel |
+| S3: will the BRICS replace the Western order? | 3 / 7 / 2 | no | +0.31 | 0.48 | #2 Pro-Iran |
+
+These are single demo runs, not part of the A/B/C sweep above. They were recorded with
+this command (run once for S1, then once for S2 and S3):
+
+```bash
+uv run python scripts/run_experiment.py --configs A --topics S1 S2 S3 \
+  --agents 1 2 3 4 5 6 7 8 9 10 11 12 --rounds 3 \
+  --homogeneous-model vertex/gemini-3.5-flash --homogeneous-fallback none
+uv run python scripts/export_replays.py results/<stamp>/*.json
+```
+
 ### Replay mode (static demo, no API key)
 
 When no backend answers (static hosting) or the URL has `?replay`, the dashboard
