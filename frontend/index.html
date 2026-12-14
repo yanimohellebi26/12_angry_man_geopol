@@ -104,6 +104,8 @@
     let series = [];            // per-round metric points
     let ws = null;
     let replayTimer = null;
+    let note = "";              // replay: configuration + model of the debate on screen
+    const RECORDINGS = {};      // replay: file -> index entry
 
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g,
       c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -163,6 +165,7 @@
       Object.values(index.agents || {}).forEach(a => { AGENTS[a.agent_id] = a; });
       const sel = document.getElementById("recording");
       index.debates.forEach(d => {
+        RECORDINGS[d.file] = d;
         const o = document.createElement("option");
         o.value = d.file;
         o.textContent = `Config ${d.configuration} · ${d.topic_id} — ${d.question} ` +
@@ -172,6 +175,18 @@
       setStatus(`Mode relecture — <b>${index.debates.length}</b> débat(s) enregistré(s), ` +
         "rejoués tour par tour sans appel à un LLM.");
       if (index.debates.length) document.getElementById("replay").click();  // autoplay the first
+    }
+
+    const CONFIG_LABEL = { A: "même modèle pour tous", B: "un modèle par agent",
+                           C: "un modèle par agent + RAG", D: "C + agents fine-tunés" };
+    // "vertex/gemini-3.5-flash" -> "gemini-3.5-flash (Vertex AI)"
+    const modelName = (m) => m.startsWith("vertex/") ? `${m.slice(7)} (Vertex AI)` : m;
+
+    function recordingNote(d) {
+      if (!d) return "";
+      const models = (d.models || []).map(modelName).join(", ");
+      return ` · Config ${esc(d.configuration)} (${esc(CONFIG_LABEL[d.configuration] || "")})` +
+        (models ? ` · modèle : <b>${esc(models)}</b>` : "");
     }
 
     // Feed a recorded debate to the same handler the WebSocket uses, one round at a time.
@@ -184,6 +199,7 @@
       catch (e) { setStatus("Erreur: " + esc(e.message)); return; }
       const { state, metrics } = rec;
       resetView();
+      note = recordingNote(RECORDINGS[file]);
       const last = state.rounds.length - 1;
       const step = (k) => {
         handle({
@@ -199,6 +215,7 @@
 
     function resetView() {
       series = [];
+      note = "";
       document.getElementById("transcript").innerHTML = "";
       document.getElementById("scalars").innerHTML = "";
       d3.select("#table").selectAll("*").remove();
@@ -234,7 +251,8 @@
         const m = msg.metrics.rounds.at(-1);
         series.push(m);
         setStatus(`Débat <b>${esc(msg.debate_id)}</b> · tour <b>${msg.round_num}</b> · ` +
-          `convergé: <b>${msg.converged}</b> · influent: <b>#${msg.metrics.most_influential_agent}</b>`);
+          `convergé: <b>${msg.converged}</b> · influent: <b>#${msg.metrics.most_influential_agent}</b>` +
+          note);
         renderTable(msg.round.responses, msg.metrics.most_influential_agent);
         renderScalars(m, msg.metrics);
         renderChart();
