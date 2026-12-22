@@ -175,6 +175,36 @@ async def test_vertex_without_key_fails_without_calling(monkeypatch):
     assert calls["n"] == 0
 
 
+async def test_local_model_targets_the_local_server(monkeypatch):
+    from src.settings import Settings
+
+    settings = Settings(_env_file=None, local_llm_base_url="http://127.0.0.1:11434/v1")
+    router = LiteLLMRouter(settings=settings, base_delay=0.0)
+    seen = {}
+
+    async def fake_acompletion(**kwargs):
+        seen.update(kwargs)
+        return _fake_response("{}")
+
+    monkeypatch.setattr(litellm, "acompletion", fake_acompletion)
+    agent = _agent().model_copy(update={"model": "local/llama3.1:8b", "fallback_model": None})
+    result = await router.complete(agent, "q", temperature=0.7, max_tokens=100)
+
+    assert seen["model"] == "openai/llama3.1:8b"
+    assert seen["api_base"] == "http://127.0.0.1:11434/v1"
+    assert result.model == "local/llama3.1:8b"
+
+
+async def test_local_model_without_url_fails(monkeypatch):
+    from src.settings import Settings
+
+    settings = Settings(_env_file=None, local_llm_base_url=None)
+    router = LiteLLMRouter(settings=settings, base_delay=0.0)
+    agent = _agent().model_copy(update={"model": "local/x", "fallback_model": None})
+    with pytest.raises(RouterError, match="LOCAL_LLM_BASE_URL"):
+        await router.complete(agent, "q", temperature=0.7, max_tokens=100)
+
+
 async def test_vertex_gets_a_longer_retry_ladder(monkeypatch):
     router = LiteLLMRouter(settings=_vertex_settings(), max_retries=3, base_delay=0.0)
     calls = {"n": 0}
