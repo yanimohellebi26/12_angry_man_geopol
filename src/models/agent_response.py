@@ -62,6 +62,10 @@ class AgentResponse(BaseModel):
     vote: Vote
     position_changed: bool = False
     change_reason: str | None = None
+    # Stamped by the orchestrator, never read from the LLM's JSON: the model that
+    # actually produced this reply (the seat's model, or its fallback).
+    served_model: str | None = None
+    used_fallback: bool = False
 
     @field_validator("target_agents")
     @classmethod

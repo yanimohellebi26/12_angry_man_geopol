@@ -2,6 +2,7 @@
 
 from src.models.agent_response import AgentResponse, RagCitation, Vote
 from src.models.debate import (
+    AgentFailure,
     DebateConfig,
     DebateState,
     RoundState,
@@ -9,6 +10,7 @@ from src.models.debate import (
 )
 
 __all__ = [
+    "AgentFailure",
     "AgentResponse",
     "DebateConfig",
     "DebateState",

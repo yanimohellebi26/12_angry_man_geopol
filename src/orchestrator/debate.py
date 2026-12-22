@@ -9,6 +9,7 @@ a new DebateState.
 from __future__ import annotations
 
 import asyncio
+import math
 import uuid
 from collections.abc import Awaitable, Callable, Sequence
 
@@ -17,7 +18,7 @@ from pydantic import ValidationError
 
 from src.agents.prompt_builder import build_user_prompt
 from src.models.agent_response import AgentResponse, RagCitation, Vote
-from src.models.debate import DebateConfig, DebateState, RoundState, SystemConfig
+from src.models.debate import AgentFailure, DebateConfig, DebateState, RoundState, SystemConfig
 from src.orchestrator.json_extract import parse_agent_response
 from src.rag import RagPipeline
 from src.router import LLMRouter, RouterError
@@ -51,7 +52,7 @@ class DebateOrchestrator:
     async def run(
         self, on_round: Callable[[DebateState], Awaitable[None]] | None = None
     ) -> DebateState:
-        """Run rounds until convergence (10/12) or max_rounds.
+        """Run up to max_rounds, ending early on convergence if configured to.
 
         `on_round` (optional) is awaited after each round with the cumulative
         state — used by the API to stream rounds + metrics live.
@@ -77,22 +78,27 @@ class DebateOrchestrator:
             )
             if on_round is not None:
                 await on_round(state)
-            if converged:
+            if converged and self._config.stop_on_convergence:
                 break
         return state
 
     async def _run_round(self, state: DebateState, round_num: int) -> RoundState:
-        responses = await asyncio.gather(
+        outcomes = await asyncio.gather(
             *(self._agent_turn(agent, state, round_num) for agent in self._agents)
         )
-        return RoundState(round_num=round_num, responses=tuple(responses))
+        return RoundState(
+            round_num=round_num,
+            responses=tuple(o for o in outcomes if isinstance(o, AgentResponse)),
+            failures=tuple(o for o in outcomes if isinstance(o, AgentFailure)),
+        )
 
     async def _agent_turn(
         self, agent: SystemConfig, state: DebateState, round_num: int
-    ) -> AgentResponse:
+    ) -> AgentResponse | AgentFailure:
         base_prompt = build_user_prompt(
             agent, self._config.question, state, round_num, self._citations
         )
+        reason = "invalid_response"
         for attempt in range(2):  # first try + one JSON-correction retry
             prompt = base_prompt if attempt == 0 else base_prompt + _CORRECTION
             try:
@@ -103,8 +109,11 @@ class DebateOrchestrator:
                     max_tokens=agent.max_tokens or self._config.max_tokens,
                     json_mode=agent.json_mode,
                 )
-                return parse_agent_response(
+                response = parse_agent_response(
                     result.content, agent_id=agent.agent_id, round_num=round_num
+                )
+                return response.model_copy(
+                    update={"served_model": result.model, "used_fallback": result.used_fallback}
                 )
             except (ValueError, ValidationError) as exc:
                 logger.warning(
@@ -115,6 +124,7 @@ class DebateOrchestrator:
                     error=str(exc),
                 )
             except RouterError as exc:
+                reason = "router_error"
                 logger.warning(
                     "agent_router_failed",
                     agent_id=agent.agent_id,
@@ -123,17 +133,22 @@ class DebateOrchestrator:
                 )
                 break  # provider chain down; correction won't help
 
-        # Both attempts failed -> safe abstention so one agent can't kill the debate.
-        return AgentResponse(
-            agent_id=agent.agent_id,
-            round=round_num,
-            position="(reponse illisible)",
-            conviction_score=5,
-            vote=Vote.ABSTENTION,
+        # The seat stays empty this round: the debate goes on without inventing an opinion.
+        return AgentFailure(
+            agent_id=agent.agent_id, round=round_num, reason=reason, attempts=attempt + 1
         )
 
     def _is_converged(self, round_state: RoundState) -> bool:
-        """Consensus when one decisive vote reaches the threshold (abstentions ignored)."""
+        """Consensus when one decisive vote reaches the threshold.
+
+        The threshold is a share of the seats, applied to the agents who answered: one
+        provider outage must not make consensus impossible. An abstention is an answer and
+        still counts against it. No verdict when fewer than half of the seats answered.
+        """
+        answered = len(round_state.responses)
+        if answered == 0 or answered * 2 < len(self._agents):
+            return False
         tally = round_state.vote_tally()
         decisive = max(tally[Vote.PROBABLE], tally[Vote.IMPROBABLE])
-        return decisive >= self._config.convergence_threshold
+        needed = math.ceil(self._config.convergence_threshold * answered / len(self._agents))
+        return decisive >= needed

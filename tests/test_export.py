@@ -18,7 +18,7 @@ from src.analytics.export import (
 )
 from src.analytics.summary import compute_metrics
 from src.models.agent_response import AgentResponse, Vote
-from src.models.debate import DebateConfig, DebateState, RoundState
+from src.models.debate import AgentFailure, DebateConfig, DebateState, RoundState
 
 
 def _r(agent_id, conviction, vote, targets=(), *, round_num=0):
@@ -108,6 +108,47 @@ class TestResponseCsv:
         first = next(r for r in rows if r["agent_id"] == 1 and r["round_num"] == 0)
         assert first["n_targets"] == 1
         assert first["n_citations"] == 0
+
+
+class TestMissingReplies:
+    """Seat 3 never answers, seat 2 answers through its fallback model."""
+
+    def _state(self) -> DebateState:
+        state = DebateState(debate_id="gap", config=DebateConfig(topic_id="S1", question="q?"))
+        for n in (0, 1):
+            state = state.with_round(
+                RoundState(
+                    round_num=n,
+                    responses=(
+                        _r(1, 8, Vote.PROBABLE, round_num=n),
+                        _r(2, 4, Vote.IMPROBABLE, round_num=n).model_copy(
+                            update={"served_model": "backup/m", "used_fallback": True}
+                        ),
+                    ),
+                    failures=(
+                        AgentFailure(agent_id=3, round=n, reason="router_error", attempts=1),
+                    ),
+                )
+            )
+        return state
+
+    def test_rates_in_the_summary(self):
+        row = summary_row(self._state())
+        assert row["failure_rate"] == pytest.approx(2 / 6, abs=1e-6)
+        assert row["fallback_rate"] == pytest.approx(2 / 6, abs=1e-6)
+
+    def test_missing_reply_keeps_a_row_without_a_vote(self):
+        rows = response_rows(self._state())
+        assert len(rows) == 6
+        silent = [r for r in rows if r["agent_id"] == 3]
+        assert all(r["failure_reason"] == "router_error" and "vote" not in r for r in silent)
+        assert next(r for r in rows if r["agent_id"] == 2)["served_model"] == "backup/m"
+
+    def test_metrics_leave_the_missing_agent_out(self):
+        metrics = compute_metrics(self._state())
+        assert [r.missing_responses for r in metrics.rounds] == [1, 1]
+        assert metrics.rounds[0].votes == {"probable": 1, "improbable": 1, "abstention": 0}
+        assert 3 not in metrics.flip_rate
 
 
 class TestSummary:

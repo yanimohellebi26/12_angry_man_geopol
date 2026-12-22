@@ -83,14 +83,16 @@ async def main(args: argparse.Namespace) -> None:
     m = compute_metrics(state)
     print("\n===== METRIQUES (spec §8) =====")
     for rm in m.rounds:
+        ic = "n/a" if rm.convergence_index is None else f"{rm.convergence_index:+.2f}"
         print(
-            f"  Tour {rm.round_num}: IC={rm.convergence_index:+.2f} "
+            f"  Tour {rm.round_num}: IC={ic} manquants={rm.missing_responses} "
             f"entropie={rm.shannon_entropy:.2f} polarisation={rm.polarization:.2f} "
             f"conviction_moy={rm.mean_conviction:.1f} votes={rm.votes}"
         )
     print(f"  Agent le plus influent (PageRank): {m.most_influential_agent}")
     print(f"  Communautes detectees: {[list(c) for c in m.communities]}")
-    print(f"  Flip rates: { {k: round(v, 2) for k, v in m.flip_rate.items()} }")
+    flips = {k: None if v is None else round(v, 2) for k, v in m.flip_rate.items()}
+    print(f"  Flip rates: {flips}")
     stats = router.stats
     print(f"\nLLM: {stats['calls']} calls, {stats['tokens']} tokens, ~${stats['cost_usd']:.4f}")
 

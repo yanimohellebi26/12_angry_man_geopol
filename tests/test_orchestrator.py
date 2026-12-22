@@ -2,9 +2,10 @@
 
 import json
 
-from src.models.agent_response import NUM_AGENTS
+from src.models.agent_response import NUM_AGENTS, Vote
 from src.models.debate import DebateConfig, SystemConfig
 from src.orchestrator import DebateOrchestrator
+from src.router import RouterError
 from src.router.base import CompletionResult
 
 
@@ -89,22 +90,105 @@ async def test_no_convergence_runs_all_rounds():
     assert state.current_round == 3
 
 
-async def test_correction_retry_then_default_abstention():
-    # Agent 1 always returns garbage -> after 2 attempts, safe abstention default.
-    def fn(agent, prompt, i):
-        if agent.agent_id == 1:
-            return "no json here, just rambling"
-        return _resp_json(agent.agent_id, 0, "probable")
+def _garbage_from(*broken: int, vote: str = "probable"):
+    """The `broken` agents never return JSON; everyone else votes `vote`."""
 
-    router = FakeRouter(fn)
+    def fn(agent, prompt, i):
+        if agent.agent_id in broken:
+            return "no json here, just rambling"
+        return _resp_json(agent.agent_id, 0, vote)
+
+    return fn
+
+
+async def test_unreadable_reply_is_missing_not_an_abstention():
+    router = FakeRouter(_garbage_from(1))
     cfg = DebateConfig(topic_id="S1", question="WW3?", max_rounds=1)
     state = await DebateOrchestrator(router, _agents(), cfg).run()
 
-    by_id = {r.agent_id: r for r in state.rounds[0].responses}
-    assert by_id[1].position == "(reponse illisible)"
-    assert by_id[1].vote.value == "abstention"
+    rs = state.rounds[0]
+    assert [r.agent_id for r in rs.responses] == list(range(2, NUM_AGENTS + 1))
+    assert rs.vote_tally()[Vote.ABSTENTION] == 0
+    (failure,) = rs.failures
+    assert (failure.agent_id, failure.reason, failure.attempts) == (1, "invalid_response", 2)
     # Agent 1 was called twice (first + correction); others once.
     assert router.calls == NUM_AGENTS + 1
+
+
+async def test_router_failure_is_recorded_without_a_correction_retry():
+    class DownFor2(FakeRouter):
+        async def complete(self, agent, prompt, **kwargs):
+            if agent.agent_id == 2:
+                self.calls += 1
+                raise RouterError("all models failed")
+            return await super().complete(agent, prompt, **kwargs)
+
+    router = DownFor2(lambda a, p, i: _resp_json(a.agent_id, 0, "probable"))
+    cfg = DebateConfig(topic_id="S1", question="WW3?", max_rounds=1)
+    state = await DebateOrchestrator(router, _agents(), cfg).run()
+
+    (failure,) = state.rounds[0].failures
+    assert (failure.agent_id, failure.reason, failure.attempts) == (2, "router_error", 1)
+    assert router.calls == NUM_AGENTS
+
+
+async def test_one_outage_does_not_block_unanimity():
+    # Threshold = every seat (12). One seat is silent, the 11 others agree.
+    cfg = DebateConfig(topic_id="S1", question="WW3?", max_rounds=3, convergence_threshold=12)
+    state = await DebateOrchestrator(FakeRouter(_garbage_from(1)), _agents(), cfg).run()
+    assert state.converged is True
+    assert state.current_round == 1
+
+
+async def test_no_consensus_when_most_seats_are_silent():
+    cfg = DebateConfig(topic_id="S1", question="WW3?", max_rounds=1, convergence_threshold=12)
+    router = FakeRouter(_garbage_from(*range(1, 8)))  # 5 answers out of 12
+    state = await DebateOrchestrator(router, _agents(), cfg).run()
+    assert state.converged is False
+
+
+async def test_missing_reply_is_absent_from_the_next_transcript():
+    prompts = []
+
+    def fn(agent, prompt, i):
+        prompts.append((agent.agent_id, prompt))
+        if agent.agent_id == 1 and "TRANSCRIPT" not in prompt:
+            return "garbage"
+        return _resp_json(agent.agent_id, 0, "probable" if agent.agent_id < 7 else "improbable")
+
+    cfg = DebateConfig(topic_id="S1", question="WW3?", max_rounds=2)
+    await DebateOrchestrator(FakeRouter(fn), _agents(), cfg).run()
+    transcript = next(p for a, p in prompts if a == 2 and "TRANSCRIPT" in p)
+    assert "Agent 3:" in transcript
+    assert "Agent 1:" not in transcript
+
+
+async def test_fixed_number_of_rounds_ignores_convergence():
+    router = FakeRouter(lambda a, p, i: _resp_json(a.agent_id, 0, "probable"))
+    cfg = DebateConfig(topic_id="S1", question="WW3?", max_rounds=3, stop_on_convergence=False)
+    state = await DebateOrchestrator(router, _agents(), cfg).run()
+    assert state.current_round == 3
+    assert state.converged is True
+
+
+async def test_reply_records_the_model_that_served_it():
+    class Fallback(FakeRouter):
+        async def complete(self, agent, prompt, **kwargs):
+            result = await super().complete(agent, prompt, **kwargs)
+            if agent.agent_id == 1:
+                return result.model_copy(update={"model": "backup/model", "used_fallback": True})
+            return result
+
+    # The LLM cannot claim to be another model: the key is dropped from its JSON.
+    def fn(agent, prompt, i):
+        reply = json.loads(_resp_json(agent.agent_id, 0, "probable"))
+        return json.dumps(reply | {"served_model": "made-up"})
+
+    cfg = DebateConfig(topic_id="S1", question="WW3?", max_rounds=1)
+    state = await DebateOrchestrator(Fallback(fn), _agents(), cfg).run()
+    by_id = {r.agent_id: r for r in state.rounds[0].responses}
+    assert (by_id[1].served_model, by_id[1].used_fallback) == ("backup/model", True)
+    assert (by_id[2].served_model, by_id[2].used_fallback) == ("fake", False)
 
 
 async def test_recovers_on_correction_retry():
@@ -123,4 +207,5 @@ async def test_recovers_on_correction_retry():
     state = await DebateOrchestrator(router, _agents(), cfg).run()
 
     by_id = {r.agent_id: r for r in state.rounds[0].responses}
-    assert by_id[1].vote.value == "probable"  # recovered, not the abstention default
+    assert by_id[1].vote.value == "probable"  # recovered
+    assert state.rounds[0].failures == ()
