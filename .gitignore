@@ -12,9 +12,9 @@ venv/
 !.env.example
 
 # Data / models / artifacts
-data/
-!data/corpus/          # frozen RAG corpus (Config C) is committed
-!data/corpus/**
+# (the frozen RAG corpus of Config C is committed)
+data/*
+!data/corpus/
 models/weights/
 *.duckdb
 *.sqlite

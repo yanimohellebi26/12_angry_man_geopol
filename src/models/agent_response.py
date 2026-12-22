@@ -33,7 +33,7 @@ class RagCitation(BaseModel):
 
     model_config = ConfigDict(frozen=True)
 
-    source: str = Field(..., min_length=1, description="Media/source name, e.g. 'RAND'.")
+    source: str = Field(..., min_length=1, description="Source name, e.g. 'Note synthetique'.")
     excerpt: str = Field(..., min_length=1, description="Quoted snippet the agent relied on.")
 
 
@@ -45,7 +45,7 @@ class AgentResponse(BaseModel):
         {
           "agent_id": 1, "round": 3, "position": "...",
           "conviction_score": 7, "target_agents": [2, 9],
-          "arguments": ["..."], "rag_citations": [{"source": "RAND", "excerpt": "..."}],
+          "arguments": ["..."], "rag_citations": [{"source": "Note synthetique", "excerpt": "..."}],
           "vote": "probable", "position_changed": true, "change_reason": "..."
         }
     """

@@ -50,7 +50,10 @@ def build_sources_block(citations: Sequence[RagCitation]) -> str:
     """Format retrieved RAG citations as a numbered SOURCES block (Config C)."""
     if not citations:
         return ""
-    lines = ["SOURCES (extraits de medias a citer si pertinents):"]
+    lines = [
+        "SOURCES (notes synthetiques ecrites pour cette experience: ni articles de presse, "
+        "ni rapports; ne les attribue a aucun organisme):"
+    ]
     for i, c in enumerate(citations, start=1):
         lines.append(f"[{i}] {c.source}: \"{c.excerpt}\"")
     return "\n".join(lines)

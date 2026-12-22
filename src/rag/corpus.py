@@ -1,14 +1,17 @@
-"""Frozen media corpus: load source documents and chunk them for indexing.
+"""Frozen corpus of synthetic notes: load source documents and chunk them for indexing.
 
 Documents are Markdown files with a small YAML frontmatter block::
 
     ---
-    source: RAND Corporation
-    title: Escalation risks in the Middle East
-    date: 2025-11-12
-    topics: [S1, S2]
+    source: Note synthetique
+    title: Risques d'escalade entre grandes puissances
+    topics: [S1]
     ---
     Body text...
+
+The committed notes are written for this project and quote no publication. Until
+2026-12-22 they carried the names of real institutions, which never wrote them; the
+first A/B/C sweep (June 2026) used those versions in Config C.
 
 For Config C the corpus is *frozen* (committed under ``data/corpus/``); live
 scraping (Phase 1) can later write into the same directory.

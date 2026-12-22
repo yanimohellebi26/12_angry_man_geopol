@@ -25,7 +25,7 @@ class TestAgentResponse:
             conviction_score=7,
             target_agents=[2, 9],
             arguments=["Alliance dynamics", "Deterrence failure"],
-            rag_citations=[RagCitation(source="RAND", excerpt="...")],
+            rag_citations=[RagCitation(source="Media A", excerpt="...")],
             vote=Vote.PROBABLE,
             position_changed=True,
             change_reason="New intel",
