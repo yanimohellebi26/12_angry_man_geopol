@@ -1,5 +1,7 @@
 """Tests for the RAG pipeline: embedder, chunking, in-memory Qdrant, retrieval."""
 
+import re
+
 from src.agents.prompt_builder import build_sources_block, build_user_prompt
 from src.models.agent_response import RagCitation
 from src.models.debate import DebateConfig, DebateState, SystemConfig
@@ -66,8 +68,8 @@ class TestChunking:
 
 class TestFrontmatter:
     def test_parses_meta_and_body(self):
-        meta, body = _parse_frontmatter("---\nsource: RAND\ntopics: [S1]\n---\nLe corps du texte.")
-        assert meta["source"] == "RAND"
+        meta, body = _parse_frontmatter("---\nsource: Media A\ntopics: [S1]\n---\nLe corps du texte.")
+        assert meta["source"] == "Media A"
         assert meta["topics"] == ["S1"]
         assert body == "Le corps du texte."
 
@@ -98,14 +100,14 @@ class TestPipeline:
     def test_retrieve_returns_citations(self):
         pipe = RagPipeline.build()  # offline hash embedder + in-memory qdrant
         docs = [
-            _doc("a", "guerre mondiale dissuasion nucleaire grandes puissances", source="RAND"),
-            _doc("b", "brics elargissement economie multipolaire", source="Chatham"),
+            _doc("a", "guerre mondiale dissuasion nucleaire grandes puissances", source="Media A"),
+            _doc("b", "brics elargissement economie multipolaire", source="Media B"),
         ]
         pipe.index_corpus(docs)
         cites = pipe.retrieve("risque de guerre mondiale nucleaire", top_k=1)
         assert len(cites) == 1
         assert isinstance(cites[0], RagCitation)
-        assert cites[0].source.startswith("RAND")
+        assert cites[0].source.startswith("Media A")
 
     def test_empty_query_returns_nothing(self):
         pipe = RagPipeline.build()
@@ -170,15 +172,15 @@ class TestPromptInjection:
 
     def test_sources_block_lists_citations(self):
         block = build_sources_block(
-            [RagCitation(source="RAND", excerpt="risque faible"), RagCitation(source="SIPRI", excerpt="arsenaux")]
+            [RagCitation(source="Media A", excerpt="risque faible"), RagCitation(source="Media B", excerpt="arsenaux")]
         )
-        assert "[1] RAND" in block
-        assert "[2] SIPRI" in block
+        assert "[1] Media A" in block
+        assert "[2] Media B" in block
 
     def test_prompt_includes_sources_when_citations_given(self):
         prompt = build_user_prompt(
             self._agent(), "Guerre mondiale?", self._state(), 0,
-            [RagCitation(source="RAND", excerpt="risque faible mais reel")],
+            [RagCitation(source="Media A", excerpt="risque faible mais reel")],
         )
         assert "SOURCES" in prompt
         assert "risque faible mais reel" in prompt
@@ -186,7 +188,7 @@ class TestPromptInjection:
 
     def test_prompt_omits_sources_without_citations(self):
         prompt = build_user_prompt(self._agent(), "Guerre mondiale?", self._state(), 0)
-        assert "SOURCES (extraits" not in prompt
+        assert "SOURCES (" not in prompt
 
 
 class TestFrozenCorpus:
@@ -199,4 +201,11 @@ class TestFrozenCorpus:
         assert n >= len(docs)
         # A topical query should surface the matching source.
         cites = pipe.retrieve("detroit d'Ormuz petrole iran", top_k=3)
-        assert any("Reuters" in c.source or "ormuz" in c.excerpt.lower() for c in cites)
+        assert any("ormuz" in c.excerpt.lower() for c in cites)
+
+    def test_no_note_is_attributed_to_an_institution(self):
+        # They once carried these names, which never wrote them.
+        names = r"\b(rand|crisis group|sipri|chatham|carnegie|reuters|le rapport)\b"
+        for doc in load_corpus():
+            assert doc.source == "Note synthetique"
+            assert not re.search(names, f"{doc.doc_id} {doc.title} {doc.text}".lower())

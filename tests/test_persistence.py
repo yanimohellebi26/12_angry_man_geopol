@@ -38,7 +38,7 @@ def _response(agent_id, conviction, vote, *, round_num=0, targets=(), cite=False
         conviction_score=conviction,
         target_agents=list(targets),
         arguments=["because"],
-        rag_citations=[RagCitation(source="RAND", excerpt="x")] if cite else [],
+        rag_citations=[RagCitation(source="Media A", excerpt="x")] if cite else [],
         vote=vote,
     )
 
@@ -111,7 +111,7 @@ async def test_save_and_reconstruct_roundtrip(repo):
     # First response kept its citation and target.
     r0 = stored.state.rounds[0].responses[0]
     assert r0.target_agents == [3]
-    assert r0.rag_citations[0].source == "RAND"
+    assert r0.rag_citations[0].source == "Media A"
 
 
 async def test_metrics_persisted(repo):

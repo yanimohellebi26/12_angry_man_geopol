@@ -28,6 +28,7 @@ ROUND_FIELDS = (
     "votes_probable",
     "votes_improbable",
     "votes_abstention",
+    "missing_responses",
 )
 
 RESPONSE_FIELDS = (
@@ -39,6 +40,9 @@ RESPONSE_FIELDS = (
     "position_changed",
     "n_targets",
     "n_citations",
+    "served_model",
+    "used_fallback",
+    "failure_reason",
     "position",
 )
 
@@ -53,7 +57,13 @@ SUMMARY_FIELDS = (
     "final_entropy",
     "most_influential_agent",
     "n_communities",
+    "failure_rate",
+    "fallback_rate",
 )
+
+
+def _rounded(value: float | None) -> float | None:
+    return None if value is None else round(value, 6)
 
 
 def _resolve(state: DebateState, metrics: DebateMetrics | None) -> DebateMetrics:
@@ -66,21 +76,25 @@ def metrics_round_rows(metrics: DebateMetrics) -> list[dict]:
         {
             "debate_id": metrics.debate_id,
             "round_num": r.round_num,
-            "convergence_index": round(r.convergence_index, 6),
+            "convergence_index": _rounded(r.convergence_index),
             "shannon_entropy": round(r.shannon_entropy, 6),
             "polarization": round(r.polarization, 6),
             "mean_conviction": round(r.mean_conviction, 6),
             "votes_probable": r.votes.get("probable", 0),
             "votes_improbable": r.votes.get("improbable", 0),
             "votes_abstention": r.votes.get("abstention", 0),
+            "missing_responses": r.missing_responses,
         }
         for r in metrics.rounds
     ]
 
 
 def response_rows(state: DebateState) -> list[dict]:
-    """One flat row per agent per round — the raw debate record."""
-    return [
+    """One flat row per agent per round — the raw debate record.
+
+    A missing reply keeps its row, with a ``failure_reason`` and no vote or conviction.
+    """
+    answered = [
         {
             "debate_id": state.debate_id,
             "round_num": rs.round_num,
@@ -90,28 +104,47 @@ def response_rows(state: DebateState) -> list[dict]:
             "position_changed": resp.position_changed,
             "n_targets": len(resp.target_agents),
             "n_citations": len(resp.rag_citations),
+            "served_model": resp.served_model,
+            "used_fallback": resp.used_fallback,
+            "failure_reason": None,
             "position": resp.position,
         }
         for rs in state.rounds
         for resp in rs.responses
     ]
+    missing = [
+        {
+            "debate_id": state.debate_id,
+            "round_num": rs.round_num,
+            "agent_id": failure.agent_id,
+            "failure_reason": failure.reason,
+        }
+        for rs in state.rounds
+        for failure in rs.failures
+    ]
+    return sorted(answered + missing, key=lambda r: (r["round_num"], r["agent_id"]))
 
 
 def summary_row(state: DebateState, metrics: DebateMetrics | None = None) -> dict:
     """One flat row summarising a whole debate run (the §9 aggregate unit)."""
     metrics = _resolve(state, metrics)
     last = metrics.rounds[-1] if metrics.rounds else None
+    replies = [r for rs in state.rounds for r in rs.responses]
+    missing = sum(len(rs.failures) for rs in state.rounds)
+    turns = len(replies) + missing
     return {
         "debate_id": metrics.debate_id,
         "topic_id": state.config.topic_id,
         "configuration": state.config.configuration.value,
         "n_rounds": metrics.n_rounds,
         "converged": metrics.converged,
-        "final_convergence_index": round(last.convergence_index, 6) if last else 0.0,
+        "final_convergence_index": _rounded(last.convergence_index) if last else None,
         "final_polarization": round(last.polarization, 6) if last else 0.0,
         "final_entropy": round(last.shannon_entropy, 6) if last else 0.0,
         "most_influential_agent": metrics.most_influential_agent,
         "n_communities": len(metrics.communities),
+        "failure_rate": round(missing / turns, 6) if turns else 0.0,
+        "fallback_rate": round(sum(r.used_fallback for r in replies) / turns, 6) if turns else 0.0,
     }
 
 

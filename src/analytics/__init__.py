@@ -20,9 +20,10 @@ from src.analytics.influence import (
     most_influential,
 )
 from src.analytics.metrics import (
-    bimodality_coefficient,
     convergence_index,
+    polarization,
     shannon_entropy,
+    signed_opinion,
 )
 from src.analytics.summary import DebateMetrics, RoundMetrics, compute_metrics, flip_rate_by_agent
 
@@ -32,7 +33,6 @@ __all__ = [
     "RoundMetrics",
     "aggregate_runs",
     "aggregates_to_markdown",
-    "bimodality_coefficient",
     "build_influence_graph",
     "compute_metrics",
     "convergence_index",
@@ -44,7 +44,9 @@ __all__ = [
     "influence_centrality",
     "metrics_round_rows",
     "most_influential",
+    "polarization",
     "response_rows",
     "shannon_entropy",
+    "signed_opinion",
     "summary_row",
 ]

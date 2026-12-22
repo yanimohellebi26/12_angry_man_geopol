@@ -124,7 +124,7 @@ async def _run_one(
     elapsed = time.perf_counter() - started
 
     metrics = compute_metrics(state)
-    # Which model sat in each seat (the state only records the replies).
+    # The model planned for each seat; each reply also records the one that served it.
     export = debate_to_dict(state, metrics) | {
         "models": {str(a.agent_id): a.model for a in agents}
     }
@@ -134,10 +134,11 @@ async def _run_one(
     if repository is not None:
         await repository.save(state, status=DebateStatus.COMPLETED, metrics=metrics)
     row = summary_row(state, metrics)
+    ic = row["final_convergence_index"]
     print(
         f"  [{debate_id}] rounds={row['n_rounds']} converged={row['converged']} "
-        f"IC={row['final_convergence_index']:+.2f} polar={row['final_polarization']:.2f} "
-        f"({elapsed:.1f}s)"
+        f"IC={'n/a' if ic is None else format(ic, '+.2f')} polar={row['final_polarization']:.2f} "
+        f"missing={row['failure_rate']:.0%} fallback={row['fallback_rate']:.0%} ({elapsed:.1f}s)"
     )
     return row
 

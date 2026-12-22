@@ -1,4 +1,4 @@
-"""3-layer RAG pipeline — embedding, Qdrant, retrieval (spec §6)."""
+"""RAG pipeline: embedding, Qdrant search, optional rerank (spec §6)."""
 
 from src.rag.corpus import Chunk, Document, chunk_corpus, chunk_document, load_corpus
 from src.rag.embedder import Embedder, FastEmbedEmbedder, HashEmbedder

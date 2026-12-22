@@ -29,8 +29,8 @@ class ConfigAggregate(BaseModel):
     n_runs: int
     convergence_rate: float
     mean_rounds: float
-    mean_convergence_index: float
-    std_convergence_index: float
+    mean_convergence_index: float | None  # None: undefined in every run of the group
+    std_convergence_index: float | None
     mean_polarization: float
     std_polarization: float
     mean_entropy: float
@@ -56,7 +56,11 @@ def aggregate_runs(rows: Iterable[dict]) -> list[ConfigAggregate]:
     aggregates: list[ConfigAggregate] = []
     for cfg in sorted(groups):
         g = groups[cfg]
-        ic = [_f(r, "final_convergence_index") for r in g]
+        ic = [
+            _f(r, "final_convergence_index")
+            for r in g
+            if r["final_convergence_index"] not in (None, "")
+        ]
         pol = [_f(r, "final_polarization") for r in g]
         aggregates.append(
             ConfigAggregate(
@@ -65,8 +69,8 @@ def aggregate_runs(rows: Iterable[dict]) -> list[ConfigAggregate]:
                 n_runs=len(g),
                 convergence_rate=mean(_as_bool(r["converged"]) for r in g),
                 mean_rounds=mean(_f(r, "n_rounds") for r in g),
-                mean_convergence_index=mean(ic),
-                std_convergence_index=pstdev(ic),
+                mean_convergence_index=mean(ic) if ic else None,
+                std_convergence_index=pstdev(ic) if ic else None,
                 mean_polarization=mean(pol),
                 std_polarization=pstdev(pol),
                 mean_entropy=mean(_f(r, "final_entropy") for r in g),
@@ -87,10 +91,15 @@ def aggregates_to_markdown(
     sep = "|" + "---|" * 9
     lines = [f"# {title}", "", header, sep]
     for a in aggregates:
+        ic = (
+            "n/a"
+            if a.mean_convergence_index is None
+            else f"{a.mean_convergence_index:+.2f}±{a.std_convergence_index:.2f}"
+        )
         lines.append(
             f"| {a.configuration} | {a.label} | {a.n_runs} | "
             f"{a.convergence_rate:.0%} | {a.mean_rounds:.1f} | "
-            f"{a.mean_convergence_index:+.2f}±{a.std_convergence_index:.2f} | "
+            f"{ic} | "
             f"{a.mean_polarization:.2f}±{a.std_polarization:.2f} | "
             f"{a.mean_entropy:.2f} | {a.mean_communities:.1f} |"
         )

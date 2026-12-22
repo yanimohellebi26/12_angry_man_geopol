@@ -78,13 +78,34 @@ def test_debate_files_keep_export_format_and_are_json_serialisable():
     json.dumps(bundle)  # what the CLI writes
 
 
-def test_missing_metrics_are_recomputed():
+def test_metrics_are_always_recomputed_from_the_replies():
+    expected = debate_to_dict(_state("b1"))["metrics"]
+    stale = debate_to_dict(_state("b1"))
+    stale["metrics"]["rounds"][-1]["polarization"] = 0.99  # e.g. an older definition
+    bare = {"state": stale["state"]}
+    for export in (stale, bare):
+        assert build_replay_bundle([export], AGENTS)["b1.json"]["metrics"] == expected
+
+
+def test_recording_older_than_the_new_fields_still_loads():
+    # Shape of the December 14 recordings: no vote definitions, failures or served model.
     export = debate_to_dict(_state("b1"))
-    del export["metrics"]
-    bundle = build_replay_bundle([export], AGENTS)
-    metrics = bundle["b1.json"]["metrics"]
-    assert metrics["n_rounds"] == 2
-    assert len(metrics["rounds"]) == 2
+    for key in ("vote_probable", "vote_improbable", "stop_on_convergence"):
+        del export["state"]["config"][key]
+    for rs in export["state"]["rounds"]:
+        del rs["failures"]
+        for reply in rs["responses"]:
+            del reply["served_model"], reply["used_fallback"]
+    assert load_export(export) == _state("b1")
+
+
+def test_index_lists_the_models_that_answered_not_the_planned_ones():
+    export = debate_to_dict(_state("b1")) | {"models": {"1": "a/planned", "2": "b/planned"}}
+    for rs in export["state"]["rounds"]:
+        rs["responses"][0]["served_model"] = "a/planned"
+        rs["responses"][1] |= {"served_model": "c/backup", "used_fallback": True}
+    index = build_replay_bundle([export], AGENTS)[INDEX_FILE]
+    assert index["debates"][0]["models"] == ["a/planned", "c/backup"]
 
 
 def test_rejects_invalid_inputs():

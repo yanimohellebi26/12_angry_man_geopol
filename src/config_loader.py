@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import yaml
+from pydantic import BaseModel, ConfigDict, Field
 
 from src.models.agent_response import NUM_AGENTS
 from src.models.debate import DebateConfig, SystemConfig
@@ -35,15 +36,39 @@ def load_agents(path: Path | None = None) -> tuple[SystemConfig, ...]:
     return agents
 
 
+class Topic(BaseModel):
+    """A closed question and what each vote claims about it."""
+
+    model_config = ConfigDict(frozen=True)
+
+    id: str
+    title: str
+    question: str = Field(..., min_length=1)
+    probable: str = Field(..., min_length=1)
+    improbable: str = Field(..., min_length=1)
+
+
+def load_topic_specs(path: Path | None = None) -> dict[str, Topic]:
+    """Return {topic_id: Topic}. Fails when a topic does not define both votes."""
+    data = _read_yaml(path or CONFIG_DIR / "topics.yaml")
+    return {t["id"]: Topic(**t) for t in data.get("topics", [])}
+
+
 def load_topics(path: Path | None = None) -> dict[str, str]:
     """Return {topic_id: question}."""
-    data = _read_yaml(path or CONFIG_DIR / "topics.yaml")
-    return {t["id"]: t["question"] for t in data.get("topics", [])}
+    return {topic_id: t.question for topic_id, t in load_topic_specs(path).items()}
 
 
 def build_debate_config(topic_id: str, **overrides) -> DebateConfig:
     """Construct a DebateConfig for a topic id, applying any overrides."""
-    topics = load_topics()
+    topics = load_topic_specs()
     if topic_id not in topics:
         raise KeyError(f"Unknown topic_id {topic_id!r}; known: {sorted(topics)}")
-    return DebateConfig(topic_id=topic_id, question=topics[topic_id], **overrides)
+    topic = topics[topic_id]
+    return DebateConfig(
+        topic_id=topic_id,
+        question=topic.question,
+        vote_probable=topic.probable,
+        vote_improbable=topic.improbable,
+        **overrides,
+    )

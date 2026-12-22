@@ -8,6 +8,7 @@ one — this keeps the full history safe to persist and analyse.
 from __future__ import annotations
 
 from enum import StrEnum
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -45,11 +46,18 @@ class DebateConfig(BaseModel):
 
     topic_id: str = Field(..., description="Subject id, e.g. 'S1'.")
     question: str = Field(..., min_length=1)
+    # What each vote claims about the question. None on debates recorded before
+    # 2026-12-22, whose prompt did not define the two votes.
+    vote_probable: str | None = None
+    vote_improbable: str | None = None
     configuration: Configuration = Configuration.B_HETEROGENEOUS
     max_rounds: int = Field(default=10, ge=1)
     vote_every: int = Field(default=3, ge=1, description="Formal vote cadence in rounds.")
     convergence_threshold: int = Field(
         default=10, ge=1, le=NUM_AGENTS, description="Agreeing agents needed to end (10/12)."
+    )
+    stop_on_convergence: bool = Field(
+        default=True, description="False = always play max_rounds (comparable debates)."
     )
     use_rag: bool = False
     inject_breaking_news_at: int | None = Field(
@@ -62,6 +70,17 @@ class DebateConfig(BaseModel):
     seed: int = 42
 
 
+class AgentFailure(BaseModel):
+    """A reply that never came: a missing observation, not an abstention."""
+
+    model_config = ConfigDict(frozen=True)
+
+    agent_id: int = Field(..., ge=1, le=NUM_AGENTS)
+    round: int = Field(..., ge=0)
+    reason: Literal["invalid_response", "router_error"]
+    attempts: int = Field(..., ge=1)
+
+
 class RoundState(BaseModel):
     """Immutable snapshot of one debate round."""
 
@@ -69,6 +88,7 @@ class RoundState(BaseModel):
 
     round_num: int = Field(..., ge=0)
     responses: tuple[AgentResponse, ...] = Field(default_factory=tuple)
+    failures: tuple[AgentFailure, ...] = Field(default_factory=tuple)
     breaking_news: str | None = None
 
     def vote_tally(self) -> dict[Vote, int]:

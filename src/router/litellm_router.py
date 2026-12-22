@@ -43,6 +43,9 @@ VERTEX_PREFIX = "vertex/"
 VERTEX_MIN_ATTEMPTS = 6
 MAX_BACKOFF_S = 30.0
 
+# Open-weight models on an OpenAI-compatible server (Ollama, vLLM): LOCAL_LLM_BASE_URL.
+LOCAL_PREFIX = "local/"
+
 
 class ConfigurationError(RuntimeError):
     """A model is selected but the settings it needs are missing."""
@@ -160,6 +163,17 @@ class LiteLLMRouter:
             "api_base": f"https://{host}/v1/projects/{project}/locations/{location}/publishers/google",
         }
 
+    def _local_target(self, model: str) -> dict:
+        """LiteLLM arguments for a "local/<name>" model (OpenAI-compatible server)."""
+        base_url = self._settings.local_llm_base_url
+        if not base_url:
+            raise ConfigurationError(f"LOCAL_LLM_BASE_URL is required for {model}")
+        return {
+            "model": "openai/" + model.removeprefix(LOCAL_PREFIX),
+            "api_base": base_url,
+            "api_key": self._settings.local_llm_api_key or "none",
+        }
+
     async def complete(
         self,
         agent: SystemConfig,
@@ -243,6 +257,8 @@ class LiteLLMRouter:
         }
         if model.startswith(VERTEX_PREFIX):
             kwargs.update(self._vertex_target(model))
+        elif model.startswith(LOCAL_PREFIX):
+            kwargs.update(self._local_target(model))
         if json_mode:
             kwargs["response_format"] = {"type": "json_object"}
         return await litellm.acompletion(**kwargs)

@@ -55,7 +55,8 @@ async def _rows_from_db() -> list[dict]:
             continue
         stored = await repo.get(summary.debate_id)
         if stored is not None:
-            rows.append(summary_row(stored.state, stored.metrics))
+            # From the replies, not the stored metrics: their definition changed on 2026-12-22.
+            rows.append(summary_row(stored.state))
     await engine.dispose()
     return rows
 
