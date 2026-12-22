@@ -10,7 +10,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from src.models.agent_response import RagCitation
-from src.models.debate import DebateState, SystemConfig
+from src.models.debate import DebateConfig, DebateState, SystemConfig
 
 # Explicit, model-agnostic JSON contract (spec §7.2). The "ONLY JSON / no <think>"
 # instruction matters for small + reasoning models.
@@ -56,6 +56,21 @@ def build_sources_block(citations: Sequence[RagCitation]) -> str:
     return "\n".join(lines)
 
 
+def build_vote_block(config: DebateConfig) -> str:
+    """What each vote claims, so that every agent answers the same question."""
+    if not (config.vote_probable and config.vote_improbable):
+        return ""
+    return "\n".join(
+        [
+            "SENS DU VOTE:",
+            f'- "probable" = {config.vote_probable}.',
+            f'- "improbable" = {config.vote_improbable}.',
+            '- "abstention" = tu ne peux pas trancher entre les deux.',
+            "Ton vote doit dire la meme chose que ta position.",
+        ]
+    )
+
+
 def build_user_prompt(
     agent: SystemConfig,
     question: str,
@@ -68,11 +83,12 @@ def build_user_prompt(
     When `citations` are supplied (Config C / RAG), a SOURCES block is injected
     and the agent is asked to ground its arguments and populate `rag_citations`.
     """
-    parts: list[str] = [
-        f"QUESTION DU DEBAT: {question}",
-        "",
-        f"Tu es l'agent {agent.agent_id} ({agent.archetype}). Nous sommes au tour {round_num}.",
-    ]
+    parts: list[str] = [f"QUESTION DU DEBAT: {question}", ""]
+    if vote_block := build_vote_block(state.config):
+        parts += [vote_block, ""]
+    parts.append(
+        f"Tu es l'agent {agent.agent_id} ({agent.archetype}). Nous sommes au tour {round_num}."
+    )
     if round_num == 0:
         parts.append(
             "Donne ta position initiale sur la question, ta conviction (1-10) et ton vote."
