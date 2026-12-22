@@ -17,7 +17,12 @@ from src.analytics.influence import (
     influence_centrality,
     most_influential,
 )
-from src.analytics.metrics import bimodality_coefficient, convergence_index, shannon_entropy
+from src.analytics.metrics import (
+    convergence_index,
+    polarization,
+    shannon_entropy,
+    signed_opinion,
+)
 from src.models.agent_response import Vote
 from src.models.debate import DebateState
 
@@ -69,16 +74,14 @@ def flip_rate_by_agent(state: DebateState) -> dict[int, float | None]:
 
 def compute_metrics(state: DebateState) -> DebateMetrics:
     """Full metric bundle for one debate. Missing replies are left out, never imputed."""
-    first = (
-        {r.agent_id: r.conviction_score for r in state.rounds[0].responses} if state.rounds else {}
-    )
+    first = {r.agent_id: signed_opinion(r) for r in state.rounds[0].responses} if state.rounds else {}
 
     round_metrics: list[RoundMetrics] = []
     for rs in state.rounds:
-        vt = rs.conviction_vector()
+        convictions = rs.conviction_vector()
         tally = rs.vote_tally()
         # Compare the same agents at both ends, or a missing reply would look like movement.
-        now = {r.agent_id: r.conviction_score for r in rs.responses}
+        now = {r.agent_id: signed_opinion(r) for r in rs.responses}
         both = sorted(first.keys() & now.keys())
         round_metrics.append(
             RoundMetrics(
@@ -88,10 +91,10 @@ def compute_metrics(state: DebateState) -> DebateMetrics:
                     if len(both) >= 2
                     else None
                 ),
-                shannon_entropy=shannon_entropy(vt),
-                polarization=bimodality_coefficient(vt),
+                shannon_entropy=shannon_entropy(convictions),
+                polarization=polarization(list(now.values())),
                 votes={v.value: c for v, c in tally.items()},
-                mean_conviction=(sum(vt) / len(vt)) if vt else 0.0,
+                mean_conviction=(sum(convictions) / len(convictions)) if convictions else 0.0,
                 missing_responses=len(rs.failures),
             )
         )

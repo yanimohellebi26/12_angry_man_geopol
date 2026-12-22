@@ -1,15 +1,17 @@
 """Tests for the analytics engine (spec §8): influence graph, polarization, flips."""
 
+import pytest
 from src.analytics import (
-    bimodality_coefficient,
     build_influence_graph,
     compute_metrics,
     flip_rate_by_agent,
     influence_centrality,
     most_influential,
+    polarization,
+    signed_opinion,
 )
 from src.models.agent_response import AgentResponse, Vote
-from src.models.debate import DebateConfig, DebateState, RoundState
+from src.models.debate import AgentFailure, DebateConfig, DebateState, RoundState
 
 
 def _r(agent_id, conviction, vote, targets=(), *, round_num=0):
@@ -23,18 +25,38 @@ def _r(agent_id, conviction, vote, targets=(), *, round_num=0):
     )
 
 
-class TestBimodality:
-    def test_consensus_is_low(self):
-        # All convictions equal -> no spread -> 0.
-        assert bimodality_coefficient([7] * 12) == 0.0
+class TestPolarization:
+    def test_same_vote_is_zero_whatever_the_convictions(self):
+        # The former metric gave 0.59 to a debate that agreed 12 to 0 (A_S1_r0, June 2026).
+        assert polarization([7] * 12) == 0.0
+        assert polarization([-c for c in (1, 3, 4, 5, 6, 7, 8, 9, 10, 10, 2, 1)]) == 0.0
 
-    def test_two_camps_is_high(self):
-        # Clear two-camp split (low vs high) -> bimodal -> BC above the 0.555 line.
-        values = [1, 1, 1, 1, 1, 1, 10, 10, 10, 10, 10, 10]
-        assert bimodality_coefficient(values) > 0.555
+    @pytest.mark.parametrize("conviction", [1, 5, 10])
+    def test_even_split_at_equal_conviction_is_the_maximum(self, conviction):
+        assert polarization([conviction] * 6 + [-conviction] * 6) == 1.0
 
-    def test_too_few_points(self):
-        assert bimodality_coefficient([1, 10]) == 0.0
+    def test_grows_with_the_size_of_the_minority(self):
+        values = [polarization([8] * (12 - k) + [-8] * k) for k in range(7)]
+        assert values == pytest.approx([k / 6 for k in range(7)])
+
+    def test_is_symmetric(self):
+        opinions = [9, 8, 8, -3, -7, 0]
+        assert polarization(opinions) == polarization([-s for s in opinions])
+
+    def test_abstentions_lower_it_in_proportion(self):
+        # One against one, ten abstentions: not a polarized group.
+        assert polarization([8, -8] + [0] * 10) == pytest.approx(2 / 12)
+
+    def test_no_camp_or_nobody(self):
+        assert polarization([0] * 12) == 0.0
+        assert polarization([]) == 0.0
+
+
+class TestSignedOpinion:
+    def test_vote_gives_the_sign(self):
+        assert signed_opinion(_r(1, 8, Vote.PROBABLE)) == 8
+        assert signed_opinion(_r(1, 8, Vote.IMPROBABLE)) == -8
+        assert signed_opinion(_r(1, 8, Vote.ABSTENTION)) == 0
 
 
 class TestInfluenceGraph:
@@ -96,6 +118,48 @@ class TestFlipRate:
         assert flips[2] == 0.0  # never changed
 
 
+class TestMetricsUseTheVote:
+    """Convictions never move; only the votes do."""
+
+    def _debate(self, *rounds: tuple[int, ...]):
+        state = DebateState(debate_id="d", config=DebateConfig(topic_id="S1", question="q"))
+        for n, signs in enumerate(rounds):
+            responses = tuple(
+                _r(i, 8, Vote.PROBABLE if s > 0 else Vote.IMPROBABLE, round_num=n)
+                for i, s in enumerate(signs, start=1)
+            )
+            state = state.with_round(RoundState(round_num=n, responses=responses))
+        return compute_metrics(state)
+
+    def test_agreement_is_convergence(self):
+        m = self._debate((1, 1, -1, -1), (1, 1, 1, 1))
+        assert [r.polarization for r in m.rounds] == [1.0, 0.0]
+        assert [r.convergence_index for r in m.rounds] == [0.0, 1.0]
+
+    def test_split_is_divergence(self):
+        m = self._debate((1, 1, 1, -1), (1, 1, -1, -1))
+        assert m.rounds[1].convergence_index < 0
+        assert m.rounds[1].polarization > m.rounds[0].polarization
+
+    def test_convergence_compares_the_agents_present_in_both_rounds(self):
+        # Agent 4 (the only dissenter) is silent in round 1: that is not convergence.
+        state = DebateState(debate_id="d", config=DebateConfig(topic_id="S1", question="q"))
+        votes = [(1, 9), (2, 5), (3, 7)]
+        r0 = tuple(_r(i, c, Vote.PROBABLE) for i, c in votes)
+        state = state.with_round(
+            RoundState(round_num=0, responses=(*r0, _r(4, 9, Vote.IMPROBABLE)))
+        )
+        r1 = tuple(_r(i, c, Vote.PROBABLE, round_num=1) for i, c in votes)
+        gone = AgentFailure(agent_id=4, round=1, reason="router_error", attempts=1)
+        state = state.with_round(RoundState(round_num=1, responses=r1, failures=(gone,)))
+        assert compute_metrics(state).rounds[1].convergence_index == 0.0
+
+    def test_convergence_is_undefined_with_fewer_than_two_agents(self):
+        state = DebateState(debate_id="d", config=DebateConfig(topic_id="S1", question="q"))
+        state = state.with_round(RoundState(round_num=0, responses=(_r(1, 8, Vote.PROBABLE),)))
+        assert compute_metrics(state).rounds[0].convergence_index is None
+
+
 class TestComputeMetrics:
     def test_full_bundle(self):
         cfg = DebateConfig(topic_id="S1", question="q")
@@ -118,3 +182,5 @@ class TestComputeMetrics:
         assert m.rounds[0].votes == {"probable": 1, "improbable": 1, "abstention": 1}
         assert m.most_influential_agent == 3  # cited by both 1 and 2
         assert set(m.centrality) == {1, 2, 3}
+        # +8 against -3, one abstention out of three.
+        assert m.rounds[0].polarization == pytest.approx(2 * 3 / 11 * 2 / 3)

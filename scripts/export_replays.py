@@ -60,7 +60,7 @@ async def _exports_from_db() -> list[dict]:
             continue
         stored = await repo.get(summary.debate_id)
         if stored is not None:
-            exports.append(debate_to_dict(stored.state, stored.metrics))
+            exports.append(debate_to_dict(stored.state))
     await engine.dispose()
     return exports
 

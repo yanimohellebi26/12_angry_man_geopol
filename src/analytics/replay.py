@@ -17,21 +17,19 @@ from __future__ import annotations
 from collections.abc import Iterable, Sequence
 
 from src.analytics.export import debate_to_dict
-from src.analytics.summary import DebateMetrics
 from src.models.debate import DebateState, SystemConfig
 
 INDEX_FILE = "index.json"
 
 
-def load_export(payload: dict) -> tuple[DebateState, DebateMetrics | None]:
-    """Validate one debate export (``{"state": ..., "metrics": ...}``)."""
+def load_export(payload: dict) -> DebateState:
+    """Validate one debate export (``{"state": ..., "metrics": ...}``) and return its state."""
     if "state" not in payload:
         raise ValueError("not a debate export: missing 'state'")
     state = DebateState.model_validate(payload["state"])
     if not state.rounds:
         raise ValueError(f"debate {state.debate_id} has no rounds")
-    metrics = payload.get("metrics")
-    return state, DebateMetrics.model_validate(metrics) if metrics else None
+    return state
 
 
 def _entry(state: DebateState, models: dict[str, str] | None) -> dict:
@@ -41,12 +39,15 @@ def _entry(state: DebateState, models: dict[str, str] | None) -> dict:
         "topic_id": state.config.topic_id,
         "question": state.config.question,
         "configuration": state.config.configuration.value,
-        "n_agents": len(state.rounds[0].responses),
+        "n_agents": len(state.rounds[0].responses) + len(state.rounds[0].failures),
         "n_rounds": state.current_round,
         "converged": state.converged,
     }
-    if models:
-        entry["models"] = sorted(set(models.values()))
+    # The models that answered; recordings older than `served_model` only know the seats.
+    served = {r.served_model for rs in state.rounds for r in rs.responses if r.served_model}
+    names = served or set((models or {}).values())
+    if names:
+        entry["models"] = sorted(names)
     return entry
 
 
@@ -56,18 +57,19 @@ def build_replay_bundle(
     """Map output file name -> JSON content for a static replay bundle.
 
     Debates are sorted by (configuration, topic, id); duplicate ids are rejected.
-    Metrics are recomputed when an export lacks them. An optional ``models``
-    map (agent id -> model, written by ``run_experiment.py``) is kept, and the
-    distinct models are listed in the index so the demo says who played.
+    Metrics are always recomputed from the replies, so an old recording never shows
+    figures computed with an old definition. An optional ``models`` map (agent id ->
+    planned model, written by ``run_experiment.py``) is kept, and the models that
+    answered are listed in the index so the demo says who played.
     """
     debates: dict[str, dict] = {}
     entries: list[dict] = []
     for payload in exports:
-        state, metrics = load_export(payload)
+        state = load_export(payload)
         if state.debate_id in debates:
             raise ValueError(f"duplicate debate_id {state.debate_id!r}")
         models = payload.get("models") or None
-        debates[state.debate_id] = debate_to_dict(state, metrics) | (
+        debates[state.debate_id] = debate_to_dict(state) | (
             {"models": models} if models else {}
         )
         entries.append(_entry(state, models))

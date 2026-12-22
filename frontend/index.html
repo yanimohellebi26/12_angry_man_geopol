@@ -28,6 +28,10 @@
     #status { padding:10px 20px; font-size:13px; color:var(--muted);
               border-bottom:1px solid var(--line); }
     #status b { color:var(--txt); }
+    #question { padding:12px 20px; border-bottom:1px solid var(--line); }
+    #question .q { font-size:15px; font-weight:600; }
+    #question .votes { font-size:12px; color:var(--muted); margin-top:4px; line-height:1.5; }
+    .hint { font-size:11px; color:var(--muted); margin-top:8px; line-height:1.45; }
     main { display:grid; grid-template-columns:minmax(420px,1fr) 380px; gap:16px; padding:16px 20px; }
     .panel { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px; }
     .panel h2 { font-size:13px; text-transform:uppercase; letter-spacing:.5px;
@@ -71,6 +75,7 @@
   </div>
 
   <div id="status">Connexion…</div>
+  <div id="question" class="hide"></div>
 
   <main>
     <div class="panel">
@@ -90,6 +95,10 @@
         <h2>Métriques par tour</h2>
         <svg id="chart" width="100%" height="150" viewBox="0 0 350 150"></svg>
         <div id="scalars"></div>
+        <div class="hint">Convergence et polarisation portent sur l'opinion signée : +conviction si
+          « probable », −conviction si « improbable », 0 si abstention. Convergence : 1 = même opinion
+          pour tous, 0 = dispersion du premier tour, négatif = les opinions s'écartent. Polarisation :
+          0 = un seul camp, 1 = deux camps de même poids.</div>
       </div>
       <div class="panel">
         <h2>Transcript</h2>
@@ -199,6 +208,7 @@
       catch (e) { setStatus("Erreur: " + esc(e.message)); return; }
       const { state, metrics } = rec;
       resetView();
+      renderQuestion(state.config);
       note = recordingNote(RECORDINGS[file]);
       const last = state.rounds.length - 1;
       const step = (k) => {
@@ -213,9 +223,21 @@
       step(0);
     };
 
+    // The question and what each vote claims (absent from recordings older than 2026-12-22).
+    function renderQuestion(config) {
+      const box = document.getElementById("question");
+      const votes = config.vote_probable && config.vote_improbable
+        ? `<div class="votes"><b style="color:var(--prob)">probable</b> : ${esc(config.vote_probable)}<br>` +
+          `<b style="color:var(--improb)">improbable</b> : ${esc(config.vote_improbable)}</div>`
+        : "";
+      box.innerHTML = `<div class="q">${esc(config.question)}</div>${votes}`;
+      box.classList.remove("hide");
+    }
+
     function resetView() {
       series = [];
       note = "";
+      document.getElementById("question").classList.add("hide");
       document.getElementById("transcript").innerHTML = "";
       document.getElementById("scalars").innerHTML = "";
       d3.select("#table").selectAll("*").remove();
@@ -253,10 +275,11 @@
         setStatus(`Débat <b>${esc(msg.debate_id)}</b> · tour <b>${msg.round_num}</b> · ` +
           `convergé: <b>${msg.converged}</b> · influent: <b>#${msg.metrics.most_influential_agent}</b>` +
           note);
-        renderTable(msg.round.responses, msg.metrics.most_influential_agent);
+        const failures = msg.round.failures || [];
+        renderTable(msg.round.responses, failures, msg.metrics.most_influential_agent);
         renderScalars(m, msg.metrics);
         renderChart();
-        renderTranscript(msg.round_num, msg.round.responses);
+        renderTranscript(msg.round_num, msg.round.responses, failures);
       } else if (msg.type === "complete") {
         setStatus(document.getElementById("status").innerHTML + " · <b>terminé ✓</b>");
       } else if (msg.type === "error") {
@@ -266,11 +289,12 @@
 
     function setStatus(html) { document.getElementById("status").innerHTML = html; }
 
-    function renderTable(responses, influential) {
+    function renderTable(responses, failures, influential) {
       const svg = d3.select("#table"); svg.selectAll("*").remove();
       const W = 560, H = 440, cx = W/2, cy = H/2, R = 165;
       const byId = {}; responses.forEach(r => byId[r.agent_id] = r);
-      const ids = responses.map(r => r.agent_id);
+      // A silent agent keeps its seat (dashed, empty) instead of shifting everyone around.
+      const ids = [...responses, ...failures].map(r => r.agent_id).sort((a, b) => a - b);
       const pos = {};
       ids.forEach((id, i) => {
         const ang = (i / ids.length) * 2 * Math.PI - Math.PI/2;
@@ -290,16 +314,19 @@
       // nodes
       ids.forEach(id => {
         const r = byId[id], p = pos[id];
+        const size = r ? r.conviction_score : 5;
         const g = svg.append("g");
-        g.append("circle").attr("cx",p.x).attr("cy",p.y)
-          .attr("r", 9 + (r.conviction_score||5))
-          .attr("fill", VOTE_COLOR[r.vote] || "#95a5a6")
-          .attr("stroke", id === influential ? "var(--accent)" : "#0f1115")
+        const dot = g.append("circle").attr("cx",p.x).attr("cy",p.y)
+          .attr("r", 9 + size)
+          .attr("fill", r ? VOTE_COLOR[r.vote] : "none")
+          .attr("stroke", id === influential ? "var(--accent)" : r ? "#0f1115" : "#8b93a7")
           .attr("stroke-width", id === influential ? 3 : 2);
+        if (!r) dot.attr("stroke-dasharray", "4 3");
         g.append("text").attr("x",p.x).attr("y",p.y+4).attr("text-anchor","middle")
-          .attr("font-size","11px").attr("font-weight","700").attr("fill","#0f1115").text(id);
+          .attr("font-size","11px").attr("font-weight","700")
+          .style("fill", r ? "#0f1115" : "#8b93a7").text(id);
         const arc = (AGENTS[id]?.archetype || "").replace(/^(Le |La |L')/,"");
-        g.append("text").attr("x",p.x).attr("y",p.y - 14 - (r.conviction_score||5))
+        g.append("text").attr("x",p.x).attr("y",p.y - 14 - size)
           .attr("text-anchor","middle").attr("font-size","10px").attr("fill","var(--muted)")
           .text(arc.length>18 ? arc.slice(0,17)+"…" : arc);
       });
@@ -309,13 +336,14 @@
 
     function renderScalars(m, metrics) {
       const rows = [
-        ["Indice de convergence", m.convergence_index.toFixed(2)],
-        ["Polarisation (bimodalité)", m.polarization.toFixed(2)],
-        ["Entropie de Shannon", m.shannon_entropy.toFixed(2)],
+        ["Indice de convergence", m.convergence_index == null ? "n/d" : m.convergence_index.toFixed(2)],
+        ["Polarisation (deux camps)", m.polarization.toFixed(2)],
+        ["Entropie des convictions", m.shannon_entropy.toFixed(2)],
         ["Conviction moyenne", m.mean_conviction.toFixed(1)],
         ["Votes", `P${m.votes.probable} / I${m.votes.improbable} / A${m.votes.abstention}`],
         ["Communautés", (metrics.communities||[]).map(c=>"{"+c.join(",")+"}").join(" ")],
       ];
+      if (m.missing_responses) rows.push(["Réponses manquantes", m.missing_responses]);
       document.getElementById("scalars").innerHTML = rows
         .map(([k,v]) => `<div class="metric-row"><span>${k}</span><span>${v}</span></div>`).join("");
     }
@@ -324,24 +352,30 @@
       const svg = d3.select("#chart"); svg.selectAll("*").remove();
       const W=350,H=150,pad=24;
       if (series.length < 1) return;
+      // The convergence index goes below 0 when opinions spread out: make room for it.
+      const floor = Math.min(0, ...series.map(d => d.convergence_index ?? 0));
       const x = d3.scaleLinear().domain([0, Math.max(1, series.length-1)]).range([pad, W-8]);
-      const y = d3.scaleLinear().domain([0,1]).range([H-pad, 8]);
+      const y = d3.scaleLinear().domain([floor < 0 ? floor - 0.1 : 0, 1]).range([H-8, 20]);
       const lines = {
-        "IC": { c:"#3498db", f:d=>d.convergence_index },
-        "Polar.": { c:"#e67e22", f:d=>d.polarization },
-        "Entropie/3.6": { c:"#9b59b6", f:d=>d.shannon_entropy/3.6 },
+        "Convergence": { c:"#3498db", f:d=>d.convergence_index },
+        "Polarisation": { c:"#e67e22", f:d=>d.polarization },
+        "Entropie/3.3": { c:"#9b59b6", f:d=>d.shannon_entropy/Math.log2(10) },
       };
-      svg.append("line").attr("x1",pad).attr("y1",H-pad).attr("x2",W-8).attr("y2",H-pad).attr("stroke","#2a2e38");
+      [0, 1].forEach(v => {
+        svg.append("line").attr("x1",pad).attr("y1",y(v)).attr("x2",W-8).attr("y2",y(v)).attr("stroke","#2a2e38");
+        svg.append("text").attr("x",pad-6).attr("y",y(v)+3).attr("text-anchor","end")
+          .attr("font-size","9px").style("fill","var(--muted)").text(v);
+      });
       Object.entries(lines).forEach(([name,cfg],i) => {
-        const line = d3.line().x((_,j)=>x(j)).y(d=>y(Math.max(0,Math.min(1,cfg.f(d)))));
+        const line = d3.line().defined(d=>cfg.f(d) != null).x((_,j)=>x(j)).y(d=>y(cfg.f(d)));
         svg.append("path").datum(series).attr("fill","none").attr("stroke",cfg.c)
           .attr("stroke-width",2).attr("d",line);
         svg.append("text").attr("x",pad+i*100).attr("y",12).attr("font-size","10px")
-          .attr("fill",cfg.c).text(name);
+          .style("fill",cfg.c).text(name);
       });
     }
 
-    function renderTranscript(round_num, responses) {
+    function renderTranscript(round_num, responses, failures) {
       const box = document.getElementById("transcript");
       const head = document.createElement("div");
       head.innerHTML = `<div style="color:var(--muted);font-size:11px;margin:8px 0 4px">— TOUR ${round_num} —</div>`;
@@ -351,6 +385,12 @@
         el.innerHTML = `<div class="who">#${r.agent_id} ${esc(AGENTS[r.agent_id]?.archetype)}` +
           `<span class="vote-tag" style="background:${VOTE_COLOR[r.vote]};color:#0f1115">${esc(r.vote)} ${r.conviction_score}/10</span></div>` +
           `<div class="pos">${esc(r.position)}</div>`;
+        box.appendChild(el);
+      });
+      failures.forEach(f => {
+        const el = document.createElement("div"); el.className = "turn";
+        el.innerHTML = `<div class="who">#${f.agent_id} ${esc(AGENTS[f.agent_id]?.archetype)}</div>` +
+          `<div class="pos">pas de réponse à ce tour (panne ou réponse illisible)</div>`;
         box.appendChild(el);
       });
       box.scrollTop = box.scrollHeight;

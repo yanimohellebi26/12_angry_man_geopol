@@ -4,10 +4,13 @@
   "config": {
    "topic_id": "S1",
    "question": "Une troisieme guerre mondiale est-elle probable dans les 5 prochaines annees ?",
+   "vote_probable": null,
+   "vote_improbable": null,
    "configuration": "A",
    "max_rounds": 3,
    "vote_every": 3,
    "convergence_threshold": 12,
+   "stop_on_convergence": true,
    "use_rag": false,
    "inject_breaking_news_at": null,
    "vote_mode": "secret",
@@ -34,7 +37,9 @@
       "rag_citations": [],
       "vote": "improbable",
       "position_changed": false,
-      "change_reason": null
+      "change_reason": null,
+      "served_model": null,
+      "used_fallback": false
      },
      {
       "agent_id": 2,
@@ -49,7 +54,9 @@
       "rag_citations": [],
       "vote": "probable",
       "position_changed": false,
-      "change_reason": null
+      "change_reason": null,
+      "served_model": null,
+      "used_fallback": false
      },
      {
       "agent_id": 3,
@@ -64,7 +71,9 @@
       "rag_citations": [],
       "vote": "probable",
       "position_changed": false,
-      "change_reason": null
+      "change_reason": null,
+      "served_model": null,
+      "used_fallback": false
      },
      {
       "agent_id": 4,
@@ -79,7 +88,9 @@
       "rag_citations": [],
       "vote": "improbable",
       "position_changed": false,
-      "change_reason": null
+      "change_reason": null,
+      "served_model": null,
+      "used_fallback": false
      },
      {
       "agent_id": 5,
@@ -94,7 +105,9 @@
       "rag_citations": [],
       "vote": "improbable",
       "position_changed": false,
-      "change_reason": null
+      "change_reason": null,
+      "served_model": null,
+      "used_fallback": false
      },
      {
       "agent_id": 6,
@@ -109,7 +122,9 @@
       "rag_citations": [],
       "vote": "improbable",
       "position_changed": false,
-      "change_reason": null
+      "change_reason": null,
+      "served_model": null,
+      "used_fallback": false
      },
      {
       "agent_id": 7,
@@ -124,7 +139,9 @@
       "rag_citations": [],
       "vote": "improbable",
       "position_changed": false,
-      "change_reason": null
+      "change_reason": null,
+      "served_model": null,
+      "used_fallback": false
      },
      {
       "agent_id": 8,
@@ -140,7 +157,9 @@
       "rag_citations": [],
       "vote": "improbable",
       "position_changed": false,
-      "change_reason": null
+      "change_reason": null,
+      "served_model": null,
+      "used_fallback": false
      },
      {
       "agent_id": 9,
@@ -155,7 +174,9 @@
       "rag_citations": [],
       "vote": "improbable",
       "position_changed": false,
-      "change_reason": null
+      "change_reason": null,
+      "served_model": null,
+      "used_fallback": false
      },
      {
       "agent_id": 10,
@@ -171,7 +192,9 @@
       "rag_citations": [],
       "vote": "improbable",
       "position_changed": false,
-      "change_reason": null
+      "change_reason": null,
+      "served_model": null,
+      "used_fallback": false
      },
      {
       "agent_id": 11,
@@ -186,7 +209,9 @@
       "rag_citations": [],
       "vote": "improbable",
       "position_changed": false,
-      "change_reason": null
+      "change_reason": null,
+      "served_model": null,
+      "used_fallback": false
      },
      {
       "agent_id": 12,
@@ -201,9 +226,12 @@
       "rag_citations": [],
       "vote": "improbable",
       "position_changed": false,
-      "change_reason": null
+      "change_reason": null,
+      "served_model": null,
+      "used_fallback": false
      }
     ],
+    "failures": [],
     "breaking_news": null
    },
    {
@@ -225,7 +253,9 @@
       "rag_citations": [],
       "vote": "improbable",
       "position_changed": false,
-      "change_reason": null
+      "change_reason": null,
+      "served_model": null,
+      "used_fallback": false
      },
      {
       "agent_id": 2,
@@ -243,7 +273,9 @@
       "rag_citations": [],
       "vote": "probable",
       "position_changed": false,
-      "change_reason": null
+      "change_reason": null,
+      "served_model": null,
+      "used_fallback": false
      },
      {
       "agent_id": 3,
@@ -261,7 +293,9 @@
       "rag_citations": [],
       "vote": "probable",
       "position_changed": false,
-      "change_reason": null
+      "change_reason": null,
+      "served_model": null,
+      "used_fallback": false
      },
      {
       "agent_id": 4,
@@ -279,7 +313,9 @@
       "rag_citations": [],
       "vote": "improbable",
       "position_changed": false,
-      "change_reason": null
+      "change_reason": null,
+      "served_model": null,
+      "used_fallback": false
      },
      {
       "agent_id": 5,
@@ -297,7 +333,9 @@
       "rag_citations": [],
       "vote": "improbable",
       "position_changed": false,
-      "change_reason": null
+      "change_reason": null,
+      "served_model": null,
+      "used_fallback": false
      },
      {
       "agent_id": 6,
@@ -315,7 +353,9 @@
       "rag_citations": [],
       "vote": "improbable",
       "position_changed": false,
-      "change_reason": null
+      "change_reason": null,
+      "served_model": null,
+      "used_fallback": false
      },
      {
       "agent_id": 7,
@@ -333,7 +373,9 @@
       "rag_citations": [],
       "vote": "improbable",
       "position_changed": false,
-      "change_reason": null
+      "change_reason": null,
+      "served_model": null,
+      "used_fallback": false
      },
      {
       "agent_id": 8,
@@ -351,7 +393,9 @@
       "rag_citations": [],
       "vote": "improbable",
       "position_changed": false,
-      "change_reason": null
+      "change_reason": null,
+      "served_model": null,
+      "used_fallback": false
      },
      {
       "agent_id": 9,
@@ -369,7 +413,9 @@
       "rag_citations": [],
       "vote": "improbable",
       "position_changed": false,
-      "change_reason": null
+      "change_reason": null,
+      "served_model": null,
+      "used_fallback": false
      },
      {
       "agent_id": 10,
@@ -387,7 +433,9 @@
       "rag_citations": [],
       "vote": "improbable",
       "position_changed": false,
-      "change_reason": null
+      "change_reason": null,
+      "served_model": null,
+      "used_fallback": false
      },
      {
       "agent_id": 11,
@@ -405,7 +453,9 @@
       "rag_citations": [],
       "vote": "improbable",
       "position_changed": false,
-      "change_reason": null
+      "change_reason": null,
+      "served_model": null,
+      "used_fallback": false
      },
      {
       "agent_id": 12,
@@ -423,9 +473,12 @@
       "rag_citations": [],
       "vote": "improbable",
       "position_changed": false,
-      "change_reason": null
+      "change_reason": null,
+      "served_model": null,
+      "used_fallback": false
      }
     ],
+    "failures": [],
     "breaking_news": null
    },
    {
@@ -447,7 +500,9 @@
       "rag_citations": [],
       "vote": "improbable",
       "position_changed": false,
-      "change_reason": null
+      "change_reason": null,
+      "served_model": null,
+      "used_fallback": false
      },
      {
       "agent_id": 2,
@@ -465,7 +520,9 @@
       "rag_citations": [],
       "vote": "probable",
       "position_changed": false,
-      "change_reason": null
+      "change_reason": null,
+      "served_model": null,
+      "used_fallback": false
      },
      {
       "agent_id": 3,
@@ -483,7 +540,9 @@
       "rag_citations": [],
       "vote": "probable",
       "position_changed": false,
-      "change_reason": null
+      "change_reason": null,
+      "served_model": null,
+      "used_fallback": false
      },
      {
       "agent_id": 4,
@@ -501,7 +560,9 @@
       "rag_citations": [],
       "vote": "improbable",
       "position_changed": false,
-      "change_reason": null
+      "change_reason": null,
+      "served_model": null,
+      "used_fallback": false
      },
      {
       "agent_id": 5,
@@ -519,7 +580,9 @@
       "rag_citations": [],
       "vote": "improbable",
       "position_changed": false,
-      "change_reason": null
+      "change_reason": null,
+      "served_model": null,
+      "used_fallback": false
      },
      {
       "agent_id": 6,
@@ -537,7 +600,9 @@
       "rag_citations": [],
       "vote": "improbable",
       "position_changed": false,
-      "change_reason": null
+      "change_reason": null,
+      "served_model": null,
+      "used_fallback": false
      },
      {
       "agent_id": 7,
@@ -556,7 +621,9 @@
       "rag_citations": [],
       "vote": "improbable",
       "position_changed": false,
-      "change_reason": null
+      "change_reason": null,
+      "served_model": null,
+      "used_fallback": false
      },
      {
       "agent_id": 8,
@@ -574,7 +641,9 @@
       "rag_citations": [],
       "vote": "improbable",
       "position_changed": false,
-      "change_reason": null
+      "change_reason": null,
+      "served_model": null,
+      "used_fallback": false
      },
      {
       "agent_id": 9,
@@ -592,7 +661,9 @@
       "rag_citations": [],
       "vote": "improbable",
       "position_changed": false,
-      "change_reason": null
+      "change_reason": null,
+      "served_model": null,
+      "used_fallback": false
      },
      {
       "agent_id": 10,
@@ -610,7 +681,9 @@
       "rag_citations": [],
       "vote": "improbable",
       "position_changed": false,
-      "change_reason": null
+      "change_reason": null,
+      "served_model": null,
+      "used_fallback": false
      },
      {
       "agent_id": 11,
@@ -628,7 +701,9 @@
       "rag_citations": [],
       "vote": "improbable",
       "position_changed": false,
-      "change_reason": null
+      "change_reason": null,
+      "served_model": null,
+      "used_fallback": false
      },
      {
       "agent_id": 12,
@@ -646,9 +721,12 @@
       "rag_citations": [],
       "vote": "improbable",
       "position_changed": false,
-      "change_reason": null
+      "change_reason": null,
+      "served_model": null,
+      "used_fallback": false
      }
     ],
+    "failures": [],
     "breaking_news": null
    }
   ],
@@ -663,37 +741,40 @@
     "round_num": 0,
     "convergence_index": 0.0,
     "shannon_entropy": 1.2806721295208872,
-    "polarization": 0.7311478476611902,
+    "polarization": 0.3595505617977528,
     "votes": {
      "probable": 2,
      "improbable": 10,
      "abstention": 0
     },
-    "mean_conviction": 7.416666666666667
+    "mean_conviction": 7.416666666666667,
+    "missing_responses": 0
    },
    {
     "round_num": 1,
-    "convergence_index": 0.07476635514018704,
+    "convergence_index": -0.24105461393596994,
     "shannon_entropy": 1.3250112108241772,
-    "polarization": 0.5994367078704427,
+    "polarization": 0.36363636363636365,
     "votes": {
      "probable": 2,
      "improbable": 10,
      "abstention": 0
     },
-    "mean_conviction": 8.25
+    "mean_conviction": 8.25,
+    "missing_responses": 0
    },
    {
     "round_num": 2,
-    "convergence_index": -0.009345794392523255,
+    "convergence_index": -0.2881355932203389,
     "shannon_entropy": 1.188721875540867,
-    "polarization": 0.7987421383647797,
+    "polarization": 0.35294117647058826,
     "votes": {
      "probable": 2,
      "improbable": 10,
      "abstention": 0
     },
-    "mean_conviction": 8.5
+    "mean_conviction": 8.5,
+    "missing_responses": 0
    }
   ],
   "flip_rate": {

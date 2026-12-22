@@ -13,6 +13,7 @@ from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, PlainTextResponse, Response
 
 from src.analytics.export import debate_to_csv, debate_to_json
+from src.analytics.summary import compute_metrics
 from src.api.schemas import DebateStatus, StartDebateRequest, StartDebateResponse
 from src.api.service import DebateService
 from src.config_loader import load_topics
@@ -135,13 +136,9 @@ def create_app(service: DebateService) -> FastAPI:
 
     @app.get("/debates/{debate_id}/metrics")
     async def get_metrics(debate_id: str) -> dict:
-        metrics = service.metrics(debate_id)
-        if metrics is None:
-            stored = await service.load(debate_id)
-            metrics = stored.metrics if stored else None
-        if metrics is None:
-            raise HTTPException(status_code=404, detail="no metrics yet")
-        return metrics.model_dump(mode="json")
+        # Recomputed from the replies, so a stored debate never shows an old definition.
+        state = await _resolve_state(service, debate_id)
+        return compute_metrics(state).model_dump(mode="json")
 
     @app.get("/debates/{debate_id}/export.json", include_in_schema=True)
     async def export_json(debate_id: str) -> Response:
