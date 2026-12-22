@@ -1,4 +1,9 @@
-# Comparative analysis (spec §9)
+# First sweep, June 2026 (spec §9)
+
+> **Do not draw conclusions from these averages.** They use the former metrics (conviction
+> only, vote ignored) and cannot be recomputed: the raw debates were not kept. Half of the
+> debates (S2) asked a question whose votes cannot be interpreted. Config C used synthetic
+> notes wrongly attributed to real institutions. Two debates per configuration.
 
 | Config | Description | Runs | Converged | Avg rounds | Avg IC | Avg polarization | Avg entropy | Avg communities |
 |---|---|---|---|---|---|---|---|---|

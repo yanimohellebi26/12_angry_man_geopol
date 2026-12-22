@@ -6,12 +6,13 @@
 debates round by round, with no API key and no LLM call (see [Replay mode](#replay-mode-static-demo-no-api-key)).
 
 Twelve LLM agents with distinct geopolitical personas debate a question in structured
-rounds, vote, react to each other, and optionally ground their arguments in a retrieved
-media corpus. The system then measures **how their opinions move**: convergence,
+rounds, vote, react to each other, and optionally ground their arguments in retrieved
+notes. The system then measures **how their opinions move**: convergence,
 entropy, polarization, who influences whom, and which camps form.
 
 The research question: *does model heterogeneity, and grounding by retrieval (RAG),
-change how a group of LLM agents converges or polarizes?*
+change how a group of LLM agents converges or polarizes?* The debates recorded so far
+do not answer it (see [Results](#results-so-far)).
 
 > Academic project — M1 BDIA, Université de Bourgogne. Full design and research
 > questions: [`Projet1_12_Angry_Agents_Geopolitique.pdf`](Projet1_12_Angry_Agents_Geopolitique.pdf)
@@ -26,16 +27,18 @@ change how a group of LLM agents converges or polarizes?*
   retries with exponential backoff, a per-provider concurrency cap and cost accounting.
 - **Strict JSON contract** for every turn (position, conviction 1–10, targeted agents,
   arguments, citations, vote), validated with Pydantic, with one correction retry and
-  a safe abstention, so one malformed reply cannot kill a debate.
-- **3-layer RAG** (embed → Qdrant vector search → Cohere rerank) over a frozen corpus,
-  injected into prompts for Config C.
-- **Opinion-dynamics analytics**: convergence index, Shannon entropy, polarization
-  (bimodality), flip rates, citation-based influence graph (PageRank), Louvain
+  no invented opinion: a reply that never comes is recorded as missing, left out of the
+  metrics and reported as a failure rate. Each reply names the model that served it.
+- **RAG** (embed → Qdrant vector search) over six frozen synthetic notes, injected into
+  prompts for Config C. A Cohere rerank step is optional and was not used in any result
+  below.
+- **Opinion-dynamics analytics**: convergence index and polarization on signed
+  opinions, Shannon entropy, flip rates, citation-based influence graph (PageRank), Louvain
   communities.
 - **FastAPI REST + WebSocket** API streaming each round live to a **D3 dashboard**,
   with PostgreSQL persistence and JSON/CSV export.
-- **Experiment runner** for the A/B/C protocol, plus an aggregation script that
-  produces the comparison table below.
+- **Experiment runners** for the A/B/C protocol, on hosted APIs or on open-weight models
+  served locally, with 95% intervals.
 
 ## Architecture
 
@@ -73,11 +76,11 @@ flowchart LR
 | Live scraping engine | `src/scraping` | **not started** |
 | Fine-tuned agents (Config D) | — | **not started** |
 
-## RAG pipeline (3 layers)
+## RAG pipeline (2 layers + optional rerank)
 
 ```mermaid
 flowchart LR
-    C["data/corpus/<br/>6 frozen documents<br/>(Markdown + frontmatter)"] --> CH["Chunker<br/>overlapping windows"]
+    C["data/corpus/<br/>6 synthetic notes<br/>(Markdown + frontmatter)"] --> CH["Chunker<br/>overlapping windows"]
     CH --> E1
     subgraph L1["① Embedding"]
         E1["HashEmbedder<br/>lexical, offline (default)"]
@@ -98,10 +101,13 @@ flowchart LR
     P --> A["Agents cite sources<br/>in rag_citations"]
 ```
 
-- **Corpus.** Six short French briefs (about 750 words in total) attributed to RAND,
-  International Crisis Group, SIPRI, Chatham House, Carnegie and Reuters, covering the
-  three debate topics. It is frozen on purpose: repeated runs are only comparable
-  against the same snapshot.
+- **Corpus.** Six short French notes (about 700 words in total) **written for this
+  project**. They are synthetic: they quote no publication and carry no source, so they
+  test the mechanism (does shared text move the group?), not the value of real reporting.
+  Until 2026-12-22 they were wrongly attributed to RAND, International Crisis Group,
+  SIPRI, Chatham House, Carnegie and Reuters, which never wrote them. The prompt now
+  presents them as synthetic notes. The corpus is frozen on purpose: repeated runs are
+  only comparable against the same snapshot.
 - **Layer ①.** The default `HashEmbedder` (hashed bag-of-words, L2-normalised) needs no
   model download, so the pipeline and its tests run offline. `FastEmbedEmbedder`
   (BGE via ONNX, no torch) is the semantic upgrade (`uv sync --extra rag`).
@@ -112,60 +118,93 @@ flowchart LR
   agents. Per-agent source lists (`rag_sources` in `config/agents.yaml`) are declared
   but not used for filtering yet.
 
-## Results: comparative experiment (spec §9)
+## Results so far
 
-A first sweep with all **12 agents**, on topics **S1** (*Is a third world war likely
-within 5 years?*) and **S2** (*Can a direct Iran–Israel conflict stay regional?*),
-max 3 rounds, temperature 0.7, **one run per topic × configuration**:
+**No conclusion yet on the effect of the model mix or of RAG.** There are too few debates,
+and half of the first sweep used a badly worded question.
 
-- **A — Homogeneous:** every agent keeps its persona but runs on the same model (GPT-5 mini).
-- **B — Heterogeneous:** each agent runs on its own model.
-- **C — Heterogeneous + RAG:** B, plus the five retrieved citations in every prompt
-  (default lexical embedder, no reranking).
+### First sweep, June 2026
 
-| Config | Description | Runs | Converged | Avg rounds | Avg IC | Avg polarization | Avg entropy | Avg communities |
-|---|---|---|---|---|---|---|---|---|
-| A | Homogeneous (same model) | 2 | 100% | 1.5 | +0.20±0.20 | 0.43±0.16 | 1.26 | 2.0 |
-| B | Heterogeneous | 2 | 50% | 2.5 | +0.08±0.08 | 0.65±0.11 | 1.81 | 3.5 |
-| C | Heterogeneous + RAG | 2 | 50% | 2.5 | -0.28±0.24 | 0.68±0.12 | 1.92 | 5.0 |
+All 12 agents, max 3 rounds, temperature 0.7, **one run per topic × configuration**:
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/img/abc-results-dark.svg">
-  <img src="docs/img/abc-results-light.svg" alt="Four small charts comparing configurations A, B and C: convergence index +0.20, +0.08, -0.28; polarization 0.43, 0.65, 0.68; entropy 1.26, 1.81, 1.92; communities 2.0, 3.5, 5.0. Each column is the mean of two debates, shown as dots.">
-</picture>
+- **A, homogeneous:** every agent keeps its persona but runs on the same model (GPT-5 mini).
+- **B, heterogeneous:** each agent runs on its own model.
+- **C, heterogeneous + RAG:** B, plus five retrieved citations in every prompt (default
+  lexical embedder, no reranking).
 
-What it suggests: from A to B to C, the group converges less often, its convictions
-spread out (higher entropy, lower convergence index), polarization rises and more
-distinct camps appear. Same-model agents agree quickly despite different personas;
-adding retrieved sources does not pull heterogeneous agents together.
+| Config | Topic | Rounds played | Converged | Readable? |
+|---|---|---|---|---|
+| A | S1: a third world war within 5 years? | 1 | yes | yes |
+| B | S1 | 3 | no | yes |
+| C | S1 | 2 | yes | yes, but with the misattributed notes |
+| A | S2: former question on Iran and Israel | 2 | yes | **no** |
+| B | S2 | 2 | yes | **no** |
+| C | S2 | 3 | no | **no** |
 
-**Caveat:** two runs per configuration. This is a trend to test, not a statistically
-significant result. The full protocol (10 repetitions per cell) has not been run yet.
+Read it with these limits:
 
-Raw data: [`analysis/sweep_12agent/runs.csv`](analysis/sweep_12agent/runs.csv) (one
-row per debate). The table is regenerated from it with:
+- **The S2 votes cannot be interpreted.** The question asked two opposite things at once
+  (*"can it stay regional, or will it spread?"*) and the prompt did not define the votes,
+  so agents who wrote the same thing voted both ways. This also affects the first S2
+  recording of the demo (published 8 / 4), now replaced. S2 is 3 of the 6 debates here.
+- **Config C used the notes in their former version**, attributed to real institutions
+  (see [RAG pipeline](#rag-pipeline-2-layers--optional-rerank)).
+- **A failed call counted as an abstention**, which was enough to prevent the unanimity
+  of 12 votes that "converged" requires. It is now recorded as missing.
+- **Two debates per configuration** cannot separate an effect from chance.
+
+The averages once published here (convergence index, polarization, entropy, communities per
+configuration) are kept in
+[`analysis/sweep_12agent/comparison.md`](analysis/sweep_12agent/comparison.md) with a
+warning: they used the former metrics, which ignored the vote, and **cannot be recomputed**
+because the raw debates of that sweep were not kept.
+
+### Does a single model converge?
+
+Not reliably. Five debates in configuration A are on record, and **2 of 5 converged**: the
+two of June (GPT-5 mini), and none of the three demo debates of December (Gemini 3.5
+Flash). They mix two models, and one of the two that converged is the unreadable S2.
+
+### Next: open-weight comparison
+
+[`scripts/run_open_weights.py`](scripts/run_open_weights.py) prepares the comparison that
+could answer the question. It has only been tried on a tiny sample so far:
+
+- configuration A repeated on **each** of 4 open-weight models, to separate the effect of
+  the model from the effect of mixing;
+- B and C deal the same models over the 12 seats, shifted at every repetition, so that no
+  persona is tied to a model; C reuses B's seating, which allows a paired comparison;
+- 10 repetitions per cell, 2 topics, always 3 rounds, no fallback model;
+- raw debates archived with the model that served each reply, failure rate per condition,
+  95% intervals, final polarization as the main outcome.
 
 ```bash
-mkdir -p /tmp/sweep && cp analysis/sweep_12agent/runs.csv /tmp/sweep/summary.csv
-uv run python scripts/analyze_experiment.py --results-dir /tmp/sweep --out /tmp/sweep/out
-uv run python scripts/plot_results.py      # the figure above (docs/img/, no plotting deps)
+# any OpenAI-compatible server; Ollama needs OLLAMA_CONTEXT_LENGTH=16384
+uv run python scripts/run_open_weights.py --base-url http://127.0.0.1:11434/v1   # resumable
+uv run python scripts/analyze_open_weights.py    # -> analysis/open_weights/
 ```
 
 ### Metrics
 
-Computed per round on the vector of agents' convictions (`src/analytics`):
+Computed per round (`src/analytics`). Convergence and polarization use each agent's
+**signed opinion**: `+conviction` for *probable*, `−conviction` for *improbable*, `0` for an
+abstention.
 
 | Metric | Definition |
 |---|---|
-| Convergence index (IC) | `1 − Var(conviction at round t) / Var(conviction at round 0)`. 1 = consensus, ≤ 0 = spread grows |
-| Shannon entropy | Entropy (bits) of the conviction distribution over 10 bins |
-| Polarization | Sarle's bimodality coefficient (> 0.555 ⇒ two camps) |
-| Flip rate | Vote changes per agent / number of round transitions |
+| Convergence index (IC) | `1 − Var(opinions at round t) / Var(opinions at round 0)`. 1 = everyone holds the same opinion, 0 = same spread as in the first round, below 0 = opinions spread out |
+| Polarization | `2 × min(W₊, W₋) / (W₊ + W₋) × (1 − abstentions / n)`, where W₊ and W₋ are the total convictions of the two camps. 0 = a single camp, 1 = two camps of equal weight |
+| Shannon entropy | Entropy (bits) of the convictions over 10 bins: how much agents differ in *certainty*, whatever they vote |
+| Flip rate | Vote changes / transitions between two consecutive rounds the agent answered |
 | Influence | PageRank on the directed graph "agent *i* targeted agent *j*" |
-| Communities | Louvain on the same graph (seed 42) |
+| Communities | Louvain on the same graph (seed 42): who answers whom, not who agrees with whom |
+
+Until 2026-12-22 both used conviction alone, and polarization was Sarle's bimodality
+coefficient: a debate that agreed 12 to 0 could score as "two camps", and the published
+convergence of S2 and S3 had the wrong sign.
 
 A debate converges when one decisive vote (*probable* / *improbable*) reaches the
-threshold, by default every seated agent.
+threshold, by default every agent who answered.
 
 ## Dashboard
 
@@ -178,17 +217,21 @@ and entropy, and the full transcript. Live debates need provider keys in `.env`.
 ![The dashboard replaying the recorded S3 debate (BRICS): twelve agents around the table, coloured by vote, with the per-round metrics and the transcript](docs/img/dashboard-replay.png)
 
 The [live demo](https://12-angry-agents.vercel.app) replays three real debates, recorded
-on 2026-12-14 with all 12 personas on **gemini-3.5-flash through Vertex AI** (Config A:
+on 2026-12-14 (S1, S3) and 2026-12-22 (S2, new question) with all 12 personas on **gemini-3.5-flash through Vertex AI** (Config A:
 same model for everyone, no RAG), up to 3 rounds, consensus threshold = all 12 agents:
 
 | Topic | Final votes (probable / improbable / abstention) | Converged | Final IC | Final polarization | Most influential |
 |---|---|---|---|---|---|
-| S1: a third world war within 5 years? | 2 / 10 / 0 | no | -0.01 | 0.80 | #2 Pro-Iran |
-| S2: can an Iran–Israel conflict stay regional? | 8 / 4 / 0 | no | +0.59 | 0.34 | #3 Pro-Israel |
-| S3: will the BRICS replace the Western order? | 3 / 7 / 2 | no | +0.31 | 0.48 | #2 Pro-Iran |
+| S1: a third world war within 5 years? | 2 / 10 / 0 | no | -0.29 | 0.35 | #2 Pro-Iran |
+| S2: will a direct Iran–Israel conflict spread beyond the Middle East? | 10 / 2 / 0 | no | -0.36 | 0.29 | #11 Chinese diplomat |
+| S3: will the BRICS replace the Western order? | 3 / 7 / 2 | no | -0.34 | 0.47 | #2 Pro-Iran |
+
+In all three, no camp gains or loses an agent between the first and the last round, while
+convictions rise: opinions spread out (negative IC). For S2, the 12 final positions were
+reread against their votes, and each vote matches its text.
 
 These are single demo runs, not part of the A/B/C sweep above. They were recorded with
-this command (run once for S1, then once for S2 and S3):
+this command (one run per topic or two):
 
 ```bash
 uv run python scripts/run_experiment.py --configs A --topics S1 S2 S3 \
@@ -253,18 +296,18 @@ uv run pytest                      # full suite + coverage report
 uv run pytest --no-cov -q          # quick run
 ```
 
-114 tests, all offline: LLM calls go through a fake router, the RAG tests use
+154 tests, all offline: LLM calls go through a fake router, the RAG tests use
 an in-memory Qdrant and a dependency-free embedder. The 8 persistence tests
 (`tests/test_persistence.py`) need PostgreSQL (`docker compose up -d postgres`)
 and are **skipped** when it is not reachable, so the suite is green with or
-without Docker (106 passed + 8 skipped vs. 114 passed). CI runs them against a
+without Docker (146 passed + 8 skipped vs. 154 passed). CI runs them against a
 PostgreSQL service.
 
 ## Project layout
 
 ```
 config/            agents.yaml (12 personas, models, fallbacks) · topics.yaml · sources.yaml
-data/corpus/       frozen RAG corpus (6 documents)
+data/corpus/       frozen RAG corpus (6 synthetic notes)
 src/models/        Pydantic contracts: AgentResponse, DebateState, configs
 src/router/        LiteLLM router: retry, fallback, per-provider concurrency, cost
 src/agents/        prompt builder (persona, debate history, SOURCES block)
@@ -275,7 +318,7 @@ src/persistence/   SQLAlchemy async models + repository (PostgreSQL)
 src/api/           FastAPI app (REST + WebSocket) and debate service
 frontend/          single-page D3 dashboard
 scripts/           smoke tests, experiment runner, analysis, server
-analysis/          committed results of the 12-agent sweep
+analysis/          committed results of the June 2026 sweep
 ```
 
 ## Scope note

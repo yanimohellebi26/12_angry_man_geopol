@@ -1,44 +1,20 @@
-# 12 Angry Agents — Geopolitical Debate Simulation
+# 12 Angry Agents — geopolitical debate simulation
 
-## Tagline
-Multi-agent LLM debate system where 12 AI agents argue geopolitics, grounded by real-time media via RAG.
+**Tagline.** Twelve LLM agents with geopolitical personas debate a closed question, vote,
+and the system measures how their opinions move.
 
-## Description
-A research-grade multi-agent system where 12 heterogeneous LLM agents (GPT, Claude, Gemini, Grok, DeepSeek, Llama, Qwen…) debate geopolitical questions. Each agent is grounded by a 3-layer RAG pipeline pulling from 60+ multilingual media sources. The system measures opinion dynamics, convergence, and polarization using mathematical metrics (Shannon entropy, Granger causality, DTW).
+**Description.** The 12 agents run on 9 model families from 7 API providers (LiteLLM), or
+all on one model. Every turn follows a JSON contract validated with Pydantic. An optional
+RAG step (Qdrant) injects notes from a small frozen corpus, written for the project. A D3
+dashboard shows each round: votes, convergence and polarization on signed opinions,
+entropy, influence (PageRank) and communities (Louvain).
 
-## Motivation
-Studying how AI agents with different architectures and training data form, shift, and polarize opinions on real-world issues — a computational laboratory for opinion dynamics research.
+**Status.** Working prototype, with a [replay demo](https://12-angry-agents.vercel.app) of
+three recorded debates. The first sweep is too small to conclude on the effect of the
+model mix or of RAG; a larger comparison on open-weight models is ready to run. Live media
+scraping and fine-tuned agents were planned and have not been built.
 
-## Tech Stack
-- **Backend**: Python, FastAPI, Celery, Redis
-- **AI/ML**: LangGraph, LiteLLM, Qdrant (vector DB), Scrapy, Playwright
-- **Analysis**: NumPy, SciPy, NetworkX, D3.js
-- **Frontend**: Next.js, React, D3.js
-- **Database**: PostgreSQL, Qdrant
-- **DevOps**: Docker
+**Tech stack.** Python, FastAPI, WebSocket, LiteLLM, Pydantic, Qdrant, PostgreSQL,
+SQLAlchemy, NumPy, SciPy, NetworkX, D3.js, Docker, pytest, GitHub Actions.
 
-## Key Features
-- 12 heterogeneous LLM agents with distinct reasoning profiles
-- 60+ multilingual media source scraping engine (RSS + Playwright)
-- 3-layer RAG pipeline (static corpus, dynamic scraping, debate memory)
-- Real-time convergence metrics (Shannon entropy, Granger causality, DTW)
-- 120 experimental runs with statistical analysis and bootstrap confidence intervals
-
-## Skills Demonstrated
-- Multi-agent orchestration with LangGraph
-- Advanced RAG architecture design
-- Statistical analysis and research methodology
-- Web scraping at scale
-- Async Python and distributed task processing
-
-## Category
-`AI/ML` · `Research` · `NLP` · `Multi-Agent Systems`
-
-## Status
-In Progress
-
-## Complexity
-⭐⭐⭐⭐⭐ Advanced
-
-## Links
-- GitHub: https://github.com/yanimohellebi26/12_angry_man_geopol
+**Link.** <https://github.com/yanimohellebi26/12_angry_man_geopol>
