@@ -1,402 +1,83 @@
 <!DOCTYPE html>
-<html lang="fr">
+<!-- data-mode: "replay" on a static host; src/api/app.py serves the page with "live". -->
+<html lang="fr" data-mode="replay">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>12 Angry Agents — Dashboard</title>
-  <link rel="icon" href="data:," />
-  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
-  <style>
-    :root { --bg:#0f1115; --panel:#1a1d24; --line:#2a2e38; --txt:#e6e9ef; --muted:#8b93a7;
-            --prob:#2ecc71; --improb:#e74c3c; --abs:#95a5a6; --accent:#f1c40f; }
-    * { box-sizing: border-box; }
-    body { margin:0; background:var(--bg); color:var(--txt);
-           font-family:"Segoe UI",system-ui,sans-serif; }
-    header { padding:14px 20px; border-bottom:1px solid var(--line);
-             display:flex; align-items:baseline; gap:14px; }
-    header h1 { font-size:18px; margin:0; }
-    header .sub { color:var(--muted); font-size:13px; }
-    .controls { display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap;
-                padding:14px 20px; border-bottom:1px solid var(--line); }
-    .controls label { display:block; font-size:11px; color:var(--muted); margin-bottom:4px; }
-    select, input, button { background:var(--panel); color:var(--txt);
-            border:1px solid var(--line); border-radius:6px; padding:7px 10px; font-size:13px; }
-    button { background:var(--accent); color:#1a1d24; font-weight:600; cursor:pointer; border:none; }
-    button:disabled { opacity:.5; cursor:default; }
-    .hide { display:none !important; }
-    .group { display:contents; }
-    #status { padding:10px 20px; font-size:13px; color:var(--muted);
-              border-bottom:1px solid var(--line); }
-    #status b { color:var(--txt); }
-    #question { padding:12px 20px; border-bottom:1px solid var(--line); }
-    #question .q { font-size:15px; font-weight:600; }
-    #question .votes { font-size:12px; color:var(--muted); margin-top:4px; line-height:1.5; }
-    .hint { font-size:11px; color:var(--muted); margin-top:8px; line-height:1.45; }
-    main { display:grid; grid-template-columns:minmax(420px,1fr) 380px; gap:16px; padding:16px 20px; }
-    .panel { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px; }
-    .panel h2 { font-size:13px; text-transform:uppercase; letter-spacing:.5px;
-                color:var(--muted); margin:0 0 10px; }
-    .legend { font-size:12px; color:var(--muted); display:flex; gap:14px; margin-top:8px; }
-    .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:5px; }
-    .metric-row { display:flex; justify-content:space-between; font-size:13px; padding:3px 0; }
-    .metric-row span:last-child { font-variant-numeric:tabular-nums; }
-    #transcript { max-height:340px; overflow-y:auto; }
-    .turn { border-left:2px solid var(--line); padding:4px 0 4px 10px; margin-bottom:6px; }
-    .turn .who { font-weight:600; font-size:13px; }
-    .turn .pos { font-size:12px; color:var(--muted); }
-    .vote-tag { font-size:10px; padding:1px 6px; border-radius:8px; margin-left:6px; }
-    text { fill:var(--txt); }
-  </style>
+  <title>12 Angry Agents : douze agents IA débattent de géopolitique</title>
+  <meta name="description" content="Douze personnages joués par une IA débattent d'une question géopolitique, se répondent et votent. Trois débats enregistrés, à rejouer tour par tour." />
+  <meta name="theme-color" content="#e4e9ec" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23e4e9ec' stroke='%2315191c' stroke-width='3'/%3E%3Cpath d='M6 9Q16 18 27 13' fill='none' stroke='%23c23a22' stroke-width='3'/%3E%3C/svg%3E" />
+  <link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="assets/style.css" />
 </head>
 <body>
-  <header>
+  <header class="top">
     <h1>12 Angry Agents</h1>
-    <span class="sub">Simulation multi-agents de débat géopolitique — dashboard live</span>
+    <p>Douze personnages joués par une IA débattent, se répondent et votent.</p>
+    <nav aria-label="Liens du projet">
+      <a href="https://github.com/yanimohellebi26/12_angry_man_geopol">Code sur GitHub</a>
+      <a href="https://hemicycle-12.vercel.app">Hémicycle 12, la suite</a>
+    </nav>
   </header>
 
-  <div class="controls">
-    <div id="live-controls" class="group">
-      <div><label>Sujet</label><select id="topic"></select></div>
-      <div><label>Tours max</label><input id="rounds" type="number" value="3" min="1" max="20" style="width:70px"></div>
-      <div><label>Agents</label><select id="agents" multiple size="1" style="min-width:220px;height:36px"></select></div>
-      <button id="start">▶ Lancer le débat</button>
-    </div>
-    <div id="replay-controls" class="group hide">
-      <div><label>Débat enregistré</label><select id="recording" style="max-width:640px"></select></div>
-      <div><label>Vitesse</label>
-        <select id="speed">
-          <option value="2600">lente</option>
-          <option value="1400" selected>normale</option>
-          <option value="500">rapide</option>
-        </select>
-      </div>
-      <button id="replay">▶ Rejouer</button>
-    </div>
-  </div>
-
-  <div id="status">Connexion…</div>
-  <div id="question" class="hide"></div>
-
   <main>
-    <div class="panel">
-      <h2>Table ronde</h2>
-      <svg id="table" width="100%" height="440" viewBox="0 0 560 440"></svg>
-      <div class="legend">
-        <span><span class="dot" style="background:var(--prob)"></span>probable</span>
-        <span><span class="dot" style="background:var(--improb)"></span>improbable</span>
-        <span><span class="dot" style="background:var(--abs)"></span>abstention</span>
-        <span><span class="dot" style="background:var(--accent)"></span>plus influent</span>
-        <span>taille = conviction · flèches = citations</span>
-      </div>
-    </div>
+    <section class="room" aria-label="Le débat">
+      <div class="brief">
+        <div id="picker" class="picker" role="group" aria-label="Choisir un débat"></div>
+        <form id="launch" class="launch" hidden>
+          <label>Sujet <select id="topic"></select></label>
+          <label>Tours <input id="rounds" type="number" value="3" min="1" max="20" /></label>
+          <details>
+            <summary>Agents invités : <span id="n-agents">12</span></summary>
+            <div id="agents"></div>
+          </details>
+          <button class="primary">Lancer le débat</button>
+        </form>
 
-    <div>
-      <div class="panel" style="margin-bottom:16px">
-        <h2>Métriques par tour</h2>
-        <svg id="chart" width="100%" height="150" viewBox="0 0 350 150"></svg>
-        <div id="scalars"></div>
-        <div class="hint">Convergence et polarisation portent sur l'opinion signée : +conviction si
-          « probable », −conviction si « improbable », 0 si abstention. Convergence : 1 = même opinion
-          pour tous, 0 = dispersion du premier tour, négatif = les opinions s'écartent. Polarisation :
-          0 = un seul camp, 1 = deux camps de même poids.</div>
+        <h2 id="question">Chargement du débat…</h2>
+        <div id="votes" class="votes"></div>
+        <p id="status" class="status" role="status"></p>
+        <div id="player" class="player" hidden>
+          <div id="turns" class="turns" role="group" aria-label="Choisir un tour"></div>
+          <button id="replay" class="primary" type="button">Rejouer</button>
+        </div>
       </div>
-      <div class="panel">
-        <h2>Transcript</h2>
-        <div id="transcript"></div>
+
+      <div class="stage">
+        <svg id="map" role="group" aria-label="Les douze sièges autour du pôle Nord et leurs citations"><g id="coast" fill="none"></g><g id="debate"></g></svg>
       </div>
-    </div>
+      <div id="seat" class="seat" aria-live="polite"></div>
+    </section>
+
+    <section class="speeches" hidden aria-labelledby="speeches-title">
+      <h2 id="speeches-title">Ce que chacun répond</h2>
+      <div id="speeches"></div>
+    </section>
+
+    <section class="measures" hidden aria-labelledby="measures-title">
+      <h2 id="measures-title">Comment les opinions bougent</h2>
+      <div id="measures"></div>
+      <p id="network" class="network"></p>
+    </section>
   </main>
 
-  <script>
-    const VOTE_COLOR = { probable: "#2ecc71", improbable: "#e74c3c", abstention: "#95a5a6" };
-    let AGENTS = {};            // agent_id -> {archetype, model}
-    let series = [];            // per-round metric points
-    let ws = null;
-    let replayTimer = null;
-    let note = "";              // replay: configuration + model of the debate on screen
-    const RECORDINGS = {};      // replay: file -> index entry
+  <footer>
+    <div>
+      <p><strong>Première version du projet.</strong> La suite,
+        <a href="https://hemicycle-12.vercel.app">Hémicycle 12</a>, reprend l'idée pour simuler une
+        délibération politique. Le <a href="https://github.com/yanimohellebi26/12_angry_man_geopol">code
+        de 12 Angry Agents</a> est public.</p>
+      <p id="provenance"></p>
+    </div>
+    <div>
+      <p>Les personnages sont fictifs et leurs propos générés par un modèle de langage. Ils
+        n'expriment l'avis d'aucun pays ni d'aucune institution.</p>
+      <p>Les sièges sont espacés de 30° autour du pôle : leur place sur la carte n'indique pas un
+        pays. Côtes : Natural Earth. Caractères : Archivo.</p>
+    </div>
+  </footer>
 
-    const esc = (s) => String(s ?? "").replace(/[&<>"']/g,
-      c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-
-    // Live mode when the FastAPI backend answers; otherwise (static hosting, or
-    // ?replay in the URL) replay the recorded debates from replays/.
-    async function init() {
-      const forceReplay = new URLSearchParams(location.search).has("replay");
-      if (!forceReplay && await initLive()) return;
-      await initReplay();
-    }
-
-    async function getJSON(url) {
-      const r = await fetch(url);
-      if (!r.ok || !(r.headers.get("content-type") || "").includes("json")) {
-        throw new Error(`${url}: ${r.status}`);
-      }
-      return r.json();
-    }
-
-    async function initLive() {
-      let topics, agents;
-      try {
-        topics = await getJSON("/topics");
-        agents = await getJSON("/agents");
-      } catch { return false; }
-      const tsel = document.getElementById("topic");
-      for (const [id, q] of Object.entries(topics)) {
-        const o = document.createElement("option");
-        o.value = id; o.textContent = `${id} — ${q}`; tsel.appendChild(o);
-      }
-      const asel = document.getElementById("agents");
-      agents.forEach(a => {
-        AGENTS[a.agent_id] = a;
-        const o = document.createElement("option");
-        o.value = a.agent_id; o.textContent = `${a.agent_id}. ${a.archetype}`;
-        o.selected = true; asel.appendChild(o);
-      });
-      setStatus("Prêt. Choisis un sujet et lance un débat.");
-      return true;
-    }
-
-    async function initReplay() {
-      document.getElementById("live-controls").classList.add("hide");
-      document.getElementById("replay-controls").classList.remove("hide");
-      document.querySelector("header .sub").textContent =
-        "Simulation multi-agents de débat géopolitique — relecture de débats enregistrés";
-      let index;
-      try {
-        index = await getJSON("replays/index.json");
-      } catch {
-        document.getElementById("replay").disabled = true;
-        setStatus("Mode relecture : aucun débat enregistré. Générer <code>frontend/replays/</code> " +
-          "avec <code>scripts/export_replays.py</code>.");
-        return;
-      }
-      Object.values(index.agents || {}).forEach(a => { AGENTS[a.agent_id] = a; });
-      const sel = document.getElementById("recording");
-      index.debates.forEach(d => {
-        RECORDINGS[d.file] = d;
-        const o = document.createElement("option");
-        o.value = d.file;
-        o.textContent = `Config ${d.configuration} · ${d.topic_id} — ${d.question} ` +
-          `(${d.n_agents} agents, ${d.n_rounds} tour${d.n_rounds > 1 ? "s" : ""})`;
-        sel.appendChild(o);
-      });
-      setStatus(`Mode relecture — <b>${index.debates.length}</b> débat(s) enregistré(s), ` +
-        "rejoués tour par tour sans appel à un LLM.");
-      if (index.debates.length) document.getElementById("replay").click();  // autoplay the first
-    }
-
-    const CONFIG_LABEL = { A: "même modèle pour tous", B: "un modèle par agent",
-                           C: "un modèle par agent + RAG", D: "C + agents fine-tunés" };
-    // "vertex/gemini-3.5-flash" -> "gemini-3.5-flash (Vertex AI)"
-    const modelName = (m) => m.startsWith("vertex/") ? `${m.slice(7)} (Vertex AI)` : m;
-
-    function recordingNote(d) {
-      if (!d) return "";
-      const models = (d.models || []).map(modelName).join(", ");
-      return ` · Config ${esc(d.configuration)} (${esc(CONFIG_LABEL[d.configuration] || "")})` +
-        (models ? ` · modèle : <b>${esc(models)}</b>` : "");
-    }
-
-    // Feed a recorded debate to the same handler the WebSocket uses, one round at a time.
-    document.getElementById("replay").onclick = async () => {
-      clearTimeout(replayTimer);
-      const file = document.getElementById("recording").value;
-      const delay = +document.getElementById("speed").value;
-      let rec;
-      try { rec = await getJSON("replays/" + encodeURIComponent(file)); }
-      catch (e) { setStatus("Erreur: " + esc(e.message)); return; }
-      const { state, metrics } = rec;
-      resetView();
-      renderQuestion(state.config);
-      note = recordingNote(RECORDINGS[file]);
-      const last = state.rounds.length - 1;
-      const step = (k) => {
-        handle({
-          type: "round", debate_id: state.debate_id, round_num: k, round: state.rounds[k],
-          metrics: { ...metrics, rounds: metrics.rounds.slice(0, k + 1) },
-          converged: k === last && state.converged,
-        });
-        if (k < last) replayTimer = setTimeout(() => step(k + 1), delay);
-        else handle({ type: "complete" });
-      };
-      step(0);
-    };
-
-    // The question and what each vote claims (absent from recordings older than 2026-12-22).
-    function renderQuestion(config) {
-      const box = document.getElementById("question");
-      const votes = config.vote_probable && config.vote_improbable
-        ? `<div class="votes"><b style="color:var(--prob)">probable</b> : ${esc(config.vote_probable)}<br>` +
-          `<b style="color:var(--improb)">improbable</b> : ${esc(config.vote_improbable)}</div>`
-        : "";
-      box.innerHTML = `<div class="q">${esc(config.question)}</div>${votes}`;
-      box.classList.remove("hide");
-    }
-
-    function resetView() {
-      series = [];
-      note = "";
-      document.getElementById("question").classList.add("hide");
-      document.getElementById("transcript").innerHTML = "";
-      document.getElementById("scalars").innerHTML = "";
-      d3.select("#table").selectAll("*").remove();
-      d3.select("#chart").selectAll("*").remove();
-    }
-
-    document.getElementById("start").onclick = async () => {
-      const topic_id = document.getElementById("topic").value;
-      const max_rounds = +document.getElementById("rounds").value;
-      const agent_ids = [...document.getElementById("agents").selectedOptions].map(o => +o.value);
-      resetView();
-      setStatus("Démarrage…");
-      const resp = await fetch("/debates", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ topic_id, max_rounds, agent_ids })
-      });
-      if (!resp.ok) { setStatus("Erreur: " + (await resp.text())); return; }
-      const { debate_id } = await resp.json();
-      connect(debate_id);
-    };
-
-    function connect(debate_id) {
-      if (ws) ws.close();
-      const proto = location.protocol === "https:" ? "wss" : "ws";
-      ws = new WebSocket(`${proto}://${location.host}/ws/debates/${debate_id}`);
-      document.getElementById("start").disabled = true;
-      ws.onmessage = (ev) => handle(JSON.parse(ev.data));
-      ws.onclose = () => { document.getElementById("start").disabled = false; };
-    }
-
-    function handle(msg) {
-      if (msg.type === "round") {
-        const m = msg.metrics.rounds.at(-1);
-        series.push(m);
-        setStatus(`Débat <b>${esc(msg.debate_id)}</b> · tour <b>${msg.round_num}</b> · ` +
-          `convergé: <b>${msg.converged}</b> · influent: <b>#${msg.metrics.most_influential_agent}</b>` +
-          note);
-        const failures = msg.round.failures || [];
-        renderTable(msg.round.responses, failures, msg.metrics.most_influential_agent);
-        renderScalars(m, msg.metrics);
-        renderChart();
-        renderTranscript(msg.round_num, msg.round.responses, failures);
-      } else if (msg.type === "complete") {
-        setStatus(document.getElementById("status").innerHTML + " · <b>terminé ✓</b>");
-      } else if (msg.type === "error") {
-        setStatus("Erreur: " + esc(msg.error));
-      }
-    }
-
-    function setStatus(html) { document.getElementById("status").innerHTML = html; }
-
-    function renderTable(responses, failures, influential) {
-      const svg = d3.select("#table"); svg.selectAll("*").remove();
-      const W = 560, H = 440, cx = W/2, cy = H/2, R = 165;
-      const byId = {}; responses.forEach(r => byId[r.agent_id] = r);
-      // A silent agent keeps its seat (dashed, empty) instead of shifting everyone around.
-      const ids = [...responses, ...failures].map(r => r.agent_id).sort((a, b) => a - b);
-      const pos = {};
-      ids.forEach((id, i) => {
-        const ang = (i / ids.length) * 2 * Math.PI - Math.PI/2;
-        pos[id] = { x: cx + R*Math.cos(ang), y: cy + R*Math.sin(ang) };
-      });
-      // citation arrows
-      const defs = svg.append("defs");
-      defs.append("marker").attr("id","arrow").attr("viewBox","0 -5 10 10")
-        .attr("refX",18).attr("refY",0).attr("markerWidth",6).attr("markerHeight",6)
-        .attr("orient","auto").append("path").attr("d","M0,-4L8,0L0,4").attr("fill","#4a5168");
-      responses.forEach(r => (r.target_agents||[]).forEach(t => {
-        if (!pos[t] || t === r.agent_id) return;
-        svg.append("line").attr("x1",pos[r.agent_id].x).attr("y1",pos[r.agent_id].y)
-          .attr("x2",pos[t].x).attr("y2",pos[t].y).attr("stroke","#3a4154")
-          .attr("stroke-width",1.2).attr("marker-end","url(#arrow)");
-      }));
-      // nodes
-      ids.forEach(id => {
-        const r = byId[id], p = pos[id];
-        const size = r ? r.conviction_score : 5;
-        const g = svg.append("g");
-        const dot = g.append("circle").attr("cx",p.x).attr("cy",p.y)
-          .attr("r", 9 + size)
-          .attr("fill", r ? VOTE_COLOR[r.vote] : "none")
-          .attr("stroke", id === influential ? "var(--accent)" : r ? "#0f1115" : "#8b93a7")
-          .attr("stroke-width", id === influential ? 3 : 2);
-        if (!r) dot.attr("stroke-dasharray", "4 3");
-        g.append("text").attr("x",p.x).attr("y",p.y+4).attr("text-anchor","middle")
-          .attr("font-size","11px").attr("font-weight","700")
-          .style("fill", r ? "#0f1115" : "#8b93a7").text(id);
-        const arc = (AGENTS[id]?.archetype || "").replace(/^(Le |La |L')/,"");
-        g.append("text").attr("x",p.x).attr("y",p.y - 14 - size)
-          .attr("text-anchor","middle").attr("font-size","10px").attr("fill","var(--muted)")
-          .text(arc.length>18 ? arc.slice(0,17)+"…" : arc);
-      });
-      svg.append("text").attr("x",cx).attr("y",cy-4).attr("text-anchor","middle")
-        .attr("font-size","12px").attr("fill","var(--muted)").text("TABLE");
-    }
-
-    function renderScalars(m, metrics) {
-      const rows = [
-        ["Indice de convergence", m.convergence_index == null ? "n/d" : m.convergence_index.toFixed(2)],
-        ["Polarisation (deux camps)", m.polarization.toFixed(2)],
-        ["Entropie des convictions", m.shannon_entropy.toFixed(2)],
-        ["Conviction moyenne", m.mean_conviction.toFixed(1)],
-        ["Votes", `P${m.votes.probable} / I${m.votes.improbable} / A${m.votes.abstention}`],
-        ["Communautés", (metrics.communities||[]).map(c=>"{"+c.join(",")+"}").join(" ")],
-      ];
-      if (m.missing_responses) rows.push(["Réponses manquantes", m.missing_responses]);
-      document.getElementById("scalars").innerHTML = rows
-        .map(([k,v]) => `<div class="metric-row"><span>${k}</span><span>${v}</span></div>`).join("");
-    }
-
-    function renderChart() {
-      const svg = d3.select("#chart"); svg.selectAll("*").remove();
-      const W=350,H=150,pad=24;
-      if (series.length < 1) return;
-      // The convergence index goes below 0 when opinions spread out: make room for it.
-      const floor = Math.min(0, ...series.map(d => d.convergence_index ?? 0));
-      const x = d3.scaleLinear().domain([0, Math.max(1, series.length-1)]).range([pad, W-8]);
-      const y = d3.scaleLinear().domain([floor < 0 ? floor - 0.1 : 0, 1]).range([H-8, 20]);
-      const lines = {
-        "Convergence": { c:"#3498db", f:d=>d.convergence_index },
-        "Polarisation": { c:"#e67e22", f:d=>d.polarization },
-        "Entropie/3.3": { c:"#9b59b6", f:d=>d.shannon_entropy/Math.log2(10) },
-      };
-      [0, 1].forEach(v => {
-        svg.append("line").attr("x1",pad).attr("y1",y(v)).attr("x2",W-8).attr("y2",y(v)).attr("stroke","#2a2e38");
-        svg.append("text").attr("x",pad-6).attr("y",y(v)+3).attr("text-anchor","end")
-          .attr("font-size","9px").style("fill","var(--muted)").text(v);
-      });
-      Object.entries(lines).forEach(([name,cfg],i) => {
-        const line = d3.line().defined(d=>cfg.f(d) != null).x((_,j)=>x(j)).y(d=>y(cfg.f(d)));
-        svg.append("path").datum(series).attr("fill","none").attr("stroke",cfg.c)
-          .attr("stroke-width",2).attr("d",line);
-        svg.append("text").attr("x",pad+i*100).attr("y",12).attr("font-size","10px")
-          .style("fill",cfg.c).text(name);
-      });
-    }
-
-    function renderTranscript(round_num, responses, failures) {
-      const box = document.getElementById("transcript");
-      const head = document.createElement("div");
-      head.innerHTML = `<div style="color:var(--muted);font-size:11px;margin:8px 0 4px">— TOUR ${round_num} —</div>`;
-      box.appendChild(head);
-      responses.slice().sort((a,b)=>a.agent_id-b.agent_id).forEach(r => {
-        const el = document.createElement("div"); el.className = "turn";
-        el.innerHTML = `<div class="who">#${r.agent_id} ${esc(AGENTS[r.agent_id]?.archetype)}` +
-          `<span class="vote-tag" style="background:${VOTE_COLOR[r.vote]};color:#0f1115">${esc(r.vote)} ${r.conviction_score}/10</span></div>` +
-          `<div class="pos">${esc(r.position)}</div>`;
-        box.appendChild(el);
-      });
-      failures.forEach(f => {
-        const el = document.createElement("div"); el.className = "turn";
-        el.innerHTML = `<div class="who">#${f.agent_id} ${esc(AGENTS[f.agent_id]?.archetype)}</div>` +
-          `<div class="pos">pas de réponse à ce tour (panne ou réponse illisible)</div>`;
-        box.appendChild(el);
-      });
-      box.scrollTop = box.scrollHeight;
-    }
-
-    init();
-  </script>
+  <script src="assets/app.js"></script>
 </body>
 </html>

@@ -1,6 +1,7 @@
 """API tests — service lifecycle, pub/sub, REST endpoints (mocked router)."""
 
 import json
+import re
 
 import pytest
 from fastapi.testclient import TestClient
@@ -179,3 +180,15 @@ def test_rest_meta_endpoints():
     root = client.get("/")
     assert root.status_code == 200
     assert "12 Angry Agents" in root.text
+
+
+def test_dashboard_is_served_in_live_mode_with_its_files():
+    client = TestClient(
+        create_app(DebateService(FakeRouter(_vote_content("probable")), _agents(2)))
+    )
+    page = client.get("/").text
+    assert '<html lang="fr" data-mode="live">' in page
+    linked = re.findall(r'(?:src|href)="(assets/[^"]+)"', page)
+    assert linked
+    for path in [*linked, "assets/polar-map.svg", "replays/index.json"]:
+        assert client.get(f"/{path}").status_code == 200, path

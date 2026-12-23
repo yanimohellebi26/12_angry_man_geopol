@@ -1,6 +1,7 @@
 """Tests for the static replay bundle consumed by the dashboard's replay mode."""
 
 import json
+from pathlib import Path
 
 import pytest
 from src.analytics.export import debate_to_dict
@@ -125,3 +126,14 @@ def test_models_map_is_kept_and_listed_in_the_index():
     bundle = build_replay_bundle([export], AGENTS)
     assert bundle[INDEX_FILE]["debates"][0]["models"] == ["vertex/gemini-3.5-flash"]
     assert bundle["a1.json"]["models"] == models
+
+
+def test_dashboard_restores_the_accents_of_every_published_text():
+    """The page maps the unaccented persona names and questions to proper French."""
+    frontend = Path(__file__).resolve().parents[1] / "frontend"
+    script = (frontend / "assets" / "app.js").read_text(encoding="utf-8")
+    index = json.loads((frontend / "replays" / INDEX_FILE).read_text(encoding="utf-8"))
+    for agent in index["agents"].values():
+        assert json.dumps(agent["archetype"]) + ": [" in script, agent
+    for debate in index["debates"][:2]:  # the third question has no accent to restore
+        assert json.dumps(debate["question"]) + ":" in script, debate["question"]
