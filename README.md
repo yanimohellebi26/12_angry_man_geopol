@@ -16,7 +16,8 @@ do not answer it (see [Results](#results-so-far)).
 
 > Academic project — M1 BDIA, Université de Bourgogne. Full design and research
 > questions: [`Projet1_12_Angry_Agents_Geopolitique.pdf`](Projet1_12_Angry_Agents_Geopolitique.pdf)
-> and [`PLAN.md`](PLAN.md).
+> and [`PLAN.md`](PLAN.md). This is the first version of the project; its successor,
+> [Hémicycle 12](https://hemicycle-12.vercel.app), simulates a political deliberation.
 
 ## Highlights
 
@@ -35,7 +36,7 @@ do not answer it (see [Results](#results-so-far)).
 - **Opinion-dynamics analytics**: convergence index and polarization on signed
   opinions, Shannon entropy, flip rates, citation-based influence graph (PageRank), Louvain
   communities.
-- **FastAPI REST + WebSocket** API streaming each round live to a **D3 dashboard**,
+- **FastAPI REST + WebSocket** API streaming each round live to a **map dashboard**,
   with PostgreSQL persistence and JSON/CSV export.
 - **Experiment runners** for the A/B/C protocol, on hosted APIs or on open-weight models
   served locally, with 95% intervals.
@@ -58,7 +59,7 @@ flowchart LR
     ORCH --> API["FastAPI<br/>REST + WebSocket"]
     AN --> API
     API --> DB[("PostgreSQL")]
-    API --> UI["D3 dashboard<br/>frontend/index.html"]
+    API --> UI["Dashboard<br/>frontend/"]
     ORCH --> RUN["scripts/run_experiment.py<br/>A/B/C batches → CSV"]
 ```
 
@@ -210,11 +211,17 @@ threshold, by default every agent who answered.
 
 `scripts/serve.py` serves the API and the dashboard at <http://127.0.0.1:8000>. Pick a
 topic and the agents, start a debate, and each round is streamed over WebSocket: the
-agents sit around a D3 "table" (colour = vote, size = conviction, arrows = who answered
-whom, gold ring = most influential), with live curves for convergence, polarization
-and entropy, and the full transcript. Live debates need provider keys in `.env`.
+agents sit around a polar map (black = *probable*, vermilion = *improbable*, hatching =
+abstention, size = conviction, double ring = most influential) and every citation is drawn as
+a route from one seat to another. Selecting a seat isolates its exchanges. Below the map: what
+each agent answered, grouped by vote, and the metrics round by round. Seats are evenly spaced;
+their place on the map does not stand for a country. Live debates need provider keys in `.env`.
 
-![The dashboard replaying the recorded S3 debate (BRICS): twelve agents around the table, coloured by vote, with the per-round metrics and the transcript](docs/img/dashboard-replay.png)
+The page is plain HTML, CSS and SVG with no library. The coastlines come from Natural Earth
+(public domain) through [`scripts/build_map.mjs`](scripts/build_map.mjs); the typeface is Archivo
+([OFL](frontend/assets/archivo-OFL.txt)).
+
+![The dashboard replaying the recorded S3 debate (BRICS): twelve agents around a polar map, coloured by vote, with their citations drawn as routes](docs/img/dashboard-replay.png)
 
 The [live demo](https://12-angry-agents.vercel.app) replays three real debates, recorded
 on 2026-12-14 (S1, S3) and 2026-12-22 (S2, new question) with all 12 personas on **gemini-3.5-flash through Vertex AI** (Config A:
@@ -242,9 +249,9 @@ uv run python scripts/export_replays.py results/<stamp>/*.json
 
 ### Replay mode (static demo, no API key)
 
-When no backend answers (static hosting) or the URL has `?replay`, the dashboard
-switches to replay mode: it lists the recorded debates found in `frontend/replays/`
-and plays them round by round through the same rendering code, without any LLM call.
+On a static host, or when the URL has `?replay`, the dashboard is in replay mode (the API
+serves the same page marked `data-mode="live"`): it lists the recorded debates found in
+`frontend/replays/` and plays them round by round through the same rendering code, without any LLM call.
 
 ```bash
 # build frontend/replays/ from recorded debates
@@ -296,11 +303,11 @@ uv run pytest                      # full suite + coverage report
 uv run pytest --no-cov -q          # quick run
 ```
 
-154 tests, all offline: LLM calls go through a fake router, the RAG tests use
+156 tests, all offline: LLM calls go through a fake router, the RAG tests use
 an in-memory Qdrant and a dependency-free embedder. The 8 persistence tests
 (`tests/test_persistence.py`) need PostgreSQL (`docker compose up -d postgres`)
 and are **skipped** when it is not reachable, so the suite is green with or
-without Docker (146 passed + 8 skipped vs. 154 passed). CI runs them against a
+without Docker (148 passed + 8 skipped vs. 156 passed). CI runs them against a
 PostgreSQL service.
 
 ## Project layout
@@ -316,7 +323,7 @@ src/rag/           corpus loader/chunker, embedders, Qdrant store, reranker, pip
 src/analytics/     metrics, influence graph, experiment aggregation, export
 src/persistence/   SQLAlchemy async models + repository (PostgreSQL)
 src/api/           FastAPI app (REST + WebSocket) and debate service
-frontend/          single-page D3 dashboard
+frontend/          dashboard (live or replay), map, recorded debates
 scripts/           smoke tests, experiment runner, analysis, server
 analysis/          committed results of the June 2026 sweep
 ```

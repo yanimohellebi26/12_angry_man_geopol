@@ -10,7 +10,8 @@ from pathlib import Path
 
 import structlog
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse, PlainTextResponse, Response
+from fastapi.responses import HTMLResponse, PlainTextResponse, Response
+from fastapi.staticfiles import StaticFiles
 
 from src.analytics.export import debate_to_csv, debate_to_json
 from src.analytics.summary import compute_metrics
@@ -29,7 +30,7 @@ from src.persistence import (
 
 logger = structlog.get_logger(__name__)
 
-_FRONTEND = Path(__file__).resolve().parents[2] / "frontend" / "index.html"
+_FRONTEND = Path(__file__).resolve().parents[2] / "frontend"
 
 
 async def _resolve_state(service: DebateService, debate_id: str) -> DebateState:
@@ -83,10 +84,17 @@ def create_app(service: DebateService) -> FastAPI:
         return service.list_agents()
 
     @app.get("/", include_in_schema=False)
-    async def dashboard():
-        if not _FRONTEND.exists():
+    async def dashboard() -> HTMLResponse:
+        index = _FRONTEND / "index.html"
+        if not index.exists():
             raise HTTPException(status_code=404, detail="dashboard not built")
-        return FileResponse(_FRONTEND)
+        # The same page replays recordings on a static host: tell it an API is behind.
+        html = index.read_text(encoding="utf-8")
+        return HTMLResponse(html.replace('data-mode="replay"', 'data-mode="live"', 1))
+
+    for folder in ("assets", "replays"):
+        files = StaticFiles(directory=_FRONTEND / folder, check_dir=False)
+        app.mount(f"/{folder}", files, name=folder)
 
     @app.post("/debates", response_model=StartDebateResponse)
     async def start_debate(req: StartDebateRequest) -> StartDebateResponse:

@@ -47,3 +47,6 @@ Thumbs.db
 
 # Generated analysis (ad-hoc runs); committed sweeps force-added
 analysis/
+
+# Screenshots and scratch files
+.travail/
