@@ -83,14 +83,21 @@ def create_app(service: DebateService) -> FastAPI:
     async def agents() -> list[dict]:
         return service.list_agents()
 
-    @app.get("/", include_in_schema=False)
-    async def dashboard() -> HTMLResponse:
-        index = _FRONTEND / "index.html"
-        if not index.exists():
+    def _page(name: str) -> HTMLResponse:
+        page = _FRONTEND / name
+        if not page.exists():
             raise HTTPException(status_code=404, detail="dashboard not built")
         # The same page replays recordings on a static host: tell it an API is behind.
-        html = index.read_text(encoding="utf-8")
+        html = page.read_text(encoding="utf-8")
         return HTMLResponse(html.replace('data-mode="replay"', 'data-mode="live"', 1))
+
+    @app.get("/", include_in_schema=False)
+    async def dashboard() -> HTMLResponse:
+        return _page("index.html")
+
+    @app.get("/en.html", include_in_schema=False)
+    async def dashboard_en() -> HTMLResponse:
+        return _page("en.html")
 
     for folder in ("assets", "replays"):
         files = StaticFiles(directory=_FRONTEND / folder, check_dir=False)
@@ -186,6 +193,10 @@ def create_app(service: DebateService) -> FastAPI:
             await websocket.send_json(
                 {"type": "state", "state": record.state.model_dump(mode="json")}
             )
+        if record.status is not DebateStatus.RUNNING:  # over already: nothing more will come
+            await websocket.send_json(service.final_message(record))
+            await websocket.close()
+            return
         queue = service.subscribe(debate_id)
         try:
             while True:

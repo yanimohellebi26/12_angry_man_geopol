@@ -1,5 +1,6 @@
 """Tests for the static replay bundle consumed by the dashboard's replay mode."""
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -128,12 +129,39 @@ def test_models_map_is_kept_and_listed_in_the_index():
     assert bundle["a1.json"]["models"] == models
 
 
-def test_dashboard_restores_the_accents_of_every_published_text():
-    """The page maps the unaccented persona names and questions to proper French."""
-    frontend = Path(__file__).resolve().parents[1] / "frontend"
-    script = (frontend / "assets" / "app.js").read_text(encoding="utf-8")
-    index = json.loads((frontend / "replays" / INDEX_FILE).read_text(encoding="utf-8"))
+FRONTEND = Path(__file__).resolve().parents[1] / "frontend"
+
+
+def test_dashboard_has_every_published_text_in_both_languages():
+    """The page maps the unaccented persona names and questions to French and English."""
+    script = (FRONTEND / "assets" / "text.js").read_text(encoding="utf-8")
+    french, english = script.split("\n  en: {", 1)
+    index = json.loads((FRONTEND / "replays" / INDEX_FILE).read_text(encoding="utf-8"))
     for agent in index["agents"].values():
-        assert json.dumps(agent["archetype"]) + ": [" in script, agent
-    for debate in index["debates"][:2]:  # the third question has no accent to restore
-        assert json.dumps(debate["question"]) + ":" in script, debate["question"]
+        for copy in (french, english):
+            assert json.dumps(agent["archetype"]) + ": [" in copy, agent
+    for debate in index["debates"]:
+        key = json.dumps(debate["question"]) + ":"
+        assert key in english, debate["question"]
+        if debate["topic_id"] != "S3":  # no accent to restore
+            assert key in french, debate["question"]
+
+
+def test_english_answers_match_the_recordings_they_translate():
+    """Fails when a debate is recorded again and its translation is left behind."""
+    index = json.loads((FRONTEND / "replays" / INDEX_FILE).read_text(encoding="utf-8"))
+    for debate in index["debates"]:
+        recording = json.loads((FRONTEND / "replays" / debate["file"]).read_text(encoding="utf-8"))
+        english = json.loads(
+            (FRONTEND / "replays" / "en" / debate["file"]).read_text(encoding="utf-8")
+        )
+        french = [
+            {str(r["agent_id"]): r["position"] for r in rs["responses"]}
+            for rs in recording["state"]["rounds"]
+        ]
+        digest = hashlib.sha256(
+            json.dumps(french, ensure_ascii=False, sort_keys=True).encode()
+        ).hexdigest()
+        assert english["source_sha256"] == digest, debate["file"]
+        assert [set(turn) for turn in english["positions"]] == [set(turn) for turn in french]
+        assert all(text.strip() for turn in english["positions"] for text in turn.values())

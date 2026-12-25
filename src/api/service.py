@@ -25,6 +25,10 @@ from src.settings import get_settings
 logger = structlog.get_logger(__name__)
 
 
+class NoAnswerError(RuntimeError):
+    """A round in which no agent gave a valid answer: the debate cannot go on."""
+
+
 @dataclass
 class DebateRecord:
     debate_id: str
@@ -133,6 +137,8 @@ class DebateService:
         async def on_round(state: DebateState) -> None:
             record.state = state
             last = state.rounds[-1]
+            if not last.responses:  # every provider down: stop instead of playing empty rounds
+                raise NoAnswerError(f"no agent answered in round {last.round_num + 1}")
             metrics = compute_metrics(state)
             await self._persist(state, DebateStatus.RUNNING, metrics=metrics)
             await self._broadcast(
@@ -153,18 +159,21 @@ class DebateService:
             await self._persist(
                 record.state, DebateStatus.COMPLETED, metrics=compute_metrics(record.state)
             )
-            await self._broadcast(
-                debate_id, {"type": "complete", "debate_id": debate_id, "status": "completed"}
-            )
+            await self._broadcast(debate_id, self.final_message(record))
         except Exception as exc:
             record.status = DebateStatus.FAILED
             record.error = str(exc)
             logger.exception("debate_failed", debate_id=debate_id)
             if record.state is not None:
                 await self._persist(record.state, DebateStatus.FAILED, error=str(exc))
-            await self._broadcast(
-                debate_id, {"type": "error", "debate_id": debate_id, "error": str(exc)}
-            )
+            await self._broadcast(debate_id, self.final_message(record))
+
+    @staticmethod
+    def final_message(record: DebateRecord) -> dict:
+        """The WebSocket message that ends a debate, completed or failed."""
+        if record.status is DebateStatus.FAILED:
+            return {"type": "error", "debate_id": record.debate_id, "error": record.error}
+        return {"type": "complete", "debate_id": record.debate_id, "status": "completed"}
 
     # --- queries -----------------------------------------------------------
     def list_agents(self) -> list[dict]:

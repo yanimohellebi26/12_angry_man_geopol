@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 from src.api import DebateService, create_app
 from src.api.schemas import DebateStatus
 from src.models.debate import SystemConfig
+from src.router import RouterError
 from src.router.base import CompletionResult
 
 
@@ -77,6 +78,71 @@ async def test_service_broadcasts_round_and_complete():
         types.append(queue.get_nowait()["type"])
     assert "round" in types
     assert "complete" in types
+
+
+class DownRouter(FakeRouter):
+    """Every provider is down once `answers` calls have been served."""
+
+    def __init__(self, answers: int = 0):
+        super().__init__(_vote_content("probable"))
+        self._left = answers
+
+    async def complete(self, agent, prompt, **kwargs):
+        if self._left == 0:
+            raise RouterError("all models failed")
+        self._left -= 1
+        return await super().complete(agent, prompt, **kwargs)
+
+
+async def test_debate_without_any_answer_is_failed():
+    svc = DebateService(DownRouter(), _agents(2))
+    debate_id = await svc.start_debate(topic_id="S1", agent_ids=[1, 2], max_rounds=3)
+    queue = svc.subscribe(debate_id)
+    await svc.get(debate_id).task
+
+    rec = svc.get(debate_id)
+    assert rec.status is DebateStatus.FAILED
+    assert rec.error == "no agent answered in round 1"
+    assert rec.state.current_round == 1  # stopped at once
+    assert queue.get_nowait()["type"] == "error"
+    assert queue.empty()
+
+
+async def test_debate_fails_when_every_provider_goes_down_midway():
+    # Threshold 3 for 2 agents: no convergence, so a second round is played.
+    svc = DebateService(DownRouter(answers=2), _agents(2))
+    debate_id = await svc.start_debate(
+        topic_id="S1", agent_ids=[1, 2], max_rounds=3, convergence_threshold=3
+    )
+    await svc.get(debate_id).task
+    assert svc.get(debate_id).status is DebateStatus.FAILED
+    assert svc.get(debate_id).error == "no agent answered in round 2"
+
+
+async def test_debate_with_one_missing_agent_still_completes():
+    svc = DebateService(DownRouter(answers=1), _agents(2))
+    debate_id = await svc.start_debate(topic_id="S1", agent_ids=[1, 2], max_rounds=1)
+    await svc.get(debate_id).task
+    rec = svc.get(debate_id)
+    assert rec.status is DebateStatus.COMPLETED
+    assert len(rec.state.rounds[0].failures) == 1
+
+
+def test_websocket_opened_after_a_failure_reports_it_and_closes():
+    with TestClient(create_app(DebateService(DownRouter(), _agents(2)))) as client:
+        debate_id = client.post(
+            "/debates", json={"topic_id": "S1", "agent_ids": [1, 2], "max_rounds": 1}
+        ).json()["debate_id"]
+        for _ in range(50):
+            body = client.get(f"/debates/{debate_id}").json()
+            if body["status"] != "running":
+                break
+        assert (body["status"], body["error"]) == ("failed", "no agent answered in round 1")
+        with client.websocket_connect(f"/ws/debates/{debate_id}") as ws:
+            assert ws.receive_json()["type"] == "state"
+            assert ws.receive_json() == {
+                "type": "error", "debate_id": debate_id, "error": "no agent answered in round 1",
+            }
 
 
 async def test_service_rejects_unknown_agent():
@@ -182,12 +248,13 @@ def test_rest_meta_endpoints():
     assert "12 Angry Agents" in root.text
 
 
-def test_dashboard_is_served_in_live_mode_with_its_files():
+@pytest.mark.parametrize(("url", "lang"), [("/", "fr"), ("/en.html", "en")])
+def test_dashboard_is_served_in_live_mode_with_its_files(url, lang):
     client = TestClient(
         create_app(DebateService(FakeRouter(_vote_content("probable")), _agents(2)))
     )
-    page = client.get("/").text
-    assert '<html lang="fr" data-mode="live">' in page
+    page = client.get(url).text
+    assert f'<html lang="{lang}" data-mode="live">' in page
     linked = re.findall(r'(?:src|href)="(assets/[^"]+)"', page)
     assert linked
     for path in [*linked, "assets/polar-map.svg", "replays/index.json"]:

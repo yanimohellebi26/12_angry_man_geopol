@@ -267,8 +267,11 @@ footer strong { color: var(--ink); font-weight: 650; }
 }
 
 @media (max-width: 720px) {
-  .top nav { margin-left: 0; order: 4; flex-basis: 100%; gap: 20px; }
-  .top nav a { padding: 8px 0; }
+  /* The language sits next to the title, the two other links under the sentence. */
+  .top { column-gap: 20px; }
+  .top nav { display: contents; }
+  .top nav a { padding: 10px 0; order: 4; white-space: nowrap; }
+  .top nav #lang { order: 2; margin-left: auto; }
   .top { padding-bottom: 6px; }
   .brief { padding-top: 12px; }
   .picker { justify-content: space-between; gap: 4px 12px; }
