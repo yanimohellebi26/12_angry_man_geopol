@@ -9,44 +9,9 @@ const LIVE = document.documentElement.dataset.mode === "live" &&
 const CALM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const TURN_MS = [2200, 3200]; // the first round has no route to follow
 
-// Prompts and recordings are written without accents; the page restores them.
-// Any other text (new persona, new topic) is shown as it comes.
-const NAMES = {
-  "Le Realiste Pro-US": ["Le Réaliste", "pro-US"],
-  "Le Resistant Pro-Iran": ["Le Résistant", "pro-Iran"],
-  "Le Securitaire Pro-Israel": ["Le Sécuritaire", "pro-Israël"],
-  "Le Pacifiste Humanitaire": ["Le Pacifiste", "humanitaire"],
-  "Le Non-Aligne (Sud Global)": ["Le Non-Aligné", "(Sud global)"],
-  "Le Stratege Nucleaire": ["Le Stratège", "nucléaire"],
-  "L'Economiste Mondial": ["L'Économiste", "mondial"],
-  "L'Historien Comparatiste": ["L'Historien", "comparatiste"],
-  "Le Sceptique Mediatique": ["Le Sceptique", "médiatique"],
-  "Le Militaire Pragmatique": ["Le Militaire", "pragmatique"],
-  "Le Diplomate Chinois": ["Le Diplomate", "chinois"],
-  "Le Citoyen Lambda": ["Le Citoyen", "lambda"],
-};
-const TEXTS = {
-  "Une troisieme guerre mondiale est-elle probable dans les 5 prochaines annees ?":
-    "Une troisième guerre mondiale est-elle probable dans les 5 prochaines années ?",
-  "Un conflit direct entre l'Iran et Israel s'etendra-t-il au-dela du Moyen-Orient ?":
-    "Un conflit direct entre l'Iran et Israël s'étendra-t-il au-delà du Moyen-Orient ?",
-  "oui, une troisieme guerre mondiale est probable d'ici 5 ans":
-    "oui, une troisième guerre mondiale est probable d'ici 5 ans",
-  "non, une troisieme guerre mondiale est improbable d'ici 5 ans":
-    "non, une troisième guerre mondiale est improbable d'ici 5 ans",
-  "oui, il s'etendra : des combats auront lieu hors du Moyen-Orient, ou une puissance exterieure a la region (Etats-Unis, Russie, Chine, pays europeen) entrera en guerre":
-    "oui, il s'étendra : des combats auront lieu hors du Moyen-Orient, ou une puissance extérieure à la région (États-Unis, Russie, Chine, pays européen) entrera en guerre",
-  "non, les combats et les pays en guerre resteront limites au Moyen-Orient, meme si l'economie mondiale en subit les effets":
-    "non, les combats et les pays en guerre resteront limités au Moyen-Orient, même si l'économie mondiale en subit les effets",
-};
-const SHORT = { S1: "Guerre mondiale", S2: "Iran et Israël", S3: "BRICS" };
+const LANG = document.documentElement.lang;
+const T = COPY[LANG]; // assets/text.js
 const CAMPS = ["improbable", "probable", "abstention"];
-const CONFIGS = {
-  A: "le même modèle pour tous les agents, sans recherche documentaire",
-  B: "un modèle par agent, sans recherche documentaire",
-  C: "un modèle par agent, avec recherche documentaire",
-  D: "un modèle par agent, dont certains affinés, avec recherche documentaire",
-};
 
 let agents = {}; // agent_id -> archetype
 let debate = null; // { config, rounds, metrics, converged, done, models }
@@ -58,16 +23,16 @@ let loading = 0;
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g,
   (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const nbsp = (s) => String(s).replace(/ ([?!:;»])/g, "\u00a0$1").replace(/« /g, "«\u00a0");
-const text = (s) => esc(nbsp(TEXTS[s] || s));
-const nameLines = (id) => NAMES[agents[id]] || [agents[id] || `Agent ${id}`];
+const text = (s) => esc(T.space(T.texts[s] || s));
+const nameLines = (id) => T.names[agents[id]] || [agents[id] || `Agent ${id}`];
 const name = (id) => nameLines(id).join(" ");
-const inner = (id) => name(id).replace(/^L(e|a) /, (_, v) => `l${v} `).replace(/^L'/, "l'");
-const num = (v, digits = 2) => v == null ? "n. d."
-  : v.toFixed(digits).replace("-", "\u2212").replace(".", ",");
-const plural = (n, word) => `${n} ${word}${n > 1 ? "s" : ""}`;
+const inner = (id) => T.inner(name(id));
+const num = (v, digits = 2) => v == null ? T.missing
+  : v.toFixed(digits).replace("-", "\u2212").replace(".", T.decimal);
 const list = (items) => items.length < 2 ? items.join("")
-  : `${items.slice(0, -1).join(", ")} et ${items.at(-1)}`;
+  : `${items.slice(0, -1).join(", ")} ${T.and} ${items.at(-1)}`;
+// What an agent said, in the language of the page when a translation exists.
+const said = (r) => esc(T.space(debate.positions?.[turn]?.[r.agent_id] ?? r.position));
 
 async function getJSON(url) {
   const r = await fetch(url);
@@ -87,8 +52,7 @@ async function initReplay() {
   try {
     index = await getJSON("replays/index.json");
   } catch {
-    fail("Aucun débat enregistré",
-      "Le fichier replays/index.json est introuvable. Il se génère avec scripts/export_replays.py.");
+    fail(...T.noRecording);
     return;
   }
   for (const a of Object.values(index.agents || {})) agents[a.agent_id] = a.archetype;
@@ -97,7 +61,7 @@ async function initReplay() {
     const b = document.createElement("button");
     b.type = "button";
     b.dataset.file = d.file;
-    b.textContent = (SHORT[d.topic_id] || d.topic_id) + (repeated ? ` (${d.debate_id})` : "");
+    b.textContent = (T.topics[d.topic_id] || d.topic_id) + (repeated ? ` (${d.debate_id})` : "");
     b.onclick = () => {
       history.replaceState(null, "", `#${d.debate_id}`);
       openRecording(d);
@@ -112,18 +76,21 @@ async function openRecording(entry) {
   clearTimeout(timer);
   const request = ++loading;
   for (const b of $("picker").children) b.setAttribute("aria-pressed", b.dataset.file === entry.file);
-  let rec;
+  let rec, translation = null;
   try {
-    rec = await getJSON("replays/" + encodeURIComponent(entry.file));
+    const file = encodeURIComponent(entry.file);
+    [rec, translation] = await Promise.all([getJSON(`replays/${file}`),
+      LANG === "fr" ? null : getJSON(`replays/${LANG}/${file}`).catch(() => null)]);
   } catch {
     if (request === loading) {
-      $("status").textContent = "Ce débat n'a pas pu être chargé. Vérifiez la connexion, puis choisissez-le à nouveau.";
+      $("status").textContent = T.loadFailed;
     }
     return;
   }
   if (request !== loading) return; // another debate was chosen meanwhile
   debate = { config: rec.state.config, rounds: rec.state.rounds, metrics: rec.metrics,
-             converged: rec.state.converged, done: true, models: entry.models || [] };
+             converged: rec.state.converged, done: true, models: entry.models || [],
+             positions: translation?.positions };
   picked = null;
   CALM ? show(debate.rounds.length - 1) : play();
 }
@@ -148,11 +115,11 @@ async function initLive() {
   try {
     [topics, seats] = await Promise.all([getJSON("/topics"), getJSON("/agents")]);
   } catch {
-    fail("Le serveur ne répond pas", "Relancez scripts/serve.py, puis rechargez la page.");
+    fail(...T.noServer);
     return;
   }
   $("launch").hidden = false;
-  for (const [id, q] of Object.entries(topics)) $("topic").add(new Option(nbsp(TEXTS[q] || q), id));
+  for (const [id, q] of Object.entries(topics)) $("topic").add(new Option(T.space(T.texts[q] || q), id));
   for (const a of seats) {
     agents[a.agent_id] = a.archetype;
     const label = document.createElement("label");
@@ -163,16 +130,16 @@ async function initLive() {
   const count = () => { $("n-agents").textContent = chosen().length; };
   $("agents").onchange = count;
   count();
-  $("question").textContent = "Choisissez un sujet";
-  $("status").textContent = "Chaque tour s'affiche dès que tous les agents ont répondu.";
+  $("question").textContent = T.chooseTopic;
+  $("status").textContent = T.liveHint;
 
   $("launch").onsubmit = async (event) => {
     event.preventDefault();
     const agent_ids = chosen();
-    if (!agent_ids.length) { $("status").textContent = "Invitez au moins un agent."; return; }
+    if (!agent_ids.length) { $("status").textContent = T.inviteOne; return; }
     const go = $("launch").querySelector("button");
     go.disabled = true;
-    $("status").textContent = "Les agents préparent leur première réponse.";
+    $("status").textContent = T.preparing;
     try {
       const topic_id = $("topic").value;
       const r = await fetch("/debates", {
@@ -186,7 +153,7 @@ async function initLive() {
       follow((await r.json()).debate_id, () => { go.disabled = false; });
     } catch (e) {
       go.disabled = false;
-      $("status").textContent = `Le débat n'a pas démarré : ${e.message}`;
+      $("status").textContent = T.notStarted(e.message);
     }
   };
 }
@@ -206,7 +173,7 @@ function follow(id, onclose) {
       debate.done = true;
       if (debate.rounds.length) show(turn, false);
     } else if (msg.type === "error") {
-      $("status").textContent = `Le débat s'est arrêté : ${msg.error}`;
+      $("status").textContent = T.stopped(msg.error);
     }
   };
 }
@@ -236,9 +203,9 @@ function renderVotes(responses, failures) {
     const n = responses.filter((r) => r.vote === vote).length;
     const claim = claims[vote] ? `<small>${text(claims[vote])}</small>` : "";
     return `<div class="${claim ? "claim" : ""}"><b>${n}</b><span class="mark ${vote}"></span>` +
-      `<span>${vote}${claim}</span></div>`;
+      `<span>${T.votes[vote]}${claim}</span></div>`;
   });
-  if (failures.length) rows.push(`<div><b>${failures.length}</b><span>sans réponse</span></div>`);
+  if (failures.length) rows.push(`<div><b>${failures.length}</b><span>${T.silent}</span></div>`);
   $("votes").innerHTML = rows.join("");
 }
 
@@ -250,17 +217,14 @@ function renderStatus() {
     const votes = CAMPS.map((v) => responses.filter((r) => r.vote === v).length);
     const best = Math.max(votes[0], votes[1]);
     const needed = Math.min(debate.config.convergence_threshold || Infinity, responses.length);
-    line = debate.converged
-      ? `Débat terminé en ${plural(debate.rounds.length, "tour")} : accord trouvé, ${best} voix dans le même camp.`
-      : `Débat terminé en ${plural(debate.rounds.length, "tour")}, sans accord : il fallait ` +
-        `${needed} voix dans le même camp, le plus grand en réunit ${best}.`;
+    line = debate.converged ? T.agreed(debate.rounds.length, best)
+      : T.disagreed(debate.rounds.length, needed, best);
   } else if (turn === 0) {
-    line = "Premier tour : chacun prend position sans avoir lu les autres.";
+    line = T.firstTurn;
   } else {
-    const cited = responses.reduce((n, r) => n + r.target_agents.length, 0);
-    line = `Tour ${turn + 1} : les agents ont lu le tour précédent et se répondent (${plural(cited, "citation")}).`;
+    line = T.laterTurn(turn + 1, responses.reduce((n, r) => n + r.target_agents.length, 0));
   }
-  if (failures.length) line += ` ${plural(failures.length, "agent")} sans réponse à ce tour.`;
+  if (failures.length) line += ` ${T.failures(failures.length)}`;
   $("status").textContent = line;
 }
 
@@ -269,7 +233,7 @@ function renderPlayer() {
   $("replay").hidden = LIVE && !debate.done;
   const box = $("turns");
   if (box.children.length !== debate.rounds.length) {
-    box.innerHTML = debate.rounds.map((_, i) => `<button type="button">Tour ${i + 1}</button>`).join("");
+    box.innerHTML = debate.rounds.map((_, i) => `<button type="button">${T.turn(i + 1)}</button>`).join("");
     [...box.children].forEach((b, i) => { b.onclick = () => { clearTimeout(timer); show(i); }; });
   }
   [...box.children].forEach((b, i) => b.setAttribute("aria-pressed", i === turn));
@@ -354,7 +318,7 @@ function renderMap(animate) {
     const side = Math.abs(s.x) < 8 ? 0 : Math.sign(s.x);
     const gap = s.r + 10;
     const anchor = ["end", "middle", "start"][side + 1];
-    const rows = [...nameLines(id), r ? `${r.conviction_score}/10` : "sans réponse"];
+    const rows = [...nameLines(id), r ? `${r.conviction_score}/10` : T.silent];
     const above = side === 0 && s.y < 0;
     // Seats near the top and the bottom push their label outwards, away from the routes.
     const y0 = side ? s.y - 12 + (Math.abs(s.y) > ring * 0.7 ? Math.sign(s.y) * 20 : 0) : above ? s.y - gap - 34 : s.y + gap + 12;
@@ -363,10 +327,10 @@ function renderMap(animate) {
           `<tspan x="${(s.x + side * gap).toFixed(1)}" y="${(y0 + i * 17).toFixed(1)}"` +
           `${i === rows.length - 1 ? ' class="score"' : ""}>${esc(t)}</tspan>`).join("") + "</text>"
       : "";
-    const said = r ? `${r.vote}, conviction ${r.conviction_score} sur 10` : "sans réponse";
-    const extra = id === top ? ", le plus influent" : "";
+    const state = r ? T.seatLabel(T.votes[r.vote], r.conviction_score) : T.silent;
+    const extra = id === top ? `, ${T.mostInfluential}` : "";
     return `<g class="node" role="button" tabindex="0" data-id="${id}" aria-pressed="${picked === id}" ` +
-      `aria-label="${id}. ${esc(name(id))}, ${said}${extra}">` +
+      `aria-label="${id}. ${esc(name(id))}, ${state}${extra}">` +
       `<circle class="hit" cx="${s.x}" cy="${s.y}" r="${Math.max(22, s.r + 6)}"/>` +
       `<circle class="halo" cx="${s.x}" cy="${s.y}" r="${s.r + 8}"/>` +
       (id === top || id === picked ? `<circle class="ring" cx="${s.x}" cy="${s.y}" r="${s.r + 4}"/>` : "") +
@@ -416,60 +380,56 @@ $("map").addEventListener("keydown", (e) => {
 function renderSeat() {
   const box = $("seat");
   if (!picked) {
-    box.innerHTML = `<p class="hint">Chaque trait relie un agent à celui qu'il cite, dans la couleur de ` +
-      `son vote. Plus le disque est grand, plus l'agent est convaincu ; le disque cerclé est le plus ` +
-      `influent du débat. Choisissez un siège pour lire sa réponse et isoler ses échanges.</p>`;
+    box.innerHTML = `<p class="hint">${T.hint}</p>`;
     return;
   }
   const { responses } = debate.rounds[turn];
   const r = responses.find((x) => x.agent_id === picked);
   const citedBy = responses.filter((x) => x.target_agents.includes(picked)).map((x) => inner(x.agent_id));
   const links = [];
-  if (r?.target_agents.length) links.push(`Répond à : ${list(r.target_agents.map(inner))}.`);
-  if (citedBy.length) links.push(`Cité par : ${list(citedBy)}.`);
+  if (r?.target_agents.length) links.push(T.answers(list(r.target_agents.map(inner))));
+  if (citedBy.length) links.push(T.citedBy(list(citedBy)));
   box.innerHTML = `<h3>${picked}. ${esc(name(picked))}</h3>` +
-    (r ? `<p class="vote">${r.vote}, conviction ${r.conviction_score}/10</p><p>${esc(nbsp(r.position))}</p>`
-       : "<p>Pas de réponse à ce tour.</p>") +
-    (links.length ? `<p class="links">${esc(nbsp(links.join(" ")))}</p>` : "") +
-    `<button type="button">Revoir tous les échanges</button>`;
+    (r ? `<p class="vote">${T.seatVote(T.votes[r.vote], r.conviction_score)}</p><p>${said(r)}</p>`
+       : `<p>${T.noAnswer}</p>`) +
+    (links.length ? `<p class="links">${esc(T.space(links.join(" ")))}</p>` : "") +
+    `<button type="button">${T.showAll}</button>`;
   box.querySelector("button").onclick = () => pick(picked);
 }
 
 /* ---------- Below the map ---------- */
 
 function renderSpeeches(responses, failures) {
-  $("speeches-title").textContent = `Ce que chacun répond au tour ${turn + 1}`;
+  $("speeches-title").textContent = T.speechesTitle(turn + 1);
   const groups = CAMPS.map((vote) => {
     const camp = responses.filter((r) => r.vote === vote).sort((a, b) => a.agent_id - b.agent_id);
     if (!camp.length) return "";
-    return `<div class="camp"><h3><span class="mark ${vote}"></span>${vote[0].toUpperCase() + vote.slice(1)} (${camp.length})</h3><div>` +
+    const label = T.votes[vote];
+    return `<div class="camp"><h3><span class="mark ${vote}"></span>${label[0].toUpperCase() + label.slice(1)} (${camp.length})</h3><div>` +
       camp.map((r) => `<article class="speech"><h4>${r.agent_id}. ${esc(name(r.agent_id))} ` +
-        `<span>${r.conviction_score}/10</span></h4><p>${esc(nbsp(r.position))}</p>` +
+        `<span>${r.conviction_score}/10</span></h4><p>${said(r)}</p>` +
         (r.target_agents.length
-          ? `<p class="to">Répond ${esc(list(r.target_agents.map((t) => `à ${inner(t)}`)).replace(/à le /g, "au "))}</p>`
+          ? `<p class="to">${esc(T.answersTo(r.target_agents.map(inner), list))}</p>`
           : "") + "</article>").join("") + "</div></div>";
   });
   if (failures.length) {
-    groups.push(`<div class="camp"><h3>Sans réponse (${failures.length})</h3><div><p>` +
-      `${esc(list(failures.map((f) => name(f.agent_id))))} : panne ou réponse illisible.</p></div></div>`);
+    groups.push(`<div class="camp"><h3>${T.silent[0].toUpperCase() + T.silent.slice(1)} (${failures.length})</h3><div><p>` +
+      `${esc(list(failures.map((f) => name(f.agent_id))))}${LANG === "fr" ? "\u00a0" : ""}: ${T.outage}</p></div></div>`);
   }
   $("speeches").innerHTML = groups.join("");
 }
 
 const MEASURES = [
-  { title: "Convergence", get: (m) => m.convergence_index, domain: [-1, 1], base: 0, digits: 2,
-    note: "1 : tous du même avis. 0 : aussi dispersés qu'au premier tour. En dessous, les avis s'écartent." },
-  { title: "Polarisation", get: (m) => m.polarization, domain: [0, 1], base: 0, digits: 2,
-    note: "0 : un seul camp. 1 : deux camps de même poids, en comptant les convictions." },
-  { title: "Conviction moyenne", get: (m) => m.mean_conviction, domain: [1, 10], base: 1, digits: 1,
-    note: "De 1 à 10, quel que soit le vote." },
-  { title: "Diversité des convictions", get: (m) => m.shannon_entropy, domain: [0, Math.log2(10)], base: 0, digits: 2,
-    note: "Entropie, en bits. 0 : tous aussi convaincus. 3,32 au plus." },
+  { id: "convergence", get: (m) => m.convergence_index, domain: [-1, 1], base: 0, digits: 2 },
+  { id: "polarization", get: (m) => m.polarization, domain: [0, 1], base: 0, digits: 2 },
+  { id: "conviction", get: (m) => m.mean_conviction, domain: [1, 10], base: 1, digits: 1 },
+  { id: "entropy", get: (m) => m.shannon_entropy, domain: [0, Math.log2(10)], base: 0, digits: 2 },
 ];
 
 function renderMeasures() {
   const rounds = debate.metrics.rounds;
   $("measures").innerHTML = MEASURES.map((m) => {
+    const [title, note] = T.measures[m.id];
     const W = 260, H = 112, left = 18, right = W - 24;
     const x = (i) => rounds.length < 2 ? left : left + (i * (right - left)) / (rounds.length - 1);
     const y = (v) => H - 12 - ((v - m.domain[0]) / (m.domain[1] - m.domain[0])) * (H - 40);
@@ -480,32 +440,38 @@ function renderMeasures() {
       return `<circle class="${now ? "at" : ""}" cx="${x(p.i)}" cy="${y(p.v)}" r="${now ? 5 : 3}"/>` +
         (labelled ? `<text class="${now ? "now" : ""}" x="${x(p.i)}" y="${y(p.v) + (p.v < 0 ? 24 : -12)}" text-anchor="middle">${num(p.v, m.digits)}</text>` : "");
     }).join("");
-    const said = seen.map((p) => `tour ${p.i + 1} : ${num(p.v, m.digits)}`).join(", ");
-    return `<div class="measure"><h3>${m.title}</h3>` +
-      `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMinYMid meet" role="img" aria-label="${m.title}, ${said}">` +
+    const values = seen.map((p) => T.measureTurn(p.i + 1, num(p.v, m.digits))).join(", ");
+    return `<div class="measure"><h3>${title}</h3>` +
+      `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMinYMid meet" role="img" aria-label="${title}, ${values}">` +
       `<line class="base" x1="0" x2="${W}" y1="${y(m.base)}" y2="${y(m.base)}"/>` +
       `<path class="line" d="M${seen.map((p) => `${x(p.i)} ${y(p.v)}`).join("L")}"/>${marks}</svg>` +
-      `<p>${m.note}</p></div>`;
+      `<p>${note}</p></div>`;
   }).join("");
 
   const { most_influential_agent: top, communities = [] } = debate.metrics;
   const parts = [];
-  if (top) parts.push(`Sur tout le débat, l'agent le plus influent est <b>${esc(inner(top))}</b> (PageRank des citations).`);
+  if (top) parts.push(T.influence(esc(inner(top))));
   if (communities.length > 1) {
-    parts.push(`Ceux qui se répondent le plus forment ${communities.length} groupes : ` +
-      list(communities.map((c) => c.join(", "))
-        .map((c) => `(${c})`)) + ". Un groupe réunit des agents qui échangent, pas des agents d'accord.");
+    parts.push(T.groups(communities.length, list(communities.map((c) => `(${c.join(", ")})`))));
   }
-  $("network").innerHTML = nbsp(parts.join(" "));
+  $("network").innerHTML = T.space(parts.join(" "));
 }
 
 function renderProvenance() {
-  const models = debate.models.map((m) => m.startsWith("vertex/") ? `${m.slice(7)} sur Vertex AI` : m);
-  const setup = CONFIGS[debate.config.configuration];
-  $("provenance").textContent = LIVE ? "" :
-    nbsp(`Débat enregistré avec ${setup}` +
-      (models.length ? ` (${models.join(", ")})` : "") + ". Le rejouer n'appelle aucun modèle.");
+  if (LIVE) return;
+  const models = debate.models.map((m) => m.startsWith("vertex/") ? T.onVertex(m.slice(7)) : m);
+  const missing = LANG !== "fr" && !debate.positions;
+  $("provenance").textContent = T.space(
+    T.provenance(T.configs[debate.config.configuration], models.join(", "), missing));
 }
+
+// The other language opens on the same debate.
+$("lang").addEventListener("click", (e) => {
+  const link = new URL(e.currentTarget.getAttribute("href"), location.href);
+  link.search = location.search;
+  link.hash = location.hash;
+  e.currentTarget.href = link.href;
+});
 
 let resizing = 0;
 addEventListener("resize", () => {

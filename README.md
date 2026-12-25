@@ -2,8 +2,8 @@
 
 [![CI](https://github.com/yanimohellebi26/12_angry_man_geopol/actions/workflows/ci.yml/badge.svg)](https://github.com/yanimohellebi26/12_angry_man_geopol/actions/workflows/ci.yml)
 
-**Live demo: <https://12-angry-agents.vercel.app>.** It replays three recorded 12-agent
-debates round by round, with no API key and no LLM call (see [Replay mode](#replay-mode-static-demo-no-api-key)).
+**Live demo: [English](https://12-angry-agents.vercel.app/en.html), [French](https://12-angry-agents.vercel.app).**
+It replays three recorded 12-agent debates round by round, with no API key and no LLM call (see [Replay mode](#replay-mode-static-demo-no-api-key)).
 
 Twelve LLM agents with distinct geopolitical personas debate a question in structured
 rounds, vote, react to each other, and optionally ground their arguments in retrieved
@@ -213,7 +213,8 @@ threshold, by default every agent who answered.
 topic and the agents, start a debate, and each round is streamed over WebSocket: the
 agents sit around a polar map (black = *probable*, vermilion = *improbable*, hatching =
 abstention, size = conviction, double ring = most influential) and every citation is drawn as
-a route from one seat to another. Selecting a seat isolates its exchanges. Below the map: what
+a route from one seat to another. The page exists in French (`/`) and English (`/en.html`); the
+agents always debate in French. Selecting a seat isolates its exchanges. Below the map: what
 each agent answered, grouped by vote, and the metrics round by round. Seats are evenly spaced;
 their place on the map does not stand for a country. Live debates need provider keys in `.env`.
 
@@ -252,6 +253,10 @@ uv run python scripts/export_replays.py results/<stamp>/*.json
 On a static host, or when the URL has `?replay`, the dashboard is in replay mode (the API
 serves the same page marked `data-mode="live"`): it lists the recorded debates found in
 `frontend/replays/` and plays them round by round through the same rendering code, without any LLM call.
+
+The English page reads the same recordings, with the answers translated from French by an AI model
+(Claude) in `frontend/replays/en/`; votes, convictions and metrics come from the original files. A test
+fails if a debate is recorded again without a new translation.
 
 ```bash
 # build frontend/replays/ from recorded debates
@@ -303,11 +308,11 @@ uv run pytest                      # full suite + coverage report
 uv run pytest --no-cov -q          # quick run
 ```
 
-156 tests, all offline: LLM calls go through a fake router, the RAG tests use
+162 tests, all offline: LLM calls go through a fake router, the RAG tests use
 an in-memory Qdrant and a dependency-free embedder. The 8 persistence tests
 (`tests/test_persistence.py`) need PostgreSQL (`docker compose up -d postgres`)
 and are **skipped** when it is not reachable, so the suite is green with or
-without Docker (148 passed + 8 skipped vs. 156 passed). CI runs them against a
+without Docker (154 passed + 8 skipped vs. 162 passed). CI runs them against a
 PostgreSQL service.
 
 ## Project layout
