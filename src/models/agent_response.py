@@ -11,7 +11,7 @@ mutated in place; transformations return new instances.
 from __future__ import annotations
 
 from enum import StrEnum
-from typing import Self
+from typing import Any, Self
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -34,7 +34,19 @@ class RagCitation(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     source: str = Field(..., min_length=1, description="Source name, e.g. 'Note synthetique'.")
-    excerpt: str = Field(..., min_length=1, description="Quoted snippet the agent relied on.")
+    excerpt: str = Field(default="", description="Quoted snippet the agent relied on, if given.")
+
+
+def _loose_citation(item: Any) -> Any:
+    if isinstance(item, RagCitation):
+        return item
+    if not isinstance(item, dict):
+        return {"source": str(item)}
+    excerpt = item.get("excerpt")
+    return {
+        "source": str(item.get("source") or "unnamed"),
+        "excerpt": "" if excerpt is None else str(excerpt),
+    }
 
 
 class AgentResponse(BaseModel):
@@ -66,6 +78,18 @@ class AgentResponse(BaseModel):
     # actually produced this reply (the seat's model, or its fallback).
     served_model: str | None = None
     used_fallback: bool = False
+
+    @field_validator("rag_citations", mode="before")
+    @classmethod
+    def _accept_loose_citations(cls, value: Any) -> Any:
+        """Small models often cite as ``"[3]"`` or ``{"source": [3]}``. Refusing the whole
+        reply for that lost 17% of the votes when notes were in the prompt, and almost none
+        without them, so the citation is kept as text and the vote counts."""
+        if value is None:
+            return []
+        if not isinstance(value, list):
+            value = [value]
+        return [_loose_citation(item) for item in value if item not in ("", None, [], {})]
 
     @field_validator("target_agents")
     @classmethod

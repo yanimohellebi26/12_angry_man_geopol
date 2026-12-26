@@ -113,3 +113,25 @@ class TestDebateState:
         assert state.current_round == 0  # original untouched
         assert new_state.current_round == 1
         assert new_state.rounds[0] is rs
+
+
+@pytest.mark.parametrize(
+    ("given", "expected"),
+    [
+        (["[3]", "source 1: Note synthetique"], ["[3]", "source 1: Note synthetique"]),
+        ([{"source": [3], "excerpt": None}], ["[3]"]),
+        ([{"source": "Note", "excerpt": "x", "page": 2}], ["Note"]),
+        ("[4]", ["[4]"]),
+        ([3, ""], ["3"]),
+        (None, []),
+    ],
+)
+def test_a_badly_formatted_citation_does_not_cost_the_vote(given, expected):
+    reply = AgentResponse.model_validate(
+        {
+            "agent_id": 1, "round": 0, "position": "p", "conviction_score": 7,
+            "vote": "probable", "rag_citations": given,
+        }
+    )
+    assert reply.vote == "probable"
+    assert [c.source for c in reply.rag_citations] == expected
