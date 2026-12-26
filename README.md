@@ -11,8 +11,8 @@ notes. The system then measures **how their opinions move**: convergence,
 entropy, polarization, who influences whom, and which camps form.
 
 The research question: *does model heterogeneity, and grounding by retrieval (RAG),
-change how a group of LLM agents converges or polarizes?* The debates recorded so far
-do not answer it (see [Results](#results-so-far)).
+change how a group of LLM agents converges or polarizes?* In 120 debates on open-weight
+models, neither effect is established (see [Results](#results-so-far)).
 
 > Academic project — M1 BDIA, Université de Bourgogne. Full design and research
 > questions: [`Projet1_12_Angry_Agents_Geopolitique.pdf`](Projet1_12_Angry_Agents_Geopolitique.pdf)
@@ -121,8 +121,64 @@ flowchart LR
 
 ## Results so far
 
-**No conclusion yet on the effect of the model mix or of RAG.** There are too few debates,
-and half of the first sweep used a badly worded question.
+**No effect of the model mix or of RAG is established.** The comparison below, 120 debates on
+open-weight models, is the one to read. The first sweep, kept further down, was too small, and
+half of it used a badly worded question.
+
+### Open-weight comparison, December 2026
+
+12 agents, always 3 rounds, 10 debates per cell, 2 topics, 4 models served by Ollama
+(Llama 3.1 8B, Qwen2.5 7B, Mistral 7B, Gemma 3 12B), no fallback model:
+
+- **A** is repeated on **each** of the 4 models, to separate the effect of the model from the
+  effect of mixing;
+- **B** and **C** deal the same models over the 12 seats, shifted at every repetition, so that
+  no persona is tied to a model; C adds the retrieved notes and reuses B's seating, which
+  allows a paired comparison.
+
+The main outcome, chosen before the run, is the final polarization (0 = a single camp, 1 = two
+camps of equal weight). Brackets are 95% intervals:
+
+| Condition | S1: a third world war within 5 years? | S2: will an Iran–Israel conflict spread? |
+|---|---|---|
+| A, Llama 3.1 8B | 0.66 [0.54, 0.77] | 0.36 [0.31, 0.42] |
+| A, Qwen2.5 7B | 0.14 [-0.04, 0.32] | 0.74 [0.54, 0.94] |
+| A, Mistral 7B | 0.58 [0.48, 0.69] | 0.72 [0.62, 0.82] |
+| A, Gemma 3 12B | 0.81 [0.70, 0.91] | 0.19 [0.13, 0.26] |
+| B, mixed models | 0.56 [0.40, 0.72] | 0.60 [0.41, 0.78] |
+| C, mixed models + notes | 0.64 [0.42, 0.86] | 0.79 [0.63, 0.95] |
+| **B minus the average of A** | +0.01 [-0.15, +0.18] | +0.09 [-0.10, +0.28] |
+| **C minus B, paired** | +0.08 [-0.20, +0.35] | +0.20 [+0.01, +0.39] |
+
+- **Mixing models: no effect established.** Both intervals contain 0. They are wide: an effect
+  of about 0.2 in either direction on S1, or up to about 0.3 upwards on S2, is not excluded.
+- **Retrieved notes: no effect established either.** On S1 the interval contains 0. On S2 it
+  excludes 0 by 0.01, which does not hold up: this is one of four comparisons, and corrected
+  for that (Bonferroni) the interval is [-0.06, +0.46]; without any correction, removing a
+  single debate is enough, for 8 of the 10, to bring 0 back inside. It is a lead to test again
+  with more debates.
+- **The choice of the single model matters more here than the mix.** Polarization in A goes from
+  0.14 to 0.81 on S1 and from 0.19 to 0.74 on S2, and the order of the models changes with the
+  topic. A comparison of B with one single model would have shown whatever that model does.
+- **Missing replies:** 4 of 4,320, at most 0.8% in a cell, and every reply was served by the
+  planned model. A first run on 24 December is not used: the parser rejected citations written
+  `[3]`, which lost 17 to 19% of the replies in C and at most 6% elsewhere. The parser was
+  fixed and all 120 debates were run again.
+- **Limits:** small models, two questions, debates in French, and six synthetic notes written
+  for the project. The A debates and the B and C debates come from two sessions of the same
+  server, with 4 then 2 parallel requests.
+
+The convergence index is not used here: when the first round is almost unanimous its
+denominator is close to 0 and it takes extreme values. All tables are in
+[`analysis/open_weights/comparison.md`](analysis/open_weights/comparison.md), one row per debate
+in [`runs.csv`](analysis/open_weights/runs.csv), and the raw debates, with the model that served
+each reply, in [`debates.tar.gz`](analysis/open_weights/debates.tar.gz).
+
+```bash
+# any OpenAI-compatible server; Ollama needs OLLAMA_CONTEXT_LENGTH=16384
+uv run python scripts/run_open_weights.py --base-url http://127.0.0.1:11434/v1   # resumable
+uv run python scripts/analyze_open_weights.py    # -> analysis/open_weights/
+```
 
 ### First sweep, June 2026
 
@@ -162,28 +218,12 @@ because the raw debates of that sweep were not kept.
 
 ### Does a single model converge?
 
-Not reliably. Five debates in configuration A are on record, and **2 of 5 converged**: the
-two of June (GPT-5 mini), and none of the three demo debates of December (Gemini 3.5
-Flash). They mix two models, and one of the two that converged is the unreadable S2.
+Rarely, and it depends on the model and the question. In the open-weight comparison, 8 of the
+80 single-model debates end unanimous: 7 of 10 for Qwen2.5 on S1, 1 of 10 for Gemma 3 on S2, and
+none for the other six cells. With mixed models it is 1 debate of 40.
 
-### Next: open-weight comparison
-
-[`scripts/run_open_weights.py`](scripts/run_open_weights.py) prepares the comparison that
-could answer the question. It has only been tried on a tiny sample so far:
-
-- configuration A repeated on **each** of 4 open-weight models, to separate the effect of
-  the model from the effect of mixing;
-- B and C deal the same models over the 12 seats, shifted at every repetition, so that no
-  persona is tied to a model; C reuses B's seating, which allows a paired comparison;
-- 10 repetitions per cell, 2 topics, always 3 rounds, no fallback model;
-- raw debates archived with the model that served each reply, failure rate per condition,
-  95% intervals, final polarization as the main outcome.
-
-```bash
-# any OpenAI-compatible server; Ollama needs OLLAMA_CONTEXT_LENGTH=16384
-uv run python scripts/run_open_weights.py --base-url http://127.0.0.1:11434/v1   # resumable
-uv run python scripts/analyze_open_weights.py    # -> analysis/open_weights/
-```
+The five earlier debates in configuration A gave 2 of 5: the two of June (GPT-5 mini), one of
+them on the unreadable S2, and none of the three demo debates of December (Gemini 3.5 Flash).
 
 ### Metrics
 

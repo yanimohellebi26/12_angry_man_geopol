@@ -10,9 +10,8 @@ dashboard shows each round: votes, convergence and polarization on signed opinio
 entropy, influence (PageRank) and communities (Louvain).
 
 **Status.** Working prototype, with a [replay demo](https://12-angry-agents.vercel.app) of
-three recorded debates. The first sweep is too small to conclude on the effect of the
-model mix or of RAG; a larger comparison on open-weight models is ready to run. Live media
-scraping and fine-tuned agents were planned and have not been built.
+three recorded debates. In a comparison of 120 debates on four open-weight models, no effect
+of the model mix or of RAG on polarization is established. Live media scraping and fine-tuned agents were planned and have not been built.
 
 **Tech stack.** Python, FastAPI, WebSocket, LiteLLM, Pydantic, Qdrant, PostgreSQL,
 SQLAlchemy, NumPy, SciPy, NetworkX, D3.js, Docker, pytest, GitHub Actions.
